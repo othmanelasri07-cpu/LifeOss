@@ -685,14 +685,23 @@ export function useLifeOS() {
   }, []);
 
   const signInWithEmail = useCallback(async (email: string, password: string): Promise<boolean> => {
-    if (!auth) { setAuthError('Firebase authentication is unavailable.'); return false; }
+    if (!auth) { setAuthError(getLocaleTranslations(stateRef.current.settings.language).authErrorGeneric); return false; }
     setAuthLoading(true);
     setAuthError(null);
     try {
       await signInWithEmailAndPassword(auth, email.trim(), password);
       return true;
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Sign-in failed.');
+      const code = (error as { code?: string })?.code || '';
+      const t = getLocaleTranslations(stateRef.current.settings.language);
+      const message = code === 'auth/invalid-credential' || code === 'auth/user-not-found' || code === 'auth/wrong-password'
+        ? t.authInvalidCredentials
+        : code === 'auth/invalid-email'
+          ? t.authInvalidEmail
+          : code === 'auth/network-request-failed'
+            ? t.authNetworkError
+            : t.authErrorGeneric;
+      setAuthError(message);
       return false;
     } finally {
       setAuthLoading(false);
@@ -739,7 +748,18 @@ export function useLifeOS() {
       }
       return true;
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Account creation failed.');
+      const code = (error as { code?: string })?.code || '';
+      const t = getLocaleTranslations(stateRef.current.settings.language);
+      const message = code === 'auth/email-already-in-use'
+        ? t.authEmailInUse
+        : code === 'auth/weak-password'
+          ? t.authWeakPassword
+          : code === 'auth/invalid-email'
+            ? t.authInvalidEmail
+            : code === 'auth/network-request-failed'
+              ? t.authNetworkError
+              : t.authErrorGeneric;
+      setAuthError(message);
       return false;
     } finally {
       setAuthLoading(false);
