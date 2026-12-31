@@ -32,3 +32,17 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Browser smoke test twice from the clean install
         run: npm test && npm test
+      - name: Package source ZIP and branch patch
+        if: success()
+        run: |
+          mkdir -p deliverables
+          git archive --format=zip --output=deliverables/lifeos-repair.zip HEAD
+          git diff --binary 68c683a10621a9edd1c2cd8289a8aeaf9874edc1...HEAD > deliverables/lifeos-repair.patch
+      - name: Upload repair deliverables
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeos-repair-deliverables
+          path: deliverables/*
+          if-no-files-found: error
+          retention-days: 30
