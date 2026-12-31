@@ -160,6 +160,28 @@ async function waitForServer(url, timeoutMs = 30000) {
     const bodyRestored = await page.evaluate((previous) => document.body.style.overflow === previous, previousBodyOverflow);
     if (!bodyRestored) throw new Error('Mobile Quick Add did not restore background scrolling after close.');
 
+    // The bottom sheet must remain inside the viewport on a 320px-wide phone.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+    const narrowDialog = page.getByRole('dialog');
+    await narrowDialog.waitFor({ timeout: 5000 });
+    const narrowDialogLayout = await narrowDialog.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return {
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        scrollable: element.scrollHeight > element.clientHeight,
+      };
+    });
+    if (narrowDialogLayout.left < -1 || narrowDialogLayout.right > 321 || narrowDialogLayout.bottom > 641) {
+      throw new Error('Quick Add sheet escaped the 320px viewport: ' + JSON.stringify(narrowDialogLayout));
+    }
+    await narrowDialog.getByRole('button').first().click();
+    await narrowDialog.waitFor({ state: 'detached', timeout: 5000 });
+    await page.setViewportSize({ width: 390, height: 844 });
+
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
     const mobileSaveDialog = page.getByRole('dialog');
     await mobileSaveDialog.waitFor({ timeout: 5000 });
