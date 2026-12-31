@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utilisateurs bloqués — LifeOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F7F7F7',
+        'border-subtle': '#E5E5E5',
+        'on-surface': '#3C3C3C',
+        'on-surface-muted': '#757575',
+        'white': '#FFFFFF',
+        'feather-green': '#58CC02',
+        'feather-green-edge': '#46A302',
+        'feather-green-tint': '#ECFCE0',
+        'feather-green-text': '#2B6C00',
+        'macaw-blue': '#1CB0F6',
+        'macaw-blue-edge': '#1899D6',
+        'macaw-blue-tint': '#E5F5FF',
+        'macaw-blue-text': '#006590',
+        'bee-gold': '#FFC800',
+        'bee-gold-edge': '#E5B400',
+        'bee-gold-tint': '#FFF7D6',
+        'bee-gold-text': '#7A5A00',
+        'cardinal-red': '#FF4B4B',
+        'cardinal-red-edge': '#EA2B2B',
+        'cardinal-red-tint': '#FFEBEB',
+        'cardinal-red-text': '#BA1A1A',
+        'beetle-purple': '#CE82FF',
+        'beetle-purple-edge': '#A560E8',
+        'beetle-purple-tint': '#F7EAFF',
+        'beetle-purple-text': '#6A1C9A',
+        'fox-orange': '#FF9600',
+        'fox-orange-edge': '#E07D00',
+        'fox-orange-tint': '#FFF2DE',
+        'fox-orange-text': '#8F4E00',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '14px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Nunito"', 'sans-serif'],
+        'headline': ['"Nunito"', 'sans-serif'],
+        'title': ['"Nunito"', 'sans-serif'],
+        'body': ['"Nunito"', 'sans-serif'],
+        'label': ['"Nunito"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.6px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '800' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '800' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '800' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'press': '80ms',
+        'state-change': '140ms',
+        'sheet-enter': '220ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'state-change': '0ms',
+        'sheet-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'state-change': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface-subtle dark:bg-[#0F191E] text-on-surface dark:text-white font-body">
+  <div class="max-w-md md:max-w-3xl mx-auto min-h-[884px] bg-surface dark:bg-[#131F24] flex flex-col pb-12" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="sticky top-0 z-30 bg-white/75 dark:bg-[#1B2A32]/75 backdrop-blur-xl border-b border-white/80 dark:border-white/10 px-gutter-lg py-gutter-md flex items-center gap-gutter-sm">
+      <a href="../social-privacy-fr/SocialPrivacySettingsFrench.html" aria-label="Back to Privacy Settings" class="w-10 h-10 rounded-full bg-surface dark:bg-[#1B2A32] border-2 border-b-4 border-border-subtle dark:border-[#2B3B45] flex items-center justify-center"><span class="material-symbols-outlined text-[20px]">arrow_back</span></a>
+      <h1 class="font-headline text-headline-md text-on-surface dark:text-white">Utilisateurs bloqués</h1>
+    </header>
+
+    <main class="flex-1 px-gutter-lg pt-gutter-lg flex flex-col gap-gutter-lg">
+      <p class="font-body text-body-md text-on-surface-muted dark:text-[#9CB0BD]">Blocked accounts cannot view your profile, send friend requests, or see your activity.</p>
+
+      <div id="blocked-list" class="flex flex-col gap-gutter-sm">
+        <article class="p-gutter-md rounded-xl bg-surface dark:bg-[#1B2A32] border-2 border-b-4 border-border-subtle dark:border-[#2B3B45] flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-surface-subtle dark:bg-[#243640] flex items-center justify-center text-on-surface-muted"><span class="material-symbols-outlined text-[22px]">person_off</span></div>
+            <div><p class="font-headline text-title-md">@spam_bot99</p><p class="font-label text-label-sm text-on-surface-muted dark:text-[#9CB0BD]">Blocked Dec 12</p></div>
+          </div>
+          <button type="button" onclick="unblock(this)" class="px-4 py-2 rounded-full bg-surface-subtle dark:bg-[#243640] border-2 border-border-subtle dark:border-[#2B3B45] font-label text-label-sm">Débloquer</button>
+        </article>
+        <article class="p-gutter-md rounded-xl bg-surface dark:bg-[#1B2A32] border-2 border-b-4 border-border-subtle dark:border-[#2B3B45] flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-surface-subtle dark:bg-[#243640] flex items-center justify-center text-on-surface-muted"><span class="material-symbols-outlined text-[22px]">person_off</span></div>
+            <div><p class="font-headline text-title-md">@unknown_42</p><p class="font-label text-label-sm text-on-surface-muted dark:text-[#9CB0BD]">Blocked Nov 28</p></div>
+          </div>
+          <button type="button" onclick="unblock(this)" class="px-4 py-2 rounded-full bg-surface-subtle dark:bg-[#243640] border-2 border-border-subtle dark:border-[#2B3B45] font-label text-label-sm">Débloquer</button>
+        </article>
+      </div>
+
+      <div id="blocked-empty" hidden class="p-gutter-xl rounded-xl bg-surface-subtle dark:bg-[#1B2A32] border-2 border-border-subtle dark:border-[#2B3B45] text-center flex flex-col items-center gap-2">
+        <span class="material-symbols-outlined text-[36px] text-feather-green">verified_user</span>
+        <p class="font-headline text-title-md">Aucun utilisateur bloqué</p>
+        <p class="font-body text-body-md text-on-surface-muted dark:text-[#9CB0BD]">Votre liste de blocage est vide.</p>
+      </div>
+    </main>
+  </div>
+  <script>
+    function unblock(btn) {
+      btn.closest('article').remove();
+      if (!document.querySelectorAll('#blocked-list article').length) {
+        document.getElementById('blocked-empty').hidden = false;
+      }
+    }
+  </script>
+
+
+</body></html>
