@@ -6,7 +6,6 @@ import {
   getFirestore, query, serverTimestamp, setDoc, updateDoc, where,
 } from 'firebase/firestore';
 import { createSocialService } from '../src/lib/social.ts';
-import { app as socialFirebaseApp } from '../src/lib/firebase.ts';
 
 const projectId = 'demo-lifeos';
 const emulatorHost = '127.0.0.1';
@@ -161,5 +160,4 @@ try {
     await auth.signOut().catch(() => {});
     await deleteApp(app).catch(() => {});
   }));
-  if (socialFirebaseApp) await deleteApp(socialFirebaseApp).catch(() => {});
 }
