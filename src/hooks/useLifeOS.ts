@@ -76,7 +76,7 @@ function loadInitialState(): AppState {
       stats: { ...DEFAULT_STATE.stats, ...(parsed.stats ?? {}) },
     };
     if (!currentRaw && legacyRaw) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch { /* keep migrated data in memory */ }
     }
     return migrated;
   } catch {
