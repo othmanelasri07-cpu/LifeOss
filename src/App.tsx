@@ -232,6 +232,7 @@ export default function App() {
           {screen === 'social' && (
             <SocialScreen
               user={app.user}
+              onNavigate={navigate}
               username={app.state.profile.username}
               onUsernameUpdated={(username) => app.updateProfile({ username })}
               onShowToast={app.showToast}
