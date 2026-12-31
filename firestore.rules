@@ -409,7 +409,10 @@ service cloud.firestore {
           )
         ) ||
         (
-          resource.data.status in ['declined', 'cancelled']
+          resource.data.status in ['declined', 'cancelled', 'accepted']
+          // An accepted pair may be reopened only after its friendship document
+          // has been removed. This prevents bypassing the active friendship.
+          && !existsAfter(/databases/$(database)/documents/friendships/$(requestId))
           && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
           && request.resource.data.fromUid == request.auth.uid
