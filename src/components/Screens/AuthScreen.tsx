@@ -40,6 +40,7 @@ export function AuthScreen({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [localAuthMessage, setLocalAuthMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,18 +53,18 @@ export function AuthScreen({
 
   const handleForgotPassword = async () => {
     if (!email?.trim()) {
-      setAuthError('Please enter your email address first.');
+      setLocalAuthMessage('Please enter your email address first.');
       return;
     }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setAuthError('Please enter a valid email address.');
+      setLocalAuthMessage('Please enter a valid email address.');
       return;
     }
-    setAuthError('');
+    setLocalAuthMessage('');
     const ok = await onForgotPassword(email);
     if (ok) {
-      setAuthError('A password reset link has been sent to ' + email);
+      setLocalAuthMessage('A password reset link has been sent to ' + email);
     }
   };
 
@@ -155,7 +156,7 @@ export function AuthScreen({
           </div>
         )}
 
-        {authError && (
+        {(localAuthMessage || authError) && (
           <div className="mb-4 rounded-[16px] border-2 border-cardinal-red bg-cardinal-red-tint p-3 text-[13px] font-bold text-cardinal-red-text text-start">
             {authError}
           </div>
