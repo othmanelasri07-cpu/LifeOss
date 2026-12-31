@@ -1101,3 +1101,47 @@
     -webkit-overflow-scrolling: touch;
   }
 }
+
+
+@media (max-width: 767.98px) {
+  .lifeos-profile-hero {
+    background: var(--life-surface, #ffffff);
+    border-color: var(--life-macaw-blue, #1cb0f6);
+    padding: 18px 14px;
+  }
+
+  html.dark .lifeos-profile-hero {
+    background: #1b2b32;
+    border-color: #3b82a0;
+  }
+
+  .lifeos-profile-screen .tactile-card {
+    background: var(--life-surface, #ffffff);
+  }
+
+  html.dark .lifeos-profile-screen .tactile-card {
+    background: #1b2b32;
+    border-color: #344b55;
+  }
+
+  .lifeos-profile-screen input[type="time"] {
+    min-height: 42px;
+    max-width: 132px;
+    color-scheme: light;
+  }
+
+  html.dark .lifeos-profile-screen input[type="time"] {
+    color-scheme: dark;
+    background: #223740;
+    border-color: #344b55;
+  }
+
+  .lifeos-settings-screen .tactile-card {
+    background: var(--life-surface, #ffffff);
+  }
+
+  html.dark .lifeos-settings-screen .tactile-card {
+    background: #1b2b32;
+    border-color: #344b55;
+  }
+}
