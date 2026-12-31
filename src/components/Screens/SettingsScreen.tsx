@@ -64,15 +64,17 @@ export function SettingsScreen({
   const [confirmReset, setConfirmReset] = useState(false);
   const s = state.settings;
 
-  // Lock body scroll when confirm reset modal is open
+  // Lock the background only while the reset confirmation is open, then restore
+  // the exact previous inline styles so another overlay's scroll lock is not lost.
   useEffect(() => {
-    if (confirmReset) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!confirmReset) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
     };
   }, [confirmReset]);
 
@@ -86,9 +88,9 @@ export function SettingsScreen({
   };
 
   return (
-    <div className="lifeos-settings-screen min-h-[100dvh] bg-white dark:bg-slate-900 pb-32 md:pb-10">
+    <div className="lifeos-settings-screen min-h-[100dvh] bg-white dark:bg-[#131F24] pb-32 md:pb-10">
       {/* Settings Header */}
-      <header className="sticky top-0 z-30 bg-white border-b-2 border-border-subtle px-4 py-3 flex items-center justify-between pt-safe">
+      <header className="lifeos-settings-header sticky top-0 z-30 bg-white dark:bg-[#131F24] border-b-2 border-border-subtle px-4 py-3 flex items-center justify-between pt-safe">
         <button
           type="button"
           onClick={onBack}
@@ -234,132 +236,67 @@ export function SettingsScreen({
         </section>
 
         {/* Notifications & Habits */}
-        <section className="space-y-2">
+        <section className="lifeos-settings-section space-y-2">
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
             {t.notificationsHabitsSection}
           </h2>
           <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <div className="p-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center">
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center shrink-0">
                   <Bell className="w-4 h-4" />
                 </div>
-                <span className="text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</span>
+                <div className="min-w-0">
+                  <p className="text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</p>
+                  <p className="text-[11px] font-semibold text-on-surface-muted">
+                    {permissions.notifications === 'granted'
+                      ? t.notificationsEnabled
+                      : permissions.notifications === 'denied'
+                        ? t.notificationsPermissionDenied
+                        : permissions.notifications === 'unsupported'
+                          ? t.notifications
+                          : t.enableNotifications}
+                  </p>
+                </div>
               </div>
+              <ToggleSwitch
+                checked={s.pushNotifications && permissions.notifications === 'granted'}
+                onChange={async (enabled) => {
+                  if (!enabled) {
+                    onUpdateSettings({ pushNotifications: false });
+                    return;
+                  }
+                  const status = await requestNotificationPermission();
+                  onUpdateSettings({ pushNotifications: status === 'granted' });
+                }}
+                label={t.pushNotifications}
+              />
             </div>
-            {/* Notification permission state */}
-            <div className="p-3.5 flex items-center justify-between">
-              {permissions.notifications === 'denied' && (
-                <p className="text-[12px] font-semibold text-cardinal-red-text">
-                  {t.notificationsPermissionDenied}
-                </p>
-              )}
-              {permissions.notifications === 'default' && (
-                <button
-                  type="button"
-                  onClick={() => requestNotificationPermission()}
-                  className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-3 py-1.5 text-[12px] font-extrabold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
-                >
-                  {t.enableNotifications}
-                </button>
-              )}
-              {permissions.notifications === 'granted' && (
-                <span className="text-[12px] font-semibold text-feather-green-text">
-                  {t.notificationsEnabled}
-                </span>
-              )}
-            </div>
-            <ToggleSwitch
-              checked={s.pushNotifications}
-              onChange={async (v) => { if (!v) { onUpdateSettings({ pushNotifications: false }); return; } const status = await requestNotificationPermission(); onUpdateSettings({ pushNotifications: status === 'granted' }); }}
-              label={t.pushNotifications}
-            />
-
-            {/* Permission status display */}
-            <div className="p-3.5 flex items-center justify-between">
-              <div className="text-[12px] font-semibold text-on-surface">{t.notifications}</div>
-              </div>
-              <div className="flex items-center gap-2">
-                {permissions.notifications === 'granted' && (
-                  <span className="text-[11px] text-feather-green-text">Enabled</span>
-                )}
-                {permissions.notifications === 'denied' && (
-                  <p className="text-[11px] text-cardinal-red-text">Denied</p>
-                )}
-                {permissions.notifications === 'default' && (
-                  <button
-                    type="button"
-                    onClick={() => requestNotificationPermission()}
-                    className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-2 py-1 text-[11px] font-bold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
-                  >
-                    {t.enableNotifications}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <ToggleSwitch
-              checked={s.pushNotifications}
-              onChange={(v) => onUpdateSettings({ pushNotifications: v })}
-              label={t.pushNotifications}
-            />
-
-            <div className="p-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center">
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center shrink-0">
                   <Flame className="w-4 h-4" />
                 </div>
                 <span className="text-[14px] font-extrabold text-on-surface">{t.streakFreezeAlerts}</span>
               </div>
               <ToggleSwitch
                 checked={s.streakFreezeAlerts}
-                onChange={(v) => onUpdateSettings({ streakFreezeAlerts: v })}
+                onChange={(value) => onUpdateSettings({ streakFreezeAlerts: value })}
                 label={t.streakFreezeAlerts}
               />
             </div>
-
-            <div className="p-3.5 flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-feather-green-tint text-feather-green-text flex items-center justify-center">
+            <div className="p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-[12px] bg-feather-green-tint text-feather-green-text flex items-center justify-center shrink-0">
                   <Vibrate className="w-4 h-4" />
                 </div>
                 <span className="text-[14px] font-extrabold text-on-surface">{t.soundHaptics}</span>
               </div>
-            </div>
-            <div className="p-3.5 flex items-center justify-between">
               <ToggleSwitch
                 checked={s.soundHaptics}
-                onChange={(v) => onUpdateSettings({ soundHaptics: v })}
+                onChange={(value) => onUpdateSettings({ soundHaptics: value })}
                 label={t.soundHaptics}
               />
-            </div>
-        </section>
-
-        {/* Permission Management */}
-        <section className="space-y-2">
-          <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
-            {t.permissionManagementSection}
-          </h2>
-          <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <div className="p-3.5 flex items-center justify-between">
-              <span className="text-[12px] font-medium text-on-surface">{t.notifications}</span>
-            </div>
-            <div className="p-3.5 flex items-center justify-between">
-              {permissions.notifications === 'granted' && (
-                <span className="text-[11px] text-feather-green-text">Enabled</span>
-              )}
-              {permissions.notifications === 'denied' && (
-                <p className="text-[11px] text-cardinal-red-text">Denied</p>
-              )}
-              {permissions.notifications === 'default' && (
-                <button
-                  type="button"
-                  onClick={() => requestNotificationPermission()}
-                  className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-2 py-1 text-[11px] font-bold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
-                >
-                  {t.enableNotifications}
-                </button>
-              )}
             </div>
           </div>
         </section>
