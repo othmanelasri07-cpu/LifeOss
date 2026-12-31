@@ -87,7 +87,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
       {state.habits.length === 0 ? (
         <div className="tactile-card p-6 text-center space-y-2">
           <p className="text-[14px] font-bold text-on-surface-muted">
-            {t.habitsCompletedWeek(0)}
+            {t.noHabits}
           </p>
         </div>
       ) : (
