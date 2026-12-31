@@ -1,38 +1,20 @@
-﻿import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  ChevronDown,
-  Eye,
-  EyeOff,
-  Plus,
-  Trash2,
-  X,
-} from 'lucide-react';
-import type { AppState, Currency, Language, SavingsGoal, TransactionCategory } from '../../types';
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Plus, Trash2, X } from 'lucide-react';
+import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
-import {
-  formatMoney,
-  formatMonthHeading,
-  formatShortDateLabel,
-  fromDisplayAmount,
-  getMonthKey,
-  getTodayIso,
-} from '../../utils/format';
-import { getCategoryMeta, GoalIconView } from '../TactileUI';
+import { formatMoney, formatMonthHeading, getMonthKey, getTodayIso } from '../../utils/format';
 
 interface FinanceScreenProps {
   state: AppState;
   t: Translations;
   lang: Language;
-  onChangeCurrency: (c: Currency) => void;
+  onChangeCurrency: (currency: Currency) => void;
   onOpenAddTransaction: () => void;
   onTopUpGoal: (goalId: string, amountMad: number) => void;
-  onDeleteTransaction: (txId: string) => void;
+  onDeleteTransaction: (transactionId: string) => void;
 }
 
 const CURRENCIES: Currency[] = ['MAD', 'EUR', 'USD'];
-const SPEND_CATS: TransactionCategory[] = ['food', 'transport', 'bills', 'shopping', 'health', 'other'];
 
 export function FinanceScreen({
   state,
@@ -43,181 +25,149 @@ export function FinanceScreen({
   onTopUpGoal,
   onDeleteTransaction,
 }: FinanceScreenProps) {
-  const { currency } = state.settings;
+  const currency = state.settings.currency;
   const currentMonth = getMonthKey(getTodayIso());
-  const [selectedMonth, setSelectedMonth] = useState<string>(currentMonth);
+  const [selectedMonth, setSelectedMonth] = useState(currentMonth);
+  const [showBalance, setShowBalance] = useState(true);
   const [topUpTarget, setTopUpTarget] = useState<SavingsGoal | null>(null);
   const [topUpInput, setTopUpInput] = useState('200');
-  const [showBalance, setShowBalance] = useState<boolean>(true);
 
-  // Derived state
-  const today = getTodayIso();
-  const monthKey = selectedMonth || currentMonth;
-  const daysInMonth = new Date(
-    monthKey.slice(0, 4), parseInt(monthKey.slice(5, 7), 10) - 1, 0
-  ).getDate();
-  const firstDayOfMonth = new Date(
-    monthKey.slice(0, 4), parseInt(monthKey.slice(5, 7), 10) - 1, 1
-  ).toISOString().slice(0, 10);
-
-  const txs = state.transactions.filter(
-    (tx) => tx.date >= firstDayOfMonth && tx.date < new Date(
-      monthKey.slice(0, 4), parseInt(monthKey.slice(5, 7), 10), 0
-    ).toISOString().slice(0, 10)
+  const monthStart = `${selectedMonth}-01`;
+  const [year, month] = selectedMonth.split('-').map(Number);
+  const nextMonthStart = new Date(year, month, 1).toISOString().slice(0, 10);
+  const monthTransactions = useMemo(
+    () => state.transactions.filter((tx) => tx.date >= monthStart && tx.date < nextMonthStart),
+    [state.transactions, monthStart, nextMonthStart],
   );
-
-  const totalIncome = txs
+  const totalIncome = monthTransactions
     .filter((tx) => tx.type === 'income')
     .reduce((sum, tx) => sum + tx.amount, 0);
-
-  const totalExpenses = txs
+  const totalExpenses = monthTransactions
     .filter((tx) => tx.type === 'expense')
     .reduce((sum, tx) => sum + tx.amount, 0);
-
-  const remaining = totalIncome - totalExpenses;
-
-  // Savings goals
-  const savingsGoals = state.savingsGoals || [];
-
-  // Category totals
+  const budgetBase = state.stats.monthlyBudget;
+  const remaining = budgetBase - totalExpenses;
+  const spentPct = budgetBase > 0 ? Math.min(100, (totalExpenses / budgetBase) * 100) : 0;
   const categoryTotals = useMemo(() => {
-    const sums: Record<TransactionCategory, number> = {
-      food: 0,
-      transport: 0,
-      bills: 0,
-      shopping: 0,
-      health: 0,
-      other: 0,
-    };
-    txs.forEach((tx) => {
-      if (tx.category && sums[tx.category] !== undefined) {
-        sums[tx.category] += tx.amount;
-      }
+    const totals: Record<string, number> = {};
+    monthTransactions.filter((tx) => tx.type === 'expense').forEach((tx) => {
+      totals[tx.category] = (totals[tx.category] || 0) + tx.amount;
     });
-    return sums;
-  }, [txs]);
+    return totals;
+  }, [monthTransactions]);
 
-  const spentPct = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
+  const cycleMonth = (delta: number) => {
+    const date = new Date(year, month - 1 + delta, 1);
+    setSelectedMonth(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
+  };
+  const handleTopUp = () => {
+    const amount = Number(topUpInput);
+    if (!topUpTarget || !Number.isFinite(amount) || amount <= 0) return;
+    onTopUpGoal(topUpTarget.id, amount);
+    setTopUpTarget(null);
+    setTopUpInput('200');
+  };
 
-  // Lock body scroll when top-up modal is open
-  useEffect(() => {
-    if (topUpTarget) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [topUpTarget]);
+  const categoryLabels: Record<string, string> = {
+    food: t.catFood,
+    transport: t.catTransport,
+    bills: t.catBills,
+    shopping: t.catShopping,
+    health: t.catHealth,
+    income: t.catIncome,
+    other: t.catOther,
+  };
 
   return (
     <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5 dark:bg-slate-950">
-      {/* Header */}
-      <div className="flex items-start justify-between gap-2">
+      <header className="flex items-start justify-between gap-3">
         <div className="text-start">
-          <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface dark:text-on-surface tracking-tight">
-            {t.financeTitle}
-          </h1>
-          <button
-            type="button"
-            onClick={handleCycleMonth}
-            className="flex items-center gap-1 text-[14px] font-semibold text-on-surface-muted mt-0.5 dark:text-on-surface-muted"
-          >
-            <span>{formatMonthHeading(selectedMonth, lang)}</span>
-            <ChevronDown className="w-4 h-4" />
-          </button>
+          <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">{t.financeTitle}</h1>
+          <div className="mt-1 flex items-center gap-2">
+            <button type="button" onClick={() => cycleMonth(-1)} aria-label="Previous month" className="p-1 rounded-full hover:bg-surface-subtle"><ChevronLeft className="w-4 h-4" /></button>
+            <span className="text-[14px] font-semibold text-on-surface-muted">{formatMonthHeading(selectedMonth, lang)}</span>
+            <button type="button" onClick={() => cycleMonth(1)} aria-label="Next month" disabled={selectedMonth >= currentMonth} className="p-1 rounded-full hover:bg-surface-subtle disabled:opacity-30"><ChevronRight className="w-4 h-4" /></button>
+          </div>
         </div>
-
-        <div className="flex items-center rounded-full border-2 border-border-subtle bg-white/50 p-0.5 shrink-0 dark:bg-white/50 dark:border-border-subtle">
-          {CURRENCIES.map((c) => {
-            const active = currency === c;
-            return (
-              <button
-                key={c}
-                type="button"
-                onClick={() => onChangeCurrency(c)}
-                className={`rounded-full px-2.5 py-1.5 text-[11px] font-extrabold min-h-[34px] transition-colors ${active ? 'bg-feather-green text-white' : 'text-on-surface-muted/80'}`}
-              >
-                {c}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setShowBalance((v) => !v)}
-            className="liquid-glass-interactive rounded-full p-1.5 hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2 dark:focus-visible:ring-feather-green"
-            aria-label={showBalance ? 'Hide balances' : 'Show balances'}
-          >
+        <div className="flex items-center gap-1 rounded-full border-2 border-border-subtle bg-white p-1 dark:bg-slate-800">
+          {CURRENCIES.map((item) => (
+            <button key={item} type="button" onClick={() => onChangeCurrency(item)} className={`rounded-full px-2.5 py-1.5 text-[11px] font-extrabold ${currency === item ? 'bg-feather-green text-white' : 'text-on-surface-muted'}`}>{item}</button>
+          ))}
+          <button type="button" onClick={() => setShowBalance((visible) => !visible)} aria-label={showBalance ? 'Hide balances' : 'Show balances'} className="p-1.5 text-on-surface-muted">
             {showBalance ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Top 2-Col Grid on Desktop: Budget Overview + Spending by Category */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
-        <div className="space-y-4">
-          {/* Hero Budget Card */}
-          <div className="rounded-[24px] border-2 border-b-[4px] border-feather-green bg-white p-4 space-y-3.5 text-start dark:bg-slate-800">
-            <div>
-              <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">
-                {t.remainingThisMonth}
-              </p>
-              <p className="text-[32px] leading-[38px] font-extrabold text-on-surface dark:text-on-surface tabular-nums mt-0.5" dir="ltr">
-                {showBalance ? formatMoney(remaining, currency) : '••••••'}
-              </p>
-            </div>
-            <div className="h-3 w-full rounded-full bg-surface-subtle border border-border-subtle mt-2.5 overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-[width] duration-300 ${spentPct >= 90 ? 'bg-cardinal-red' : 'bg-feather-green'}`}
-                style={{ width: `${spentPct}%` }}
-              />
-            </div>
-            <p className="text-[12px] font-semibold text-on-surface-muted mt-1.5 tabular-nums">
-              {t.budgetSpentPct(spentPct, formatMoney(budgetBase, currency))}
-            </p>
+      <section className="rounded-[24px] border-2 border-b-[4px] border-feather-green bg-white p-4 space-y-3 dark:bg-slate-800">
+        <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">{t.remainingThisMonth}</p>
+        <p className="text-[32px] leading-[38px] font-extrabold text-on-surface tabular-nums" dir="ltr">{showBalance ? formatMoney(remaining, currency) : '••••••'}</p>
+        <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-surface-subtle">
+          <div className={`h-full rounded-full ${spentPct >= 90 ? 'bg-cardinal-red' : 'bg-feather-green'}`} style={{ width: `${spentPct}%` }} />
+        </div>
+        <p className="text-[12px] font-semibold text-on-surface-muted">{t.budgetSpentPct(Math.round(spentPct), formatMoney(budgetBase, currency))}</p>
+        <div className="grid grid-cols-2 gap-3 pt-1">
+          <div className="rounded-2xl bg-feather-green-tint/50 p-3">
+            <p className="text-xs font-bold text-on-surface-muted">{t.income}</p>
+            <p className="mt-1 font-extrabold text-feather-green-text" dir="ltr">{showBalance ? formatMoney(totalIncome, currency) : '••••••'}</p>
           </div>
-
-          {/* Income Section */}
-          <div className="rounded-[16px] border border-border-subtle bg-white p-3.5 space-y-2.5 dark:bg-slate-800 dark:border-border-subtle">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold text-on-surface-dark">{t.income}</p>
-              <p className="text-[11px] font-bold text-feather-green-text">{formatMoney(totalIncome, currency, { signed: true })}</p>
-            </div>
-            <p className="text-[14px] font-extrabold text-feather-green-text tabular-nums dark:text-feather-green-text truncate" dir="ltr">
-              {showBalance ? formatMoney(totalIncome, currency, { signed: true }) : '••••••'}
-            </p>
-          </div>
-
-          {/* Expenses Section */}
-          <div className="rounded-[16px] border border-border-subtle bg-white p-3.5 space-y-2.5 dark:bg-slate-800 dark:border-border-subtle">
-            <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold text-on-surface-dark">{t.expenses}</p>
-              <p className="text-[11px] font-bold text-on-surface-muted">{formatMoney(-totalExpenses, currency)}</p>
-            </div>
-            <p className="text-[14px] font-extrabold text-on-surface-dark tabular-nums dark:text-on-surface-dark truncate" dir="ltr">
-              {showBalance ? formatMoney(-totalExpenses, currency) : '••••••'}
-            </p>
+          <div className="rounded-2xl bg-cardinal-red-tint/40 p-3">
+            <p className="text-xs font-bold text-on-surface-muted">{t.expenses}</p>
+            <p className="mt-1 font-extrabold text-cardinal-red-text" dir="ltr">{showBalance ? formatMoney(totalExpenses, currency) : '••••••'}</p>
           </div>
         </div>
+      </section>
 
-        {/* Spending by Category on Desktop */}
-        <div className="space-y-4">
-          {SPEND_CATS.map((category) => {
-            const meta = getCategoryMeta(category, t);
-            const categoryTotal = categoryTotals[category] || 0;
-            const tintClass = meta.tintClass || '';
-            return (
-              <div key={category} className="p-2 rounded-[8px] bg-surface-subtle">
-                <div className="flex items-center justify-between">
-                  <span>{category}</span>
-                  <small>{categoryTotal}</small>
-                </div>
-              </div>
-            );
-          })}
+      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[17px] font-extrabold text-on-surface">{t.savingsGoals}</h2>
+          <span className="text-xs font-bold text-on-surface-muted">{state.goals.length}</span>
         </div>
-      </div>
+        {state.goals.length === 0 ? (
+          <p className="text-sm font-medium text-on-surface-muted">{t.emptyStateDescription}</p>
+        ) : state.goals.map((goal) => (
+          <div key={goal.id} className="rounded-xl bg-surface-subtle p-3 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-on-surface">{goal.title}</span>
+              <button type="button" onClick={() => { setTopUpTarget(goal); setTopUpInput('200'); }} className="rounded-full bg-feather-green px-3 py-1.5 text-xs font-extrabold text-white">{t.topUp}</button>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-feather-green" style={{ width: `${Math.min(100, goal.target > 0 ? goal.saved / goal.target * 100 : 0)}%` }} /></div>
+            <p className="text-xs font-semibold text-on-surface-muted" dir="ltr">{showBalance ? `${formatMoney(goal.saved, currency)} / ${formatMoney(goal.target, currency)}` : '••••••'}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-[17px] font-extrabold text-on-surface">{t.spending}</h2>
+          <button type="button" onClick={onOpenAddTransaction} className="inline-flex items-center gap-1 rounded-full bg-feather-green px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addTransaction}</button>
+        </div>
+        {Object.entries(categoryTotals).length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : Object.entries(categoryTotals).map(([category, total]) => (
+          <div key={category} className="flex items-center justify-between text-sm"><span className="font-semibold text-on-surface">{categoryLabels[category] || category}</span><span className="font-extrabold tabular-nums text-on-surface" dir="ltr">{showBalance ? formatMoney(total, currency) : '••••••'}</span></div>
+        ))}
+      </section>
+
+      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+        <h2 className="text-[17px] font-extrabold text-on-surface">{t.recentSpending}</h2>
+        {monthTransactions.length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : monthTransactions.map((tx) => (
+          <div key={tx.id} className="flex items-center gap-3 border-b border-border-subtle py-2 last:border-0">
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.title}</p><p className="text-xs text-on-surface-muted">{categoryLabels[tx.category] || tx.category} · {tx.date}</p></div>
+            <span className={`text-sm font-extrabold tabular-nums ${tx.type === 'income' ? 'text-feather-green-text' : 'text-cardinal-red-text'}`} dir="ltr">{showBalance ? formatMoney(tx.type === 'income' ? tx.amount : -tx.amount, currency) : '••••••'}</span>
+            <button type="button" onClick={() => onDeleteTransaction(tx.id)} aria-label="Delete transaction" className="p-2 text-cardinal-red-text"><Trash2 className="h-4 w-4" /></button>
+          </div>
+        ))}
+      </section>
+
+      {topUpTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label={t.topUpModalTitle}>
+          <div className="w-full max-w-sm rounded-3xl bg-white p-5 shadow-xl dark:bg-slate-800">
+            <div className="mb-4 flex items-center justify-between"><h3 className="font-extrabold text-on-surface">{t.topUpModalTitle}</h3><button type="button" onClick={() => setTopUpTarget(null)} aria-label={t.close}><X className="h-5 w-5" /></button></div>
+            <p className="mb-2 text-sm font-semibold text-on-surface-muted">{topUpTarget.title}</p>
+            <input type="number" min="1" value={topUpInput} onChange={(event) => setTopUpInput(event.target.value)} className="w-full rounded-xl border-2 border-border-subtle bg-white p-3 text-on-surface dark:bg-slate-900" />
+            <button type="button" onClick={handleTopUp} className="mt-4 w-full rounded-xl bg-feather-green p-3 font-extrabold text-white">{t.topUp}</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
