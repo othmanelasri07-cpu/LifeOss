@@ -200,6 +200,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       { hash: 'finance', heading: /finance/i },
       { hash: 'plans', heading: /plans/i },
       { hash: 'habits', heading: /habits/i },
+      { hash: 'social', heading: /friends|community/i },
       { hash: 'profile', heading: /profile/i },
       { hash: 'settings', heading: /settings/i },
     ]) {
@@ -270,6 +271,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       { hash: 'finance', heading: /finance/i },
       { hash: 'plans', heading: /plans/i },
       { hash: 'habits', heading: /habits/i },
+      { hash: 'social', heading: /friends|community/i },
       { hash: 'profile', heading: /profile/i },
       { hash: 'settings', heading: /settings/i },
     ]) {
