@@ -235,7 +235,7 @@ export function ProfileScreen({
             </div>
             <ToggleSwitch
               checked={pushNotifications}
-              onChange={(v) => { onUpdateSettings({ pushNotifications: v }); if (v) void requestNotificationPermission(); }}
+              onChange={async (v) => { if (!v) { onUpdateSettings({ pushNotifications: false }); return; } const status = await requestNotificationPermission(); onUpdateSettings({ pushNotifications: status === 'granted' }); }}
               label={t.pushNotifications}
             />
           </div>
