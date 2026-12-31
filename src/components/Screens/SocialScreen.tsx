@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
@@ -38,6 +38,10 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
   const [searching, setSearching] = useState(false);
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const removeTriggerRef = useRef<HTMLElement | null>(null);
+  const friendsTabRef = useRef<HTMLButtonElement | null>(null);
+  const requestsTabRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : ''), [username, user?.displayName]);
 
@@ -150,6 +154,47 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
     } finally { setBusy(false); }
   };
 
+  useEffect(() => {
+    if (!removeTarget) {
+      removeTriggerRef.current?.focus();
+      return;
+    }
+    const dialog = dialogRef.current;
+    const focusable = () => Array.from(dialog?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    ) || []);
+    focusable()[0]?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !busy) {
+        event.preventDefault();
+        setRemoveTarget(null);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [removeTarget, busy]);
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, current: 'friends' | 'requests') => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 'friends' : event.key === 'End' ? 'requests' : current === 'friends' ? 'requests' : 'friends';
+    setActiveTab(next);
+    (next === 'friends' ? friendsTabRef.current : requestsTabRef.current)?.focus();
+  };
+
   const incoming = useMemo(() => requests.filter((item) => item.toUid === user?.uid), [requests, user?.uid]);
   const outgoing = useMemo(() => requests.filter((item) => item.fromUid === user?.uid), [requests, user?.uid]);
   const requestCount = incoming.length + outgoing.length;
@@ -210,23 +255,23 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
 
       <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <div className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-subtle p-1" role="tablist" aria-label={`${t.socialFriends} and ${t.socialRequests}`}>
-          <button type="button" role="tab" aria-selected={activeTab === 'friends'} onClick={() => setActiveTab('friends')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'friends' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialFriends} <span className="tabular-nums">({friends.length})</span></button>
-          <button type="button" role="tab" aria-selected={activeTab === 'requests'} onClick={() => setActiveTab('requests')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'requests' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialRequests} <span className="tabular-nums">({requestCount})</span></button>
+          <button ref={friendsTabRef} id="social-friends-tab" type="button" role="tab" aria-controls="social-tab-panel" aria-selected={activeTab === 'friends'} onKeyDown={(event) => handleTabKeyDown(event, 'friends')} onClick={() => setActiveTab('friends')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'friends' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialFriends} <span className="tabular-nums">({friends.length})</span></button>
+          <button ref={requestsTabRef} id="social-requests-tab" type="button" role="tab" aria-controls="social-tab-panel" aria-selected={activeTab === 'requests'} onKeyDown={(event) => handleTabKeyDown(event, 'requests')} onClick={() => setActiveTab('requests')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'requests' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialRequests} <span className="tabular-nums">({requestCount})</span></button>
         </div>
         {loading ? <div className="mt-4 space-y-2" aria-label={t.socialLoading}>{[0,1,2].map((item) => <div key={item} className="h-[62px] animate-pulse rounded-2xl bg-surface-subtle" />)}</div> : activeTab === 'friends' ? (
-          <div className="mt-3 space-y-2" role="tabpanel">
-            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.trim().slice(0,1) || friend.username?.slice(0,1) || '?').toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username}</p></div><button type="button" disabled={busy} onClick={() => setRemoveTarget(friend)} aria-label={`${t.socialRemove} @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
+          <div id="social-tab-panel" role="tabpanel" aria-labelledby="social-friends-tab" className="mt-3 space-y-2">
+            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.trim().slice(0,1) || friend.username?.slice(0,1) || '?').toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username}</p></div><button type="button" disabled={busy} onClick={(event) => { removeTriggerRef.current = event.currentTarget; setRemoveTarget(friend); }} aria-label={`${t.socialRemove} @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
             {friends.length === 0 && <div className="rounded-2xl bg-surface-subtle px-4 py-7 text-center"><Users className="mx-auto h-7 w-7 text-on-surface-muted" /><p className="mt-2 text-sm font-extrabold text-on-surface">{t.socialEmptyFriendsTitle}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.socialEmptyFriendsBody}</p></div>}
           </div>
         ) : (
-          <div className="mt-4 space-y-5" role="tabpanel">
+          <div id="social-tab-panel" role="tabpanel" aria-labelledby="social-requests-tab" className="mt-4 space-y-5">
             <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialIncoming} · {incoming.length}</h3>{incoming.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">@{request.fromUsername}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request,true)} aria-label={`${t.socialAccept} @${request.fromUsername}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green p-2 text-white disabled:opacity-50"><Check className="h-4 w-4" /></button><button type="button" disabled={busy} onClick={() => void respond(request,false)} aria-label={`${t.socialDecline} @${request.fromUsername}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-border-subtle p-2 text-on-surface-muted disabled:opacity-50"><X className="h-4 w-4" /></button></div>)}{incoming.length === 0 && <p className="rounded-xl bg-surface-subtle px-3 py-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p>}</div>
             <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialOutgoing} · {outgoing.length}</h3>{outgoing.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><Clock3 className="h-4 w-4 shrink-0 text-on-surface-muted" /><span className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{request.toUsername}</span><button type="button" disabled={busy} onClick={() => void cancel(request)} className="min-h-10 shrink-0 rounded-xl px-2 text-xs font-extrabold text-cardinal-red-text disabled:opacity-50">{t.socialCancel}</button></div>)}{outgoing.length === 0 && <p className="rounded-xl bg-surface-subtle px-3 py-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoOutgoing}</p>}</div>
           </div>
         )}
       </section>
 
-      {removeTarget && <div className="lifeos-social-confirm fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) setRemoveTarget(null); }}><section role="dialog" aria-modal="true" aria-labelledby="remove-friend-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-cardinal-red/10 text-cardinal-red-text"><Users className="h-5 w-5" /></div><h2 id="remove-friend-title" className="mt-3 text-center text-lg font-extrabold text-on-surface">{t.socialRemoveTitle}</h2><p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">{t.socialRemoveBody}</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={() => setRemoveTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialKeepFriend}</button><button type="button" disabled={busy} onClick={() => void confirmRemove()} className="min-h-12 rounded-2xl bg-cardinal-red px-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialRemoving : t.socialRemove}</button></div></section></div>}
+      {removeTarget && <div className="lifeos-social-confirm fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) setRemoveTarget(null); }}><section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remove-friend-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-cardinal-red/10 text-cardinal-red-text"><Users className="h-5 w-5" /></div><h2 id="remove-friend-title" className="mt-3 text-center text-lg font-extrabold text-on-surface">{t.socialRemoveTitle}</h2><p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">{t.socialRemoveBody}</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={() => setRemoveTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialKeepFriend}</button><button type="button" disabled={busy} onClick={() => void confirmRemove()} className="min-h-12 rounded-2xl bg-cardinal-red px-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialRemoving : t.socialRemove}</button></div></section></div>}
     </section>
   );
 }
