@@ -66,7 +66,7 @@ export function ProfileScreen({
 
 
   return (
-    <div className="lifeos-profile-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-profile-screen min-w-0 px-3 sm:px-4 md:px-8 pt-4 md:pt-5 pb-32 md:pb-10 space-y-4 md:space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
@@ -135,8 +135,8 @@ export function ProfileScreen({
       </div>
 
       {/* 3 Stats Tiles */}
-      <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-[20px] border-2 border-b-[4px] border-bee-gold bg-bee-gold-tint/50 p-3 text-center space-y-1">
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-bee-gold bg-bee-gold-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Trophy className="w-5 h-5 text-bee-gold-edge mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
             {state.stats.xp.toLocaleString('en-US')}
@@ -144,7 +144,7 @@ export function ProfileScreen({
           <p className="text-[11px] font-bold text-bee-gold-text">{t.totalXp}</p>
         </div>
 
-        <div className="rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-3 text-center space-y-1">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Flame className="w-5 h-5 text-fox-orange fill-fox-orange mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
             {t.streakDays(state.stats.streak)}
@@ -152,7 +152,7 @@ export function ProfileScreen({
           <p className="text-[11px] font-bold text-fox-orange-text">{t.activeStreak}</p>
         </div>
 
-        <div className="rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/50 p-3 text-center space-y-1">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Gem className="w-5 h-5 text-feather-green mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
             {formatPlainNumber(totalSaved, currency)}
@@ -206,38 +206,34 @@ export function ProfileScreen({
           </div>
 
           {/* Push Notifications */}
-          <div className="p-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center">
+          <div className="p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center shrink-0">
                 <Bell className="w-4 h-4" />
               </div>
-              <span className="text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</span>
-            </div>
-            {/* Notification permission state */}
-            <div className="p-3.5 flex items-center justify-between">
-              {notificationPermission === 'denied' && (
-                <p className="text-[12px] font-semibold text-cardinal-red-text">
-                  {t.notificationsPermissionDenied}
-                </p>
-              )}
-              {notificationPermission === 'default' && (
-                <button
-                  type="button"
-                  onClick={() => requestNotificationPermission()}
-                  className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-3 py-1.5 text-[12px] font-extrabold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
-                >
-                  {t.enableNotifications}
-                </button>
-              )}
-              {notificationPermission === 'granted' && (
-                <span className="text-[12px] font-semibold text-feather-green-text">
-                  {t.notificationsEnabled}
+              <div className="min-w-0">
+                <span className="block text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</span>
+                <span className="block text-[11px] font-semibold text-on-surface-muted">
+                  {notificationPermission === 'granted'
+                    ? t.notificationsEnabled
+                    : notificationPermission === 'denied'
+                      ? t.notificationsPermissionDenied
+                      : notificationPermission === 'unsupported'
+                        ? t.notifications
+                        : t.enableNotifications}
                 </span>
-              )}
+              </div>
             </div>
             <ToggleSwitch
-              checked={pushNotifications}
-              onChange={async (v) => { if (!v) { onUpdateSettings({ pushNotifications: false }); return; } const status = await requestNotificationPermission(); onUpdateSettings({ pushNotifications: status === 'granted' }); }}
+              checked={pushNotifications && notificationPermission === 'granted'}
+              onChange={async (enabled) => {
+                if (!enabled) {
+                  onUpdateSettings({ pushNotifications: false });
+                  return;
+                }
+                const status = await requestNotificationPermission();
+                onUpdateSettings({ pushNotifications: status === 'granted' });
+              }}
               label={t.pushNotifications}
             />
           </div>
