@@ -258,8 +258,6 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('heading', { name: /profile/i }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: 'English' }).click();
     await page.waitForFunction(() => document.documentElement.dir === 'ltr');
-    await page.evaluate(() => { window.location.hash = 'settings'; });
-    await page.getByRole('heading', { name: /settings/i }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: /^dark$/i }).click();
     await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
     const mobileDarkSurface = await page.evaluate(() =>
@@ -279,6 +277,8 @@ async function waitForServer(url, timeoutMs = 30000) {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       if (overflow) throw new Error('Horizontal overflow in dark mobile screen: ' + route.hash);
     }
+    await page.evaluate(() => { window.location.hash = 'profile'; });
+    await page.getByRole('heading', { name: /profile/i }).waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: /^light$/i }).click();
     await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
 
