@@ -27,7 +27,8 @@ interface SocialScreenProps {
 }
 
 export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
-  const [handle, setHandle] = useState(() => /^[a-z0-9_]{3,20}$/i.test(username) ? username : '');
+  const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
+  const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<SocialProfile[]>([]);
   const [friends, setFriends] = useState<SocialProfile[]>([]);
@@ -38,11 +39,11 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
 
-  useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) ? username : ''), [username]);
+  useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : ''), [username, user?.displayName]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (showLoading = false) => {
     if (!user) { setLoading(false); return; }
-    setLoading(true);
+    if (showLoading) setLoading(true);
     try {
       const [nextFriends, nextRequests] = await Promise.all([getFriends(user.uid), getFriendRequests(user.uid)]);
       setFriends(nextFriends);
@@ -52,9 +53,23 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
     } finally {
       setLoading(false);
     }
-  }, [user?.uid, onShowToast]);
+  }, [user?.uid, onShowToast, t.socialActionError]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { void refresh(true); }, [refresh]);
+
+  // Keep the open Friends screen fresh when requests arrive elsewhere or the tab regains focus.
+  useEffect(() => {
+    if (!user) return;
+    const refreshOnFocus = () => { if (document.visibilityState === 'visible') void refresh(); };
+    const interval = window.setInterval(() => void refresh(), 20_000);
+    window.addEventListener('focus', refreshOnFocus);
+    document.addEventListener('visibilitychange', refreshOnFocus);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener('focus', refreshOnFocus);
+      document.removeEventListener('visibilitychange', refreshOnFocus);
+    };
+  }, [refresh, user?.uid]);
 
   useEffect(() => {
     const term = normalizeUsername(search);
@@ -73,7 +88,7 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
       }).finally(() => { if (active) setSearching(false); });
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
-  }, [search, user?.uid, onShowToast]);
+  }, [search, user?.uid, onShowToast, t.socialSearchError]);
 
   const saveUsername = async () => {
     if (!user) return;
@@ -159,7 +174,7 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
         <p className="mt-1 max-w-lg text-sm font-semibold leading-6 text-on-surface-muted">{t.socialConnectSubtitle}</p>
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div className="rounded-2xl bg-feather-green-tint px-3 py-3"><p className="text-[11px] font-extrabold uppercase tracking-wide text-feather-green-text" >{t.socialFriends}</p><p className="mt-1 text-xl font-extrabold text-on-surface tabular-nums">{friends.length}</p></div>
-          <div className="rounded-2xl bg-macaw-blue-tint px-3 py-3"><p className="text-[11px] font-extrabold uppercase tracking-wide text-macaw-blue-text">Requests</p><p className="mt-1 text-xl font-extrabold text-on-surface tabular-nums">{requestCount}</p></div>
+          <div className="rounded-2xl bg-macaw-blue-tint px-3 py-3"><p className="text-[11px] font-extrabold uppercase tracking-wide text-macaw-blue-text">{t.socialRequests}</p><p className="mt-1 text-xl font-extrabold text-on-surface tabular-nums">{requestCount}</p></div>
         </div>
       </header>
 
@@ -171,7 +186,7 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
         </div>
         <label htmlFor="social-username" className="mt-4 block text-xs font-extrabold text-on-surface-muted">{t.socialUsernameLabel}</label>
         <div className="mt-2 flex min-w-0 gap-2">
-          <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3"><span aria-hidden="true" className="font-bold text-on-surface-muted">@</span><input id="social-username" aria-label="Username" value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 w-full flex-1 bg-transparent px-2 text-sm font-bold text-on-surface outline-none" /></div>
+          <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3"><span aria-hidden="true" className="font-bold text-on-surface-muted">@</span><input id="social-username" aria-label={t.socialUsernameAria} value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 w-full flex-1 bg-transparent px-2 text-sm font-bold text-on-surface outline-none" /></div>
           <button type="button" disabled={busy || !handle.trim()} onClick={() => void saveUsername()} className="min-h-12 shrink-0 rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialSaving : t.socialSave}</button>
         </div>
         <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
@@ -181,13 +196,13 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Search className="h-5 w-5 text-feather-green" /> {t.socialFindPeople}</h2>
         <div className="mt-3 flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
           <Search className="h-4 w-4 shrink-0 text-on-surface-muted" />
-          <input aria-label="Search username" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.socialSearchPlaceholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold text-on-surface outline-none placeholder:text-on-surface-muted" />
-          {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="rounded-lg p-1 text-on-surface-muted"><X className="h-4 w-4" /></button>}
+          <input aria-label={t.socialSearchAria} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.socialSearchPlaceholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold text-on-surface outline-none placeholder:text-on-surface-muted" />
+          {search && <button type="button" aria-label={t.socialClearSearchAria} onClick={() => setSearch('')} className="rounded-lg p-1 text-on-surface-muted"><X className="h-4 w-4" /></button>}
         </div>
         <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialSearchMinHint}</p>
         <div className="mt-3 space-y-2" aria-live="polite">
           {searching && <div className="rounded-2xl bg-surface-subtle px-3 py-4 text-center text-xs font-bold text-on-surface-muted" >{t.socialSearching}</div>}
-          {!searching && results.map((profile) => <div key={profile.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{profile.photoURL ? <img src={profile.photoURL} alt="" className="h-full w-full object-cover" /> : profile.displayName.slice(0,1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{profile.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{profile.username}</p></div><button type="button" disabled={busy} onClick={() => void sendRequest(profile)} aria-label={`Add @${profile.username}`} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-feather-green px-3 text-xs font-extrabold text-white disabled:opacity-50"><UserPlus className="h-4 w-4" /></button></div>)}
+          {!searching && results.map((profile) => <div key={profile.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{profile.photoURL ? <img src={profile.photoURL} alt="" className="h-full w-full object-cover" /> : (profile.displayName?.trim().slice(0,1) || profile.username?.slice(0,1) || '?').toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{profile.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{profile.username}</p></div><button type="button" disabled={busy} onClick={() => void sendRequest(profile)} aria-label={`${t.socialAdd} @${profile.username}`} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-feather-green px-3 text-xs font-extrabold text-white disabled:opacity-50"><UserPlus className="h-4 w-4" /></button></div>)}
           {!searching && searchTerm.length >= 3 && results.length === 0 && <p className="rounded-2xl bg-surface-subtle px-3 py-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoResults}</p>}
           {searchTerm.length < 3 && <div className="flex items-center gap-2 rounded-2xl bg-surface-subtle px-3 py-3 text-xs font-semibold text-on-surface-muted"><UserPlus className="h-4 w-4 shrink-0" /> {t.socialSearchPrompt}</div>}
         </div>
@@ -198,9 +213,9 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
           <button type="button" role="tab" aria-selected={activeTab === 'friends'} onClick={() => setActiveTab('friends')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'friends' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialFriends} <span className="tabular-nums">({friends.length})</span></button>
           <button type="button" role="tab" aria-selected={activeTab === 'requests'} onClick={() => setActiveTab('requests')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'requests' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialRequests} <span className="tabular-nums">({requestCount})</span></button>
         </div>
-        {loading ? <div className="mt-4 space-y-2" aria-label="Loading social data">{[0,1,2].map((item) => <div key={item} className="h-[62px] animate-pulse rounded-2xl bg-surface-subtle" />)}</div> : activeTab === 'friends' ? (
+        {loading ? <div className="mt-4 space-y-2" aria-label={t.socialLoading}>{[0,1,2].map((item) => <div key={item} className="h-[62px] animate-pulse rounded-2xl bg-surface-subtle" />)}</div> : activeTab === 'friends' ? (
           <div className="mt-3 space-y-2" role="tabpanel">
-            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : friend.displayName.slice(0,1).toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username}</p></div><button type="button" disabled={busy} onClick={() => setRemoveTarget(friend)} aria-label={`Remove @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
+            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.trim().slice(0,1) || friend.username?.slice(0,1) || '?').toUpperCase()}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username}</p></div><button type="button" disabled={busy} onClick={() => setRemoveTarget(friend)} aria-label={`${t.socialRemove} @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
             {friends.length === 0 && <div className="rounded-2xl bg-surface-subtle px-4 py-7 text-center"><Users className="mx-auto h-7 w-7 text-on-surface-muted" /><p className="mt-2 text-sm font-extrabold text-on-surface">{t.socialEmptyFriendsTitle}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.socialEmptyFriendsBody}</p></div>}
           </div>
         ) : (
