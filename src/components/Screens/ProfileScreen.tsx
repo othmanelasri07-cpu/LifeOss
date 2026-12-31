@@ -50,6 +50,17 @@ export function ProfileScreen({
 }: ProfileScreenProps) {
   const { currency, language, dailyReminderTime, pushNotifications } = state.settings;
   const totalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
+  const requestNotificationPermission = async () => {
+    if (typeof Notification === 'undefined') {
+      setNotificationPermission('unsupported');
+      return;
+    }
+    setNotificationPermission(await Notification.requestPermission());
+  };
+
 
   return (
     <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
@@ -223,7 +234,7 @@ export function ProfileScreen({
             </div>
             <ToggleSwitch
               checked={pushNotifications}
-              onChange={(v) => onUpdateSettings({ pushNotifications: v })}
+              onChange={(v) => { onUpdateSettings({ pushNotifications: v }); if (v) void requestNotificationPermission(); }}
               label={t.pushNotifications}
             />
           </div>
