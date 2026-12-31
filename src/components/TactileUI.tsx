@@ -227,7 +227,7 @@ export function DesktopSidebar({
   ];
 
   return (
-    <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white dark:bg-slate-900 border-e-2 border-border-subtle dark:border-slate-800 p-4 justify-between">
+    <aside className="lifeos-desktop-sidebar hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white dark:bg-slate-900 border-e-2 border-border-subtle dark:border-slate-800 p-4 justify-between">
       <div className="space-y-5">
         {/* Brand */}
         <button
