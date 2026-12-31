@@ -11,6 +11,7 @@ const FinanceScreen = lazy(() => import('./components/Screens/FinanceScreen').th
 const PlansScreen = lazy(() => import('./components/Screens/PlansScreen').then((m) => ({ default: m.PlansScreen })));
 const HabitsScreen = lazy(() => import('./components/Screens/HabitsScreen').then((m) => ({ default: m.HabitsScreen })));
 const ProfileScreen = lazy(() => import('./components/Screens/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const SocialScreen = lazy(() => import('./components/Screens/SocialScreen').then((m) => ({ default: m.SocialScreen })));
 const SettingsScreen = lazy(() => import('./components/Screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 const AuthScreen = lazy(() => import('./components/Screens/AuthScreen').then((m) => ({ default: m.AuthScreen })));
 const OnboardingWalkthrough = lazy(() => import('./components/Screens/OnboardingWalkthrough').then((m) => ({ default: m.OnboardingWalkthrough })));
@@ -24,7 +25,7 @@ const TOAST_TONES = {
 };
 
 // Screens that can be reopened from the URL; auth and onboarding are decided by state
-const URL_SCREENS = ['today', 'finance', 'plans', 'habits', 'profile', 'settings'];
+const URL_SCREENS = ['today', 'finance', 'plans', 'habits', 'social', 'profile', 'settings'];
 
 export default function App() {
   const app = useLifeOS();
@@ -225,6 +226,15 @@ export default function App() {
               onToggleHabit={app.toggleHabitToday}
               onOpenNewHabit={() => openQuickAdd('habit')}
               onDeleteHabit={app.deleteHabit}
+            />
+          )}
+
+          {screen === 'social' && (
+            <SocialScreen
+              user={app.user}
+              username={app.state.profile.username}
+              onUsernameUpdated={(username) => app.updateProfile({ username })}
+              onShowToast={app.showToast}
             />
           )}
 
