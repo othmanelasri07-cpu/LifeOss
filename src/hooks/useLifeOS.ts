@@ -106,12 +106,14 @@ export function useLifeOS() {
 
   // Firebase authentication is the source of truth for signed-in sessions.
   useEffect(() => {
-    if (!auth || !db) {
+    const firebaseAuth = auth;
+    const firestore = db;
+    if (!firebaseAuth || !firestore) {
       setAuthLoading(false);
       setProfileReady(true);
       return;
     }
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
       setAuthLoading(false);
       setAuthError(null);
       if (!firebaseUser) {
@@ -130,7 +132,7 @@ export function useLifeOS() {
       setGuestActive(false);
       setProfileReady(false);
       try {
-        const userRef = doc(db, 'users', firebaseUser.uid);
+        const userRef = doc(firestore, 'users', firebaseUser.uid);
         const userSnap = await getDoc(userRef);
         const guestHasData = guestSessionRef.current &&
           (state.transactions.length > 0 || state.goals.length > 0 || state.tasks.length > 0 || state.habits.length > 0);
@@ -138,10 +140,10 @@ export function useLifeOS() {
           setShowMergePrompt(true);
         } else {
           const [txSnap, goalSnap, taskSnap, habitSnap] = await Promise.all([
-            getDocs(collection(db, 'users', firebaseUser.uid, 'transactions')),
-            getDocs(collection(db, 'users', firebaseUser.uid, 'goals')),
-            getDocs(collection(db, 'users', firebaseUser.uid, 'tasks')),
-            getDocs(collection(db, 'users', firebaseUser.uid, 'habits')),
+            getDocs(collection(firestore, 'users', firebaseUser.uid, 'transactions')),
+            getDocs(collection(firestore, 'users', firebaseUser.uid, 'goals')),
+            getDocs(collection(firestore, 'users', firebaseUser.uid, 'tasks')),
+            getDocs(collection(firestore, 'users', firebaseUser.uid, 'habits')),
           ]);
           const profile = userSnap.exists() ? userSnap.data() : {};
           setState({
@@ -209,12 +211,13 @@ export function useLifeOS() {
 
   // Keep the signed-in account and its private collections synchronized.
   useEffect(() => {
-    if (!user || !db || !profileReady) return;
+    const firestore = db;
+    if (!user || !firestore || !profileReady) return;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
-          const batch = writeBatch(db);
-          const userRef = doc(db, 'users', user.uid);
+          const batch = writeBatch(firestore);
+          const userRef = doc(firestore, 'users', user.uid);
           batch.set(userRef, {
             displayName: user.displayName || '',
             username: state.profile.username,
@@ -241,7 +244,7 @@ export function useLifeOS() {
           const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
             for (const item of items) {
               const { id, ...data } = item;
-              batch.set(doc(db, 'users', user.uid, name, id), data, { merge: true });
+              batch.set(doc(firestore, 'users', user.uid, name, id), data, { merge: true });
             }
           };
           writeItems('transactions', state.transactions);
@@ -325,9 +328,10 @@ export function useLifeOS() {
         ...prev,
         transactions: prev.transactions.filter((item) => item.id !== id),
       }));
+      if (user && db) void deleteDoc(doc(db, 'users', user.uid, 'transactions', id));
       showToast(safeT.txDeletedToast || 'Transaction deleted', 'red');
     },
-    [showToast, safeT.txDeletedToast],
+    [showToast, safeT.txDeletedToast, user],
   );
 
   const addGoal = useCallback(
@@ -402,9 +406,10 @@ export function useLifeOS() {
         ...prev,
         tasks: prev.tasks.filter((tItem) => tItem.id !== id),
       }));
+      if (user && db) void deleteDoc(doc(db, 'users', user.uid, 'tasks', id));
       showToast(safeT.taskDeletedToast || 'Task deleted', 'red');
     },
-    [showToast, safeT.taskDeletedToast],
+    [showToast, safeT.taskDeletedToast, user],
   );
 
   const addHabit = useCallback(
@@ -451,9 +456,10 @@ export function useLifeOS() {
         ...prev,
         habits: prev.habits.filter((h) => h.id !== id),
       }));
+      if (user && db) void deleteDoc(doc(db, 'users', user.uid, 'habits', id));
       showToast(safeT.habitDeletedToast || 'Habit deleted', 'red');
     },
-    [showToast, safeT.habitDeletedToast],
+    [showToast, safeT.habitDeletedToast, user],
   );
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
@@ -480,9 +486,14 @@ export function useLifeOS() {
 
   const toggleHabitToday = useCallback((id: string) => toggleHabitDate(id, getTodayIso()), [toggleHabitDate]);
 
-  const updateProfileInfo = useCallback((patch: Partial<AppState['profile']>) => {
-    updateProfile(patch);
-  }, [updateProfile]);
+  const updateProfileInfo = useCallback((patch: Partial<AppState['profile']> & { monthlyBudget?: number }) => {
+    const { monthlyBudget, ...profilePatch } = patch;
+    setState((prev) => ({
+      ...prev,
+      profile: { ...prev.profile, ...profilePatch },
+      stats: monthlyBudget === undefined ? prev.stats : { ...prev.stats, monthlyBudget },
+    }));
+  }, []);
 
   const dismissGuestBanner = useCallback(() => {
     setState((prev) => ({ ...prev, stats: { ...prev.stats, guestBannerDismissed: true } }));
