@@ -142,7 +142,12 @@ export function useLifeOS() {
       setProfileReady(true);
       return;
     }
+    const authReadyFallback = window.setTimeout(() => {
+      setAuthLoading(false);
+      setProfileReady(true);
+    }, 4000);
     const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
+      window.clearTimeout(authReadyFallback);
       setAuthLoading(false);
       setAuthError(null);
       if (!firebaseUser) {
@@ -239,7 +244,10 @@ export function useLifeOS() {
         setProfileReady(true);
       }
     });
-    return unsubscribe;
+    return () => {
+      window.clearTimeout(authReadyFallback);
+      unsubscribe();
+    };
   }, []);
 
   // Keep the signed-in account and its private collections synchronized.
