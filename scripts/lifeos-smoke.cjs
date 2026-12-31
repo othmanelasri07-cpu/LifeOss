@@ -35,7 +35,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.waitForFunction(() => {
       const text = document.querySelector('#root')?.textContent || '';
       return /continue as guest|welcome to lifeos|welcome back/i.test(text);
-    }, { timeout: 20000 });
+    }, null, { timeout: 20000 });
 
     const initialText = await page.locator('#root').innerText();
     if (!initialText.trim()) throw new Error('The React root rendered no visible content.');
