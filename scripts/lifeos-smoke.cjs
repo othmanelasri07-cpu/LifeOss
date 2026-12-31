@@ -311,6 +311,10 @@ async function waitForServer(url, timeoutMs = 30000) {
     if (socialNarrowLayout.overflow) throw new Error('Horizontal overflow at 320px on: social');
     if (socialNarrowLayout.navOutsideViewport) throw new Error('Bottom navigation outside viewport at 320px on: social');
 
+    // Language controls are rendered on the Settings screen, not the guest Friends screen.
+    await page.evaluate(() => { window.location.hash = 'settings'; });
+    await page.getByRole('heading', { name: /settings/i }).waitFor({ timeout: 10000 });
+
     // RTL navigation must also fit on a narrow mobile viewport.
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole('button', { name: 'العربية' }).click();
