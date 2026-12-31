@@ -193,6 +193,30 @@ async function waitForServer(url, timeoutMs = 30000) {
       throw new Error('Task completion state did not update after check-off.');
     }
 
+    // Core screens must fit narrow mobile widths without horizontal page overflow.
+    await page.setViewportSize({ width: 360, height: 800 });
+    for (const route of [
+      { hash: 'today', heading: /hello|good morning|good afternoon|good evening/i },
+      { hash: 'finance', heading: /finance/i },
+      { hash: 'plans', heading: /plans/i },
+      { hash: 'habits', heading: /habits/i },
+      { hash: 'profile', heading: /profile/i },
+      { hash: 'settings', heading: /settings/i },
+    ]) {
+      await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+      await page.getByRole('heading', { name: route.heading }).first().waitFor({ timeout: 10000 });
+      const mobileLayout = await page.evaluate(() => {
+        const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+        const rect = nav?.getBoundingClientRect();
+        return {
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+          navOutsideViewport: !!rect && (rect.left < -1 || rect.right > window.innerWidth + 1),
+        };
+      });
+      if (mobileLayout.overflow) throw new Error('Horizontal overflow on mobile screen: ' + route.hash);
+      if (mobileLayout.navOutsideViewport) throw new Error('Bottom navigation is outside the viewport on: ' + route.hash);
+    }
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -207,7 +231,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, habit toast, task completion, and ErrorBoundary passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, mobile 360px screen fit, habit toast, task completion, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
