@@ -108,7 +108,7 @@ async function run() {
     /wait a few seconds/,
     'Sender cooldown blocks a rapid request to a different person.',
   );
-  await new Promise((resolve) => setTimeout(resolve, 10_100));
+  await new Promise((resolve) => setTimeout(resolve, 12_500));
 
   // Cancellation and re-sending reuses the pair document without allowing two pending records.
   await alice.social.sendFriendRequest(alice.uid, {
