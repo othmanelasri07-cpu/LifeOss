@@ -47,8 +47,15 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByText(/welcome to lifeos/i).waitFor({ timeout: 10000 });
     }
 
+    const skipButton = page.getByRole('button', { name: /^skip$/i });
+    if (await skipButton.count()) {
+      await skipButton.first().click();
+    }
+    await page.evaluate(() => { window.location.hash = 'finance'; });
+    await page.getByRole('heading', { name: /finances/i }).waitFor({ timeout: 10000 });
+
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: React mounted, auth screen rendered, guest onboarding opened.\n');
+    process.stdout.write('LifeOS smoke test passed: React mounted, onboarding completed, and Finance navigation rendered.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
