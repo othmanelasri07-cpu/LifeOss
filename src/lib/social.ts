@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  documentId,
   getDocs,
   limit,
   query,
@@ -110,12 +111,19 @@ export async function getFriends(uid: string): Promise<SocialProfile[]> {
   const friendUids = snap.docs
     .map((item) => (item.data().members as string[]).find((member) => member !== uid))
     .filter((value): value is string => Boolean(value));
-  const profiles = await Promise.all(friendUids.map(async (friendUid) => {
-    const profileSnap = await getDocs(query(collection(firestore, 'publicProfiles'), where('uid', '==', friendUid), limit(1)));
-    const data = profileSnap.docs[0]?.data();
-    return data ? ({ ...data, uid: friendUid } as SocialProfile) : null;
-  }));
-  return profiles.filter((profile): profile is SocialProfile => profile !== null);
+  const profiles: SocialProfile[] = [];
+  // Firestore "in" queries support up to 30 values; batch profile reads to avoid N+1 reads.
+  for (let offset = 0; offset < friendUids.length; offset += 30) {
+    const batch = friendUids.slice(offset, offset + 30);
+    if (batch.length === 0) continue;
+    const profileSnap = await getDocs(query(
+      collection(firestore, 'publicProfiles'),
+      where(documentId(), 'in', batch),
+      limit(30),
+    ));
+    profiles.push(...profileSnap.docs.map((item) => ({ ...item.data(), uid: item.id } as SocialProfile)));
+  }
+  return profiles;
 }
 
 export async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
