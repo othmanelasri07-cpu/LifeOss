@@ -56,7 +56,7 @@ interface TopBarProps {
 
 export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick, onProfileClick }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-30 bg-white/72 dark:bg-slate-950/80 backdrop-blur-xl backdrop-blur-[120%] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
+    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white/72 dark:bg-slate-950/80 backdrop-blur-xl backdrop-blur-[120%] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
       <button
         type="button"
         onClick={onBrandClick}
@@ -152,7 +152,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
   return (
     <nav
       aria-label="Primary navigation"
-      className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 pb-safe"
+      className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 pb-safe"
       style={{ direction: isRtl ? 'rtl' : 'ltr' }}
     >
       <div className="liquid-glass-bar flex-1 grid grid-cols-4 items-center p-1.5 rounded-full text-center">
