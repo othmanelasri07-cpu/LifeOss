@@ -14,8 +14,10 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - Kept the existing `users/{uid}` document and its transactions, goals, tasks, and habits subcollections owner-only.
 - Public profile writes are owner-only and constrained to `uid`, `username`, `displayName`, `photoURL`, and `updatedAt`.
 - Username reservations allow authenticated exact-document reads only (no collection listing); create/update operations must match the caller's public profile.
-- Friend requests are readable only by sender or recipient. Only the recipient can accept/decline, and only the sender can cancel.
-- Friendship records are readable/deletable only by their two members. Creation is tied to an accepted request and the accepting recipient.
+- Friend requests are readable only by sender or recipient. Missing deterministic pair-document reads are explicitly safe, so the client's transaction can distinguish an absent request from a denied read.
+- New requests use one deterministic document per unordered pair, preventing mirrored and racing pending requests. Re-sends after a cancellation or decline reuse that document.
+- A 10-second per-sender cooldown is enforced atomically by Firestore Rules through a rate-limit document tied with `getAfter` to the request write; it cannot be bypassed by skipping the UI.
+- Friendship records are readable/deletable only by their two members. Creation is tied to an accepted request and the accepting recipient; accepting a legacy mirrored request does not attempt to recreate an existing friendship.
 - Firebase Firestore Emulator accepted the rules in CI. No production rules were deployed.
 
 ### 2. Quick Add smoke-test race
@@ -53,7 +55,8 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - `DEPLOYMENT.md` — explicit Hosting target and Firestore deployment gate.
 - `firestore.rules` — syntax repair and social access controls.
 - `scripts/lifeos-smoke.cjs` — animation-stable Quick Add geometry, desktop dark-sidebar assertion, Friends 320px coverage, and correct route before language test.
-- `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
+- `scripts/lifeos-social-emulator-test.mjs` — authenticated integration tests against the actual TypeScript Social service, including missing reads, pair uniqueness, cooldown and privacy.
+- `src/i18n/translations.ts` — Social/Friends translation types and English defaults.
 - `src/components/Screens/AuthScreen.tsx`
 - `src/components/Screens/ProfileScreen.tsx`
 - `src/components/Screens/SettingsScreen.tsx`
@@ -66,11 +69,13 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 `firestore.indexes.json` was reviewed and did not need changes. `firebase.json` was not changed. No dependency or lockfile changes were needed.
 
 ### 7. Step 4 — Social / Friends mobile and authenticated data-flow coverage
-- The Friends screen includes public username editing, debounced username search, friend/request counters, incoming accept/decline, outgoing cancellation, and an in-app confirmation before removing a friend.
+- The Friends screen is translated in English, French and Arabic, including its bottom-navigation label and accessible control names. Search now requires three characters, and the username field no longer pre-fills a display name or common placeholder such as `Guest` / `User`; reserved handles such as `admin` and `support` are rejected.
+- Social lists refresh on a 20-second interval and when the tab regains focus or visibility, so requests arriving while the screen is open do not remain stale indefinitely.
+- Firebase permission, missing-index, and network errors are mapped to user-facing messages instead of exposing raw SDK messages.
+- Added keyboard support for the Friends / Requests tabs and Escape plus focus trapping for the remove-friend dialog. Empty avatar names now fall back to the username. The XP chip has readable dark-mode contrast.
 - The mobile smoke suite checks the Friends screen at 360px and 320px, including horizontal overflow and bottom-navigation containment. The shared suite also checks Arabic RTL and dark theme layouts.
-- Added `scripts/lifeos-social-emulator-test.mjs` and an isolated CI emulator configuration generated temporarily by the workflow (not committed and not used for deployment).
-- Authenticated emulator tests create three isolated test users and verify public username discovery, owner-only profile writes, request privacy, recipient acceptance, friendship visibility and removal, sender-only cancellation, and private user-data isolation.
-- The integration test runs only against demo project ID `demo-lifeos` with local Auth and Firestore emulators. It does not connect to the production Firebase project.
+- Added `scripts/lifeos-social-emulator-test.mjs`; it imports and executes the actual `createSocialService` exported from `src/lib/social.ts` against three authenticated test users on local Auth and Firestore emulators.
+- The integration test verifies missing-document transaction reads, sending, mirrored-request prevention, accept, `getFriendRequests`, `getFriends`, sender cooldown, cancel/retry, privacy and removal. It runs only against demo project ID `demo-lifeos` and never connects to production Firebase.
 
 ## Commands and actual automated results
 
@@ -78,7 +83,7 @@ Run in GitHub Actions on the repair branch:
 
 - `npm ci` — passed.
 - `npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lifeos "node -e 'console.log(\"Firestore rules parsed by emulator\")'"` — passed; the local Firestore emulator started and accepted `firestore.rules`. This uses the demo project ID, not production.
-- `npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "node scripts/lifeos-social-emulator-test.mjs"` — passed. The workflow creates the temporary emulator config, runs authenticated social data-flow and privacy checks, then removes the config file.
+- `npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "node --experimental-strip-types scripts/lifeos-social-emulator-test.mjs"` — passed. The workflow creates the temporary emulator config, imports the real `src/lib/social.ts` service, runs authenticated social data-flow and privacy checks, then removes the config file.
 - `npx tsc --noEmit -p tsconfig.app.json` — passed with no TypeScript errors.
 - `npm run build` — passed; Vite transformed 1,705 modules and produced the production bundle.
 - `npx playwright install --with-deps chromium` — passed.
@@ -86,6 +91,13 @@ Run in GitHub Actions on the repair branch:
 - Mobile QA workflow `npm test` — passed.
 - Source ZIP packaging uses `git archive`, so the ZIP contains tracked project files only and excludes `node_modules` and `dist`.
 - Patch generation uses `git diff --binary 68c683a...HEAD`. CI checkout is configured with `fetch-depth: 0` because the first packaging attempt correctly exposed that the default shallow checkout did not contain the review baseline. The full-history fix is now in the workflow.
+
+## Remaining review limits
+
+- Username search is no longer available for one- or two-character prefixes, but public-profile search is still an enumerable public directory for signed-in users; there is no server-enforced search-query rate limit.
+- Friend-request and friend lists retain the existing query caps (50 per direction and 100 friendships). The UI does not yet expose pagination or a “load more” control.
+- The screen still uses one shared action-busy flag, so unrelated action buttons are disabled while a mutation is running.
+- Real-account testing remains required for production indexes, Google popup, email verification, and the signed-in production Friends journey. No real credentials or production data were used.
 
 ## Not verified (credentials required)
 
