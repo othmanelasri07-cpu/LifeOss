@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, updateProfile as updateFirebaseProfile } from 'firebase/auth';
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
+import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import type {
   AppState,
   AuthUserInfo,
@@ -12,6 +15,7 @@ import type {
 } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Translations } from '../i18n/translations';
+import { exportDataToCsv, getTodayIso } from '../utils/format';
 
 const STORAGE_KEY = 'lifeos_app_state_v1';
 
@@ -81,10 +85,167 @@ function getSafeTranslations(lang: Language | undefined): Translations {
 export function useLifeOS() {
   const [state, setState] = useState<AppState>(() => loadInitialState());
   const [user, setUser] = useState<AuthUserInfo | null>(null);
-  const [guestActive, setGuestActive] = useState<boolean>(true);
-  const [profileReady, setProfileReady] = useState<boolean>(true);
+  const [guestActive, setGuestActive] = useState<boolean>(false);
+  const [profileReady, setProfileReady] = useState<boolean>(false);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const guestSessionRef = useRef(false);
   const [showMergePrompt, setShowMergePrompt] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+
+
+  // Firebase authentication is the source of truth for signed-in sessions.
+  useEffect(() => {
+    if (!auth || !db) {
+      setAuthLoading(false);
+      setProfileReady(true);
+      return;
+    }
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setAuthLoading(false);
+      setAuthError(null);
+      if (!firebaseUser) {
+        setUser(null);
+        setGuestActive(false);
+        setProfileReady(true);
+        return;
+      }
+
+      setUser({
+        uid: firebaseUser.uid,
+        email: firebaseUser.email,
+        displayName: firebaseUser.displayName,
+        photoURL: firebaseUser.photoURL,
+      });
+      setGuestActive(false);
+      setProfileReady(false);
+      try {
+        const userRef = doc(db, 'users', firebaseUser.uid);
+        const userSnap = await getDoc(userRef);
+        const guestHasData = guestSessionRef.current &&
+          (state.transactions.length > 0 || state.goals.length > 0 || state.tasks.length > 0 || state.habits.length > 0);
+        if (guestHasData) {
+          setShowMergePrompt(true);
+        } else {
+          const [txSnap, goalSnap, taskSnap, habitSnap] = await Promise.all([
+            getDocs(collection(db, 'users', firebaseUser.uid, 'transactions')),
+            getDocs(collection(db, 'users', firebaseUser.uid, 'goals')),
+            getDocs(collection(db, 'users', firebaseUser.uid, 'tasks')),
+            getDocs(collection(db, 'users', firebaseUser.uid, 'habits')),
+          ]);
+          const profile = userSnap.exists() ? userSnap.data() : {};
+          setState({
+            profile: {
+              ...DEFAULT_STATE.profile,
+              username: typeof profile.username === 'string' ? profile.username : firebaseUser.displayName || 'User',
+              birthday: typeof profile.birthday === 'string' ? profile.birthday : '',
+              onboardingCompleted: profile.onboardingCompleted === true,
+            },
+            settings: {
+              ...DEFAULT_SETTINGS,
+              currency: profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : 'MAD',
+              language: profile.language === 'fr' || profile.language === 'ar' ? profile.language : 'en',
+              timeFormat: profile.timeFormat === '12h' ? '12h' : '24h',
+              theme: profile.theme === 'dark' ? 'dark' : 'light',
+              dailyReminderTime: typeof profile.dailyReminderTime === 'string' ? profile.dailyReminderTime : '09:00',
+              pushNotifications: profile.pushNotifications === true,
+              streakFreezeAlerts: profile.streakFreezeAlerts !== false,
+              soundHaptics: profile.soundHaptics !== false,
+            },
+            stats: {
+              ...DEFAULT_STATE.stats,
+              xp: Number(profile.xp) || 0,
+              dailyXp: Number(profile.dailyXp) || 0,
+              streak: Number(profile.streak) || 0,
+              bestStreak: Number(profile.bestStreak) || 0,
+              monthlyBudget: Number(profile.monthlyBudget) || 3000,
+              weeklyXp: Array.isArray(profile.weeklyXp) && profile.weeklyXp.length === 7 ? profile.weeklyXp : DEFAULT_STATE.stats.weeklyXp,
+              guestBannerDismissed: profile.guestBannerDismissed === true,
+            },
+            transactions: txSnap.docs.map((item) => ({ ...item.data(), id: item.id }) as Transaction),
+            goals: goalSnap.docs.map((item) => ({ ...item.data(), id: item.id }) as SavingsGoal),
+            tasks: taskSnap.docs.map((item) => ({ ...item.data(), id: item.id }) as TaskItem),
+            habits: habitSnap.docs.map((item) => ({ ...item.data(), id: item.id }) as HabitItem),
+          });
+          if (!userSnap.exists()) {
+            await setDoc(userRef, {
+              displayName: firebaseUser.displayName || '',
+              username: firebaseUser.displayName || 'User',
+              email: firebaseUser.email || '',
+              onboardingCompleted: false,
+              currency: DEFAULT_SETTINGS.currency,
+              language: DEFAULT_SETTINGS.language,
+              timeFormat: DEFAULT_SETTINGS.timeFormat,
+              theme: DEFAULT_SETTINGS.theme,
+              dailyReminderTime: DEFAULT_SETTINGS.dailyReminderTime,
+              pushNotifications: false,
+              streakFreezeAlerts: true,
+              soundHaptics: true,
+              xp: 0, dailyXp: 0, streak: 0, bestStreak: 0,
+              monthlyBudget: DEFAULT_STATE.stats.monthlyBudget,
+              weeklyXp: DEFAULT_STATE.stats.weeklyXp,
+              updatedAt: new Date().toISOString(),
+            });
+          }
+        }
+      } catch (error) {
+        setAuthError(error instanceof Error ? error.message : 'Could not load cloud data.');
+      } finally {
+        setProfileReady(true);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  // Keep the signed-in account and its private collections synchronized.
+  useEffect(() => {
+    if (!user || !db || !profileReady) return;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const batch = writeBatch(db);
+          const userRef = doc(db, 'users', user.uid);
+          batch.set(userRef, {
+            displayName: user.displayName || '',
+            username: state.profile.username,
+            birthday: state.profile.birthday,
+            onboardingCompleted: state.profile.onboardingCompleted,
+            email: user.email || '',
+            currency: state.settings.currency,
+            language: state.settings.language,
+            timeFormat: state.settings.timeFormat,
+            theme: state.settings.theme,
+            dailyReminderTime: state.settings.dailyReminderTime,
+            pushNotifications: state.settings.pushNotifications,
+            streakFreezeAlerts: state.settings.streakFreezeAlerts,
+            soundHaptics: state.settings.soundHaptics,
+            xp: state.stats.xp,
+            dailyXp: state.stats.dailyXp,
+            streak: state.stats.streak,
+            bestStreak: state.stats.bestStreak,
+            monthlyBudget: state.stats.monthlyBudget,
+            weeklyXp: state.stats.weeklyXp,
+            guestBannerDismissed: state.stats.guestBannerDismissed === true,
+            updatedAt: new Date().toISOString(),
+          }, { merge: true });
+          const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
+            for (const item of items) {
+              const { id, ...data } = item;
+              batch.set(doc(db, 'users', user.uid, name, id), data, { merge: true });
+            }
+          };
+          writeItems('transactions', state.transactions);
+          writeItems('goals', state.goals);
+          writeItems('tasks', state.tasks);
+          writeItems('habits', state.habits);
+          await batch.commit();
+        } catch (error) {
+          setAuthError(error instanceof Error ? error.message : 'Cloud sync failed.');
+        }
+      })();
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [state, user, profileReady]);
 
   const lang: Language = state.settings.language ?? 'en';
   const safeT: Translations = getSafeTranslations(lang);
@@ -306,6 +467,117 @@ export function useLifeOS() {
     }));
   }, []);
 
+
+  const toggleHabitToday = useCallback((id: string) => toggleHabitDate(id, getTodayIso()), [toggleHabitDate]);
+
+  const updateProfileInfo = useCallback((patch: Partial<AppState['profile']>) => {
+    updateProfile(patch);
+  }, [updateProfile]);
+
+  const dismissGuestBanner = useCallback(() => {
+    setState((prev) => ({ ...prev, stats: { ...prev.stats, guestBannerDismissed: true } }));
+  }, []);
+
+  const enterGuestSession = useCallback(() => {
+    guestSessionRef.current = true;
+    setGuestActive(true);
+    setProfileReady(true);
+  }, []);
+
+  const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+    if (!auth || !googleProvider) {
+      setAuthError('Firebase authentication is unavailable.');
+      return false;
+    }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+      return true;
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Google sign-in failed.');
+      return false;
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const signInWithEmail = useCallback(async (email: string, password: string): Promise<boolean> => {
+    if (!auth) { setAuthError('Firebase authentication is unavailable.'); return false; }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+      return true;
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Sign-in failed.');
+      return false;
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const signUpWithEmail = useCallback(async (name: string, email: string, password: string): Promise<boolean> => {
+    if (!auth) { setAuthError('Firebase authentication is unavailable.'); return false; }
+    setAuthLoading(true);
+    setAuthError(null);
+    try {
+      const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+      await updateFirebaseProfile(credential.user, { displayName: name.trim() });
+      return true;
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Account creation failed.');
+      return false;
+    } finally {
+      setAuthLoading(false);
+    }
+  }, []);
+
+  const resetPassword = useCallback(async (email: string): Promise<boolean> => {
+    if (!auth) { setAuthError('Firebase authentication is unavailable.'); return false; }
+    setAuthError(null);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      return true;
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : 'Password reset failed.');
+      return false;
+    }
+  }, []);
+
+  const exportCsv = useCallback(() => {
+    exportDataToCsv(state.transactions, state.tasks, state.settings.currency);
+    showToast(safeT.csvExportedToast, 'green');
+  }, [state.transactions, state.tasks, state.settings.currency, showToast, safeT.csvExportedToast]);
+
+  const dismissMergeGuest = useCallback(() => {
+    setShowMergePrompt(false);
+    guestSessionRef.current = false;
+  }, []);
+
+  const confirmMergeGuest = useCallback(async () => {
+    setShowMergePrompt(false);
+    guestSessionRef.current = false;
+    if (user && db) {
+      try {
+        const batch = writeBatch(db);
+        const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
+          for (const item of items) {
+            const { id, ...data } = item;
+            batch.set(doc(db!, 'users', user.uid, name, id), data, { merge: true });
+          }
+        };
+        writeItems('transactions', state.transactions);
+        writeItems('goals', state.goals);
+        writeItems('tasks', state.tasks);
+        writeItems('habits', state.habits);
+        await batch.commit();
+      } catch (error) {
+        setAuthError(error instanceof Error ? error.message : 'Could not merge guest data.');
+      }
+    }
+  }, [user, state, setShowMergePrompt]);
+
   const resetLocalData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setState(DEFAULT_STATE);
@@ -313,16 +585,14 @@ export function useLifeOS() {
   }, [showToast, safeT.dataResetToast]);
 
   const signOutUser = useCallback(async () => {
+    try { if (auth) await firebaseSignOut(auth); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Sign out failed.'); }
     setUser(null);
     setGuestActive(false);
     setShowMergePrompt(false);
     showToast(safeT.logout || 'Signed out', 'blue');
   }, [showToast, safeT.logout]);
 
-  const continueAsGuest = useCallback(() => {
-    setGuestActive(true);
-    setProfileReady(true);
-  }, []);
+  const continueAsGuest = enterGuestSession;
 
   return {
     state,
@@ -332,6 +602,11 @@ export function useLifeOS() {
     guestActive,
     setGuestActive,
     profileReady,
+    lang,
+    authLoading,
+    authError,
+    setAuthError,
+    isFirebaseConfigured,
     onboarded: state.profile.onboardingCompleted,
     showMergePrompt,
     setShowMergePrompt,
@@ -348,10 +623,21 @@ export function useLifeOS() {
     deleteTask,
     addHabit,
     toggleHabitDate,
+    toggleHabitToday,
     deleteHabit,
     updateSettings,
     updateProfile,
+    updateProfileInfo,
     completeOnboarding,
+    dismissGuestBanner,
+    enterGuestSession,
+    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    resetPassword,
+    exportCsv,
+    dismissMergeGuest,
+    confirmMergeGuest,
     resetLocalData,
     signOutUser,
     continueAsGuest,
