@@ -486,3 +486,197 @@
   }
 
 }
+
+
+/* Finance, Plans and Habits: mobile-only Stitch adaptation. */
+@media (max-width: 767.98px) {
+  .lifeos-finance-screen,
+  .lifeos-plans-screen,
+  .lifeos-habits-screen {
+    padding-top: 18px;
+    padding-inline: 16px;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .lifeos-finance-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .lifeos-finance-header > div:last-child {
+    max-width: 100%;
+    min-height: 42px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lifeos-finance-header > div:last-child button {
+    min-height: 34px;
+    min-width: 34px;
+  }
+
+  .lifeos-finance-overview {
+    padding: 18px;
+    border-radius: 24px;
+    box-shadow: 0 5px 18px rgba(15, 25, 30, 0.045);
+  }
+
+  .lifeos-finance-overview > p:nth-child(2) {
+    overflow-wrap: anywhere;
+    font-size: clamp(25px, 7vw, 32px);
+  }
+
+  .lifeos-finance-panel {
+    padding: 16px;
+    border-radius: 22px;
+    min-width: 0;
+  }
+
+  .lifeos-finance-screen button,
+  .lifeos-plans-screen button,
+  .lifeos-habits-screen button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-plans-header h1,
+  .lifeos-habits-header h1 {
+    min-width: 0;
+  }
+
+  .lifeos-plans-week {
+    gap: 5px;
+  }
+
+  .lifeos-plans-week > button {
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 2px;
+    border-radius: 15px;
+  }
+
+  .lifeos-plans-week > button span:first-child {
+    font-size: 10px;
+  }
+
+  .lifeos-plans-filters {
+    margin-inline: -16px;
+  }
+
+  .lifeos-plans-filters > div:first-child {
+    padding-inline: 16px;
+    padding-block: 4px;
+    scroll-padding-inline: 16px;
+  }
+
+  .lifeos-plans-sections > section > div > div {
+    min-width: 0;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .lifeos-plans-sections > section > div > div > button[role="checkbox"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lifeos-plans-screen form {
+    position: sticky;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 5;
+    padding: 8px;
+    border: 1px solid var(--life-border-subtle);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--life-surface) 88%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .lifeos-habits-momentum {
+    padding: 16px;
+    border-radius: 23px;
+  }
+
+  .lifeos-habits-momentum > div:last-child {
+    height: 96px;
+    gap: 6px;
+  }
+
+  .lifeos-habits-list {
+    gap: 12px;
+  }
+
+  .lifeos-habits-list > div {
+    padding: 15px;
+    border-radius: 21px;
+  }
+
+  .lifeos-habits-list > div > div:last-child {
+    gap: 8px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > div:first-child {
+    gap: 5px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > div:first-child > div {
+    gap: 4px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > button {
+    min-height: 44px;
+    padding-inline: 16px;
+  }
+
+  .lifeos-habits-screen > button:last-child {
+    min-height: 54px;
+    border-radius: 18px;
+    box-shadow: 0 5px 14px rgba(165, 96, 232, 0.16);
+  }
+
+  html.dark .lifeos-finance-screen .lifeos-finance-overview,
+  html.dark .lifeos-finance-screen .lifeos-finance-panel,
+  html.dark .lifeos-plans-screen .tactile-card,
+  html.dark .lifeos-habits-screen .tactile-card {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-plans-screen form {
+    background: rgba(19, 31, 36, 0.88);
+    border-color: #2a3d45;
+  }
+
+  html[dir="rtl"] .lifeos-finance-screen,
+  html[dir="rtl"] .lifeos-plans-screen,
+  html[dir="rtl"] .lifeos-habits-screen {
+    text-align: start;
+  }
+
+  html[dir="rtl"] .lifeos-plans-filters > div:first-child {
+    direction: rtl;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-finance-screen,
+  .lifeos-plans-screen,
+  .lifeos-habits-screen {
+    padding-inline: 12px;
+  }
+
+  .lifeos-plans-week {
+    gap: 3px;
+  }
+
+  .lifeos-plans-week > button {
+    border-radius: 12px;
+  }
+
+  .lifeos-habits-list > div {
+    padding: 12px;
+  }
+}
