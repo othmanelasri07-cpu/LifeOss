@@ -89,7 +89,7 @@ const EN: Translations = {
   weeklyXpMomentum: 'Weekly XP momentum', welcomeBack: 'Welcome back!',
 };
 
-const FR: Translations = {
+const FR_BASE: Translations = {
   ...EN,
   sync: 'Synchro', synced: 'Synchronisé', navToday: "Aujourd'hui", navFinance: 'Finances',
   navPlans: 'Plans', navHabits: 'Habitudes', seeAll: 'Tout voir', today: "Aujourd'hui",
@@ -199,7 +199,9 @@ const FR: Translations = {
   timeFormatLabel: "Format de l'heure", totalXp: 'XP total', upToDate: 'À jour',
   upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière version',
   weeklyXpMomentum: 'Élan XP de la semaine', welcomeBack: 'Bon retour !',
+};
 
+const FR_EXTRA: Partial<Translations> = {
   activeStreak: 'Série active', analytics: 'Analytiques', appUpdatesSection: 'Mises à jour',
   bestStreakBadge: (n) => 'Record : ' + n + ' jours', catBills: 'Factures', catFood: 'Repas',
   catHealth: 'Santé', catOther: 'Autre', catShopping: 'Achats', catTransport: 'Transport',
@@ -243,8 +245,9 @@ const FR: Translations = {
   xpUnit: 'XP'
 
 };
+const FR: Translations = { ...FR_BASE, ...FR_EXTRA };
 
-const AR: Translations = {
+const AR_BASE: Translations = {
   ...EN,
   sync: 'مزامنة', synced: 'تمت المزامنة', navToday: 'اليوم', navFinance: 'المالية',
   navPlans: 'الخطط', navHabits: 'العادات', seeAll: 'عرض الكل', today: 'اليوم',
@@ -350,7 +353,9 @@ const AR: Translations = {
   timeFormatLabel: 'تنسيق الوقت', totalXp: 'إجمالي XP', upToDate: 'محدّث',
   upToDateToast: 'تطبيقك محدّث.', versionLatest: 'أحدث إصدار',
   weeklyXpMomentum: 'زخم XP الأسبوعي', welcomeBack: 'مرحباً بعودتك!',
+};
 
+const AR_EXTRA: Partial<Translations> = {
   activeStreak: 'السلسلة الحالية', addTransaction: '+ إضافة معاملة', analytics: 'تحليلية',
   appUpdatesSection: 'تحديثات التطبيق', bestStreakBadge: (n) => 'أفضل سلسلة: ' + n + ' يوم',
   catBills: 'الفواتير', catFood: 'الطعام', catHealth: 'الصحة', catOther: 'أخرى',
@@ -390,6 +395,7 @@ const AR: Translations = {
   versionLatest: 'أحدث إصدار', welcomeBack: 'مرحباً بعودتك!', xpUnit: 'XP'
 
 };
+const AR: Translations = { ...AR_BASE, ...AR_EXTRA };
 
 export const LOCALE_DICTIONARIES: Record<Language, Translations> = { en: EN, fr: FR, ar: AR };
 export function getLocaleTranslations(language: Language): Translations {
