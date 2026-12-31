@@ -74,7 +74,7 @@ export function QuickAddModal({
 
   // Keep the page behind the mobile sheet from scrolling while it is open.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !window.matchMedia('(max-width: 767.98px)').matches) return;
     const previousOverflow = document.body.style.overflow;
     const previousOverscroll = document.body.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
