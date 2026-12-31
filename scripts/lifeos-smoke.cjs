@@ -213,7 +213,21 @@ async function waitForServer(url, timeoutMs = 30000) {
           navOutsideViewport: !!rect && (rect.left < -1 || rect.right > window.innerWidth + 1),
         };
       });
-      if (mobileLayout.overflow) throw new Error('Horizontal overflow on mobile screen: ' + route.hash);
+      if (mobileLayout.overflow) {
+        const offenders = await page.evaluate(() => [...document.querySelectorAll('body *')]
+          .map((element) => ({ element, rect: element.getBoundingClientRect() }))
+          .filter(({ element, rect }) => rect.width > 0 && (rect.left < -1 || rect.right > window.innerWidth + 1))
+          .filter(({ element }) => !element.closest('.overflow-x-auto'))
+          .slice(0, 8)
+          .map(({ element, rect }) => ({
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className.slice(0, 100) : '',
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+          })));
+        throw new Error('Horizontal overflow on mobile screen: ' + route.hash + ' ' + JSON.stringify(offenders));
+      }
       if (mobileLayout.navOutsideViewport) throw new Error('Bottom navigation is outside the viewport on: ' + route.hash);
     }
 
