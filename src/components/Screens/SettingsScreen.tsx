@@ -88,7 +88,7 @@ export function SettingsScreen({
   };
 
   return (
-    <div className="lifeos-settings-screen min-h-[100dvh] bg-white dark:bg-[#131F24] pb-32 md:pb-10">
+    <div className="lifeos-settings-screen min-w-0 min-h-[100dvh] bg-white dark:bg-[#131F24] pb-32 md:pb-10">
       {/* Settings Header */}
       <header className="lifeos-settings-header sticky top-0 z-30 bg-white dark:bg-[#131F24] border-b-2 border-border-subtle px-4 py-3 flex items-center justify-between pt-safe">
         <button
@@ -327,9 +327,9 @@ export function SettingsScreen({
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
             {t.cookieConsentSection}
           </h2>
-          <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <p className="text-[11px] text-on-surface-muted">{t.cookieConsentDescription}</p>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="tactile-card p-3.5 space-y-3 overflow-hidden">
+            <p className="text-[12px] leading-relaxed text-on-surface-muted">{t.cookieConsentDescription}</p>
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => acceptAllCookies()}
@@ -343,27 +343,27 @@ export function SettingsScreen({
                 {t.rejectOptional}
               </button>
             </div>
-            <div className="p-3">
-              <label className="text-[11px] font-medium text-on-surface">{t.essential}</label>
+            <div className="grid grid-cols-1 gap-3">
+              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.essential}</label>
               <ToggleSwitch
                 checked={cookieConsent.essential}
                 onChange={(v) => customizeCookies(v, cookieConsent.functional, cookieConsent.analytics, cookieConsent.marketing)}
-              />
-              <label className="text-[11px] font-medium text-on-surface">{t.functional}</label>
+              /></div>
+              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.functional}</label>
               <ToggleSwitch
                 checked={cookieConsent.functional}
                 onChange={(v) => customizeCookies(cookieConsent.essential, v, cookieConsent.analytics, cookieConsent.marketing)}
-              />
-              <label className="text-[11px] font-medium text-on-surface">{t.analytics}</label>
+              /></div>
+              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.analytics}</label>
               <ToggleSwitch
                 checked={cookieConsent.analytics}
                 onChange={(v) => customizeCookies(cookieConsent.essential, cookieConsent.functional, v, cookieConsent.marketing)}
-              />
-              <label className="text-[11px] font-medium text-on-surface">{t.marketing}</label>
+              /></div>
+              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.marketing}</label>
               <ToggleSwitch
                 checked={cookieConsent.marketing}
                 onChange={(v) => customizeCookies(cookieConsent.essential, cookieConsent.functional, cookieConsent.analytics, v)}
-              />
+              /></div>
             </div>
           </div>
         </section>
@@ -406,12 +406,12 @@ export function SettingsScreen({
       {/* Confirm Reset Modal */}
       {confirmReset && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 pt-[calc(16px+env(safe-area-inset-top))] pb-[calc(16px+env(safe-area-inset-bottom))] animate-fade-in"
           onClick={() => setConfirmReset(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-[24px] border-2 border-b-[4px] border-border-subtle bg-white p-5 space-y-4 text-start"
+            className="w-full max-w-sm max-h-full overflow-y-auto overscroll-contain rounded-[24px] border-2 border-b-[4px] border-border-subtle bg-white dark:bg-[#1B2B32] p-5 space-y-4 text-start"
           >
             <h3 className="text-[19px] font-extrabold text-on-surface">{t.resetConfirmTitle}</h3>
             <p className="text-[14px] font-semibold text-on-surface-muted leading-relaxed">{t.resetConfirmBody}</p>
