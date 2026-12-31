@@ -2,7 +2,7 @@ export type Language = 'en' | 'fr' | 'ar';
 export type Currency = 'MAD' | 'EUR' | 'USD';
 export type TimeFormat = '24h' | '12h';
 export type ThemeMode = 'light' | 'dark';
-export type Screen = 'today' | 'finance' | 'plans' | 'habits' | 'profile' | 'settings' | 'auth' | 'onboarding' | 'tutorial';
+export type Screen = 'today' | 'finance' | 'plans' | 'habits' | 'social' | 'profile' | 'settings' | 'auth' | 'onboarding' | 'tutorial';
 export type QuickAddTab = 'transaction' | 'task' | 'habit';
 
 export type TransactionType = 'expense' | 'income';
