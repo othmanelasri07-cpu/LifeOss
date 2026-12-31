@@ -51,10 +51,13 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (!/welcome to lifeos/i.test(onboardingText)) {
         throw new Error('Guest onboarding was not kept open after the auth callback.');
       }
+      await page.getByRole('button', { name: /^skip$/i }).click();
+      await page.evaluate(() => { window.location.hash = 'finance'; });
+      await page.getByRole('heading', { name: /finances/i }).waitFor({ timeout: 10000 });
     }
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: React mounted and guest onboarding remained open after auth initialization.\n');
+    process.stdout.write('LifeOS smoke test passed: React mounted, guest onboarding remained stable, and Finance navigation rendered.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
