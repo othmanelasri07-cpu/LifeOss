@@ -12,6 +12,10 @@ import type {
   ToastMessage,
   Transaction,
   UserSettings,
+  PermissionManagement,
+  ReminderItem,
+  CookieConsentState,
+  PermissionState,
 } from '../types';
 import { TRANSLATIONS } from '../i18n/translations';
 import type { Translations } from '../i18n/translations';
@@ -90,6 +94,12 @@ export function useLifeOS() {
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const guestSessionRef = useRef(false);
+  const [permissions, setPermissions] = useState<PermissionManagement>(() => {
+    const permission: PermissionState = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
+    return { notifications: permission, push: permission, reminders: permission, cookie: 'default', analytics: 'default', personalization: 'default' };
+  });
+  const [reminders, setReminders] = useState<ReminderItem[]>([]);
+  const [cookieConsent, setCookieConsent] = useState<CookieConsentState>({ essential: true, functional: false, analytics: false, marketing: false });
   const [showMergePrompt, setShowMergePrompt] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -545,6 +555,42 @@ export function useLifeOS() {
     }
   }, []);
 
+
+  const requestNotificationPermission = useCallback(async (): Promise<PermissionState> => {
+    if (typeof Notification === 'undefined') {
+      setPermissions((prev) => ({ ...prev, notifications: 'unsupported', push: 'unsupported' }));
+      return 'unsupported';
+    }
+    const permission = await Notification.requestPermission();
+    const status: PermissionState = permission;
+    setPermissions((prev) => ({ ...prev, notifications: status, push: status }));
+    return status;
+  }, []);
+
+  const togglePushNotification = useCallback((enabled: boolean) => {
+    updateSettings({ pushNotifications: enabled });
+    if (enabled && permissions.notifications === 'default') void requestNotificationPermission();
+  }, [updateSettings, permissions.notifications, requestNotificationPermission]);
+
+  const toggleReminder = useCallback((id: string, enabled: boolean) => {
+    setReminders((prev) => prev.map((item) => item.id === id ? { ...item, enabled } : item));
+  }, []);
+
+  const deleteReminder = useCallback((id: string) => {
+    setReminders((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const addReminder = useCallback((reminder: Omit<ReminderItem, 'id'>) => {
+    setReminders((prev) => [...prev, { ...reminder, id: `reminder_${Date.now()}` }]);
+  }, []);
+
+  const saveReminders = useCallback((items: ReminderItem[]) => setReminders(items), []);
+  const acceptAllCookies = useCallback(() => setCookieConsent({ essential: true, functional: true, analytics: true, marketing: true }), []);
+  const rejectOptionalCookies = useCallback(() => setCookieConsent({ essential: true, functional: false, analytics: false, marketing: false }), []);
+  const customizeCookies = useCallback((essential: boolean, functional: boolean, analytics: boolean, marketing: boolean) => {
+    setCookieConsent({ essential: true || essential, functional, analytics, marketing });
+  }, []);
+
   const exportCsv = useCallback(() => {
     exportDataToCsv(state.transactions, state.tasks, state.settings.currency);
     showToast(safeT.csvExportedToast, 'green');
@@ -606,6 +652,19 @@ export function useLifeOS() {
     authLoading,
     authError,
     setAuthError,
+    permissions,
+    notificationPermission: permissions.notifications,
+    reminders,
+    cookieConsent,
+    requestNotificationPermission,
+    togglePushNotification,
+    toggleReminder,
+    deleteReminder,
+    addReminder,
+    saveReminders,
+    acceptAllCookies,
+    rejectOptionalCookies,
+    customizeCookies,
     isFirebaseConfigured,
     onboarded: state.profile.onboardingCompleted,
     showMergePrompt,
