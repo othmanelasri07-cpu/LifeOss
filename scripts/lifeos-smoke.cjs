@@ -131,14 +131,10 @@ async function waitForServer(url, timeoutMs = 30000) {
       const dialog = page.getByRole('dialog');
       await dialog.waitFor({ timeout: 5000 });
       const saveTransaction = dialog.getByRole('button', { name: /save transaction/i });
-      await saveTransaction.scrollIntoViewIfNeeded();
-      const saveBox = await saveTransaction.boundingBox();
-      const viewport = page.viewportSize();
-      if (!saveBox || !viewport || saveBox.y < 0 || saveBox.y + saveBox.height > viewport.height) {
-        throw new Error('Quick Add save button is outside the desktop viewport.');
-      }
-      await page.keyboard.press('Escape');
+      await dialog.getByPlaceholder('120.00').fill('10');
+      await saveTransaction.click({ timeout: 10000 });
       await dialog.waitFor({ state: 'detached', timeout: 5000 });
+      await page.getByText(/transaction added/i).waitFor({ timeout: 5000 });
     } else {
       throw new Error('Desktop Quick Add button was not found.');
     }
@@ -149,16 +145,12 @@ async function waitForServer(url, timeoutMs = 30000) {
     const mobileDialog = page.getByRole('dialog');
     await mobileDialog.waitFor({ timeout: 5000 });
     const mobileSave = mobileDialog.getByRole('button', { name: /save transaction/i });
-    await mobileSave.scrollIntoViewIfNeeded();
-    const mobileSaveBox = await mobileSave.boundingBox();
-    const mobileViewport = page.viewportSize();
-    if (!mobileSaveBox || !mobileViewport || mobileSaveBox.x < 0 || mobileSaveBox.x + mobileSaveBox.width > mobileViewport.width || mobileSaveBox.y < 0 || mobileSaveBox.y + mobileSaveBox.height > mobileViewport.height) {
-      throw new Error('Quick Add save button is outside the mobile viewport.');
-    }
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     if (horizontalOverflow) throw new Error('Mobile layout has horizontal overflow while Quick Add is open.');
-    await page.keyboard.press('Escape');
+    await mobileDialog.getByPlaceholder('120.00').fill('5');
+    await mobileSave.click({ timeout: 10000 });
     await mobileDialog.waitFor({ state: 'detached', timeout: 5000 });
+    await page.getByText(/transaction added/i).waitFor({ timeout: 5000 });
 
     // Habit creation toast must follow the active English locale.
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
