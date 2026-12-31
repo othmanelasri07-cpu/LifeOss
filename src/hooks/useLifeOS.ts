@@ -17,7 +17,7 @@ import type {
   CookieConsentState,
   PermissionState,
 } from '../types';
-import { TRANSLATIONS } from '../i18n/translations';
+import { getLocaleTranslations } from '../i18n/dictionaries';
 import type { Translations } from '../i18n/translations';
 import { exportDataToCsv, getTodayIso } from '../utils/format';
 
@@ -114,7 +114,7 @@ function loadCookieConsent(): CookieConsentState {
  * The language dictionaries are selected here once they are supplied.
  */
 function getSafeTranslations(_lang: Language | undefined): Translations {
-  return new Proxy(TRANSLATIONS, {
+  return new Proxy(getLocaleTranslations(_lang === 'fr' || _lang === 'ar' ? _lang : 'en'), {
     get(target, property, receiver) {
       if (typeof property !== 'string') return Reflect.get(target, property, receiver);
       const value = Reflect.get(target, property, receiver) as unknown;
