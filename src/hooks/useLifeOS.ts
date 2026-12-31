@@ -22,6 +22,8 @@ import type { Translations } from '../i18n/translations';
 import { exportDataToCsv, getTodayIso } from '../utils/format';
 
 const STORAGE_KEY = 'lifeos_app_state_v1';
+const REMINDERS_KEY = 'lifeos_reminders_v1';
+const COOKIE_CONSENT_KEY = 'lifeos_cookie_consent_v1';
 
 const DEFAULT_SETTINGS: UserSettings = {
   currency: 'MAD',
@@ -75,6 +77,30 @@ function loadInitialState(): AppState {
   }
 }
 
+
+function loadReminders(): ReminderItem[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(REMINDERS_KEY) || '[]') as unknown;
+    return Array.isArray(value) ? value as ReminderItem[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function loadCookieConsent(): CookieConsentState {
+  try {
+    const value = JSON.parse(localStorage.getItem(COOKIE_CONSENT_KEY) || 'null') as Partial<CookieConsentState> | null;
+    return {
+      essential: true,
+      functional: value?.functional === true,
+      analytics: value?.analytics === true,
+      marketing: value?.marketing === true,
+    };
+  } catch {
+    return { essential: true, functional: false, analytics: false, marketing: false };
+  }
+}
+
 function getSafeTranslations(lang: Language | undefined): Translations {
   const dict = TRANSLATIONS as unknown as Record<string, Translations | undefined>;
   if (lang && dict[lang] && typeof dict[lang] === 'object' && 'taskAddedToast' in dict[lang]!) {
@@ -101,8 +127,8 @@ export function useLifeOS() {
     const permission: PermissionState = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
     return { notifications: permission, push: permission, reminders: permission, cookie: 'default', analytics: 'default', personalization: 'default' };
   });
-  const [reminders, setReminders] = useState<ReminderItem[]>([]);
-  const [cookieConsent, setCookieConsent] = useState<CookieConsentState>({ essential: true, functional: false, analytics: false, marketing: false });
+  const [reminders, setReminders] = useState<ReminderItem[]>(() => loadReminders());
+  const [cookieConsent, setCookieConsent] = useState<CookieConsentState>(() => loadCookieConsent());
   const [showMergePrompt, setShowMergePrompt] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -282,6 +308,14 @@ export function useLifeOS() {
       // Ignore storage quota errors
     }
   }, [state]);
+
+  useEffect(() => {
+    try { localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders)); } catch { /* storage is optional */ }
+  }, [reminders]);
+
+  useEffect(() => {
+    try { localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(cookieConsent)); } catch { /* storage is optional */ }
+  }, [cookieConsent]);
 
   useEffect(() => {
     const root = document.documentElement;
