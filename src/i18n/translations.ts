@@ -421,7 +421,7 @@ export const TRANSLATIONS: Translations = {
   // Arabic
   arabicTitle: 'الحياة المالية',
   arabicDescription:
-    'Organisez vos finances, construisez de bonnes habitudes et suivez votre série',,
+    'Organisez vos finances, construisez de bonnes habitudes et suivez votre série',
 
   accountSection: 'Account',
   activeStreak: 'Active streak',
