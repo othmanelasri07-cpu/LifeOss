@@ -147,10 +147,10 @@ export function useLifeOS() {
       setProfileReady(true);
     }, 4000);
     const unsubscribe = onAuthStateChanged(firebaseAuth, async (firebaseUser) => {
-      window.clearTimeout(authReadyFallback);
       setAuthLoading(false);
       setAuthError(null);
       if (!firebaseUser) {
+        window.clearTimeout(authReadyFallback);
         setUser(null);
         setGuestActive(false);
         cloudSyncEnabledRef.current = false;
@@ -241,6 +241,7 @@ export function useLifeOS() {
       } catch (error) {
         setAuthError(error instanceof Error ? error.message : 'Could not load cloud data.');
       } finally {
+        window.clearTimeout(authReadyFallback);
         setProfileReady(true);
       }
     });
