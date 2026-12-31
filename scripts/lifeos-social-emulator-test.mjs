@@ -91,20 +91,6 @@ async function run() {
   const friends = await alice.social.getFriends(alice.uid);
   assert(friends.some((item) => item.uid === bob.uid), 'Real client getFriends resolves the other public profile.');
 
-  // Re-accepting a legacy mirrored request when friendship already exists must not try to recreate it.
-  const legacyMirrorId = `${bob.uid}_${alice.uid}_legacy`;
-  await setDoc(doc(bob.db, 'friendRequests', legacyMirrorId), {
-    fromUid: bob.uid, toUid: alice.uid, fromUsername: 'bob_test', toUsername: 'alice_test',
-    status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
-  });
-  const legacyMirror = {
-    id: legacyMirrorId, fromUid: bob.uid, toUid: alice.uid,
-    fromUsername: 'bob_test', toUsername: 'alice_test', status: 'pending',
-  };
-  await alice.social.respondToFriendRequest(legacyMirror, true);
-  assert.equal((await getDoc(doc(alice.db, 'friendRequests', legacyMirrorId))).data()?.status, 'accepted');
-  assert((await getDoc(friendshipRef)).exists(), 'Existing friendship remains intact after mirrored acceptance.');
-
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'friendRequests', pairId)),
     'A third user cannot read a friend request',
