@@ -149,7 +149,7 @@ async function run() {
   const bobFriends = await getDocs(query(collection(bob.db, 'friendships'), where('members', 'array-contains', bob.uid)));
   assert.equal(bobFriends.size, 0);
 
-  process.stdout.write('Social emulator tests passed against src/lib/social.ts: missing pair reads, send, mirrored-request prevention, accept, getFriendRequests/getFriends, legacy mirrored acceptance, cancel/retry, privacy, and removal.\\n');
+  process.stdout.write('Social emulator tests passed against src/lib/social.ts: missing pair reads, send, mirrored-request prevention, accept, getFriendRequests/getFriends, sender cooldown, cancel/retry, privacy, and removal.\\n');
 }
 
 try {
