@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Info } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Info, LoaderCircle } from 'lucide-react';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo } from '../TactileUI';
 import { GoogleGlyph } from './ProfileScreen';
@@ -92,7 +92,7 @@ export function AuthScreen({
   };
 
   return (
-    <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-between pt-safe pb-safe md:justify-center">
+    <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-start md:justify-center pt-safe pb-safe">
       <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
@@ -117,11 +117,7 @@ export function AuthScreen({
           </button>
         </div>
 
-        {authLoading && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 md:p-4 animate-fade-in">
-            <div className="animate-pulse rounded-full h-8 w-8 bg-feather-green"></div>
-          </div>
-        )}
+
 
         {/* Brand Logo + Polish #5 clean "Welcome back!" heading */}
         <div className="text-center space-y-1.5 mb-4">
@@ -202,7 +198,7 @@ export function AuthScreen({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t.fullNamePlaceholder}
-                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[44px]"
+                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
               />
             </label>
           )}
@@ -241,7 +237,7 @@ export function AuthScreen({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 pe-12 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[50px]"
+                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 pe-12 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[50px]"
               />
               <button
                 type="button"
@@ -259,7 +255,7 @@ export function AuthScreen({
             disabled={authLoading}
             className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3 text-[15px] font-extrabold text-white min-h-[44px] mt-2 disabled:opacity-60"
           >
-            {mode === 'signin' ? t.signInTab : t.signUpTab}
+            {authLoading ? <LoaderCircle className="w-5 h-5 mx-auto animate-spin" aria-hidden="true" /> : (mode === 'signin' ? t.signInTab : t.signUpTab)}
           </button>
         </form>
 
@@ -277,7 +273,7 @@ export function AuthScreen({
           className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
         >
           <GoogleGlyph />
-          <span>{t.continueWithGoogle}</span>
+          {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <span>{t.continueWithGoogle}</span>}
         </button>
       </div>
 
