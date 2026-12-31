@@ -109,10 +109,20 @@ function loadCookieConsent(): CookieConsentState {
 }
 
 /**
- * Never let an absent translation crash a screen. Missing keys are rendered
- * as readable placeholders so the defect is visible during QA, not fatal.
- * The language dictionaries are selected here once they are supplied.
+ * Missing translations must remain visible during QA without crashing a screen.
+ * Function-valued labels get a callable fallback as well as string labels.
  */
+const FUNCTION_TRANSLATION_KEYS = new Set([
+  'streakDays',
+  'tasksCount',
+  'budgetSpentPct',
+  'activeCount',
+  'goalToppedUpToast',
+  'authSubtitle',
+  'bestStreakBadge',
+  'habitsCompletedWeek',
+]);
+
 function getSafeTranslations(_lang: Language | undefined): Translations {
   return new Proxy(getLocaleTranslations(_lang === 'fr' || _lang === 'ar' ? _lang : 'en'), {
     get(target, property, receiver) {
@@ -120,6 +130,9 @@ function getSafeTranslations(_lang: Language | undefined): Translations {
       const value = Reflect.get(target, property, receiver) as unknown;
       if (value !== undefined && value !== null) return value;
       if (import.meta.env.DEV) console.warn(`[LifeOS i18n] Missing translation: ${property}`);
+      if (FUNCTION_TRANSLATION_KEYS.has(property)) {
+        return (..._args: unknown[]) => `[missing: ${property}]`;
+      }
       return `[missing: ${property}]`;
     },
   });
