@@ -72,6 +72,19 @@ export function QuickAddModal({
     }
   }, [open, initialTab]);
 
+  // Keep the page behind the mobile sheet from scrolling while it is open.
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousOverscroll = document.body.style.overscrollBehavior;
+    document.body.style.overflow = 'hidden';
+    document.body.style.overscrollBehavior = 'none';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.body.style.overscrollBehavior = previousOverscroll;
+    };
+  }, [open]);
+
   // Escape key closes only an open Quick Add dialog.
   useEffect(() => {
     if (!open) return;
@@ -147,16 +160,30 @@ export function QuickAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 animate-fade-in md:items-center md:p-6"
+      className="lifeos-quick-add-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 animate-fade-in md:items-center md:p-6"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t.qaTransactionTab}
-        className="relative z-10 w-full max-w-2xl max-h-[90dvh] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-7 animate-sheet-enter"
+        aria-label={tab === "transaction" ? t.qaTransactionTab : tab === "task" ? t.qaTaskTab : t.qaHabitTab}
+        className="lifeos-quick-add-dialog relative z-10 w-full max-w-2xl max-h-[90dvh] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-7 animate-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile sheet handle and close control */}
+        <div className="lifeos-quick-add-mobile-header flex md:hidden items-center justify-between mb-3">
+          <div className="w-10" />
+          <div className="w-12 h-1.5 rounded-full bg-border-subtle" />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+            className="w-10 h-10 rounded-full border-2 border-border-subtle bg-surface-subtle flex items-center justify-center text-on-surface-muted"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
         {/* Drag handle + close - hidden on desktop */}
         <div className="hidden md:flex items-center justify-between mb-3">
           <div className="w-9" />
@@ -172,7 +199,7 @@ export function QuickAddModal({
         </div>
 
         {/* Mode selector tiles */}
-        <div className="grid grid-cols-3 gap-2.5 mb-4">
+        <div className="lifeos-quick-add-tabs grid grid-cols-3 gap-2.5 mb-4">
           <button
             type="button"
             onClick={() => setTab('transaction')}
