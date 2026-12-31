@@ -28,7 +28,7 @@ import {
   Droplets,
   Banknote,
 } from 'lucide-react';
-import type { GoalIcon, HabitColor, HabitIcon, Screen, TransactionCategory } from '../types';
+import type { GoalIcon, HabitColor, HabitIcon, Language, Screen, TransactionCategory } from '../types';
 import type { Translations } from '../i18n/translations';
 
 export function BrandLogo({ size = 24 }: { size?: number }) {
@@ -113,6 +113,7 @@ interface BottomNavProps {
   showOrb: boolean;
   onNavigate: (s: Screen) => void;
   onQuickAdd: () => void;
+  lang: Language;
 }
 
 export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: BottomNavProps) {
