@@ -226,6 +226,8 @@ export function PlansScreen({
                       <button
                         type="button"
                         onClick={() => onToggleTask(task.id)}
+                        role="checkbox"
+                        aria-checked={task.completed}
                         aria-label={task.title}
                         className={`w-7 h-7 rounded-[9px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
                           task.completed
