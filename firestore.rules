@@ -345,7 +345,8 @@ service cloud.firestore {
 
     // Username reservations expose only the username-to-UID mapping to signed-in users.
     match /usernames/{username} {
-      allow read: if isAuthenticated();
+      // Exact username lookups are needed for claims; collection enumeration is not.
+      allow get: if isAuthenticated();
       allow create: if isAuthenticated()
         && request.resource.data.keys().hasAll(['uid', 'username', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
