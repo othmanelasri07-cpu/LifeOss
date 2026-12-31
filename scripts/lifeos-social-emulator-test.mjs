@@ -150,7 +150,19 @@ async function run() {
   const bobFriends = await getDocs(query(collection(bob.db, 'friendships'), where('members', 'array-contains', bob.uid)));
   assert.equal(bobFriends.size, 0);
 
-  process.stdout.write('Social emulator tests passed against src/lib/social.ts: missing pair reads, send, mirrored-request prevention, accept, getFriendRequests/getFriends, sender cooldown, cancel/retry, privacy, and removal.\\n');
+  // Removing a friendship must release the deterministic pair request for a new cycle.
+  await new Promise((resolve) => setTimeout(resolve, 12_500));
+  await alice.social.sendFriendRequest(alice.uid, {
+    uid: bob.uid, username: 'bob_test', displayName: 'BOB', photoURL: '',
+  }, 'alice_test');
+  assert.equal((await getDoc(requestRef)).data()?.status, 'pending',
+    'A removed friend can be requested again through the real client method.');
+  const reAddRequest = (await bob.social.getFriendRequests(bob.uid)).find((item) => item.id === pairId);
+  assert(reAddRequest, 'The re-add request is visible to the former friend.');
+  await bob.social.respondToFriendRequest(reAddRequest, true);
+  assert((await getDoc(friendshipRef)).exists(), 'The re-added friendship is recreated successfully.');
+
+  process.stdout.write('Social emulator tests passed against src/lib/social.ts: missing pair reads, send, mirrored-request prevention, accept, getFriendRequests/getFriends, sender cooldown, cancel/retry, privacy, removal, and re-add after removal.\\n');
 }
 
 try {
