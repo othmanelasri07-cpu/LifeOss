@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lifeos-shell-v1';
+const CACHE_NAME = 'lifeos-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -57,7 +57,7 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => cached);
-      return cached || fetchPromise;
+      return fetchPromise.catch(() => cached);
     })
   );
 });
