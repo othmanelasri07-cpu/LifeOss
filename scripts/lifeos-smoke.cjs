@@ -143,6 +143,23 @@ async function waitForServer(url, timeoutMs = 30000) {
       throw new Error('Desktop Quick Add button was not found.');
     }
 
+    // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+    const mobileDialog = page.getByRole('dialog');
+    await mobileDialog.waitFor({ timeout: 5000 });
+    const mobileSave = mobileDialog.getByRole('button', { name: /save transaction/i });
+    await mobileSave.scrollIntoViewIfNeeded();
+    const mobileSaveBox = await mobileSave.boundingBox();
+    const mobileViewport = page.viewportSize();
+    if (!mobileSaveBox || !mobileViewport || mobileSaveBox.x < 0 || mobileSaveBox.x + mobileSaveBox.width > mobileViewport.width || mobileSaveBox.y < 0 || mobileSaveBox.y + mobileSaveBox.height > mobileViewport.height) {
+      throw new Error('Quick Add save button is outside the mobile viewport.');
+    }
+    const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    if (horizontalOverflow) throw new Error('Mobile layout has horizontal overflow while Quick Add is open.');
+    await page.keyboard.press('Escape');
+    await mobileDialog.waitFor({ state: 'detached', timeout: 5000 });
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -157,7 +174,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop Quick Add, and ErrorBoundary passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
