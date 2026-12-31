@@ -813,7 +813,12 @@ export function useLifeOS() {
 
   const resetLocalData = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('lifeos_state_v4');
+    localStorage.removeItem(REMINDERS_KEY);
+    localStorage.removeItem(COOKIE_CONSENT_KEY);
     setState(DEFAULT_STATE);
+    setReminders([]);
+    setCookieConsent({ essential: true, functional: false, analytics: false, marketing: false });
     showToast(safeT.dataResetToast || 'Local data reset.', 'red');
   }, [showToast, safeT.dataResetToast]);
 
