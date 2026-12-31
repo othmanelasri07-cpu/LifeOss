@@ -670,8 +670,9 @@ export function useLifeOS() {
   }, []);
 
   const signInWithGoogle = useCallback(async (): Promise<boolean> => {
+    const t = getLocaleTranslations(stateRef.current.settings.language);
     if (!auth || !googleProvider) {
-      setAuthError('Firebase authentication is unavailable.');
+      setAuthError(t.authErrorGeneric);
       return false;
     }
     setAuthLoading(true);
@@ -680,7 +681,8 @@ export function useLifeOS() {
       await signInWithPopup(auth, googleProvider);
       return true;
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Google sign-in failed.');
+      const code = (error as { code?: string })?.code || '';
+      setAuthError(code === 'auth/network-request-failed' ? t.authNetworkError : t.authErrorGeneric);
       return false;
     } finally {
       setAuthLoading(false);
@@ -770,13 +772,20 @@ export function useLifeOS() {
   }, []);
 
   const resetPassword = useCallback(async (email: string): Promise<boolean> => {
-    if (!auth) { setAuthError('Firebase authentication is unavailable.'); return false; }
+    const t = getLocaleTranslations(stateRef.current.settings.language);
+    if (!auth) { setAuthError(t.authErrorGeneric); return false; }
     setAuthError(null);
     try {
       await sendPasswordResetEmail(auth, email.trim());
       return true;
     } catch (error) {
-      setAuthError(error instanceof Error ? error.message : 'Password reset failed.');
+      const code = (error as { code?: string })?.code || '';
+      const message = code === 'auth/invalid-email'
+        ? t.authInvalidEmail
+        : code === 'auth/network-request-failed'
+          ? t.authNetworkError
+          : t.authErrorGeneric;
+      setAuthError(message);
       return false;
     }
   }, []);
