@@ -3,6 +3,21 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --life-surface: #ffffff;
+    --life-surface-subtle: #f7f7f7;
+    --life-border-subtle: #e5e5e5;
+    --life-on-surface: #3c3c3c;
+    --life-on-surface-muted: #757575;
+    --life-feather-green-text: #2b6c00;
+    --life-macaw-blue-text: #006590;
+    --life-bee-gold-text: #7a5a00;
+    --life-cardinal-red-text: #ba1a1a;
+    --life-beetle-purple-text: #6a1c9a;
+    --life-fox-orange-text: #8f4e00;
+  }
+
   html {
     font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-tap-highlight-color: transparent;
@@ -14,7 +29,19 @@
   }
 
   html.dark {
+    color-scheme: dark;
     background-color: #0f172a;
+    --life-surface: #1e293b;
+    --life-surface-subtle: #334155;
+    --life-border-subtle: #475569;
+    --life-on-surface: #f1f5f9;
+    --life-on-surface-muted: #cbd5e1;
+    --life-feather-green-text: #86efac;
+    --life-macaw-blue-text: #7dd3fc;
+    --life-bee-gold-text: #fde68a;
+    --life-cardinal-red-text: #fca5a5;
+    --life-beetle-purple-text: #d8b4fe;
+    --life-fox-orange-text: #fdba74;
   }
 
   body {
@@ -64,6 +91,11 @@
     border: 2px solid #e5e5e5;
     border-bottom-width: 4px;
     border-radius: 20px;
+  }
+
+  html.dark .bg-white,
+  html.dark .bg-white\/50 {
+    background-color: #1e293b;
   }
 
   html.dark .tactile-card {
