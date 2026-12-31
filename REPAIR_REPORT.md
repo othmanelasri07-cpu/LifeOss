@@ -53,6 +53,7 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - `DEPLOYMENT.md` — explicit Hosting target and Firestore deployment gate.
 - `firestore.rules` — syntax repair and social access controls.
 - `scripts/lifeos-smoke.cjs` — animation-stable Quick Add geometry, desktop dark-sidebar assertion, Friends 320px coverage, and correct route before language test.
+- `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
 - `src/components/Screens/AuthScreen.tsx`
 - `src/components/Screens/ProfileScreen.tsx`
 - `src/components/Screens/SettingsScreen.tsx`
@@ -63,6 +64,13 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - `src/lib/social.ts`
 
 `firestore.indexes.json` was reviewed and did not need changes. `firebase.json` was not changed. No dependency or lockfile changes were needed.
+
+### 7. Step 4 — Social / Friends mobile and authenticated data-flow coverage
+- The Friends screen includes public username editing, debounced username search, friend/request counters, incoming accept/decline, outgoing cancellation, and an in-app confirmation before removing a friend.
+- The mobile smoke suite checks the Friends screen at 360px and 320px, including horizontal overflow and bottom-navigation containment. The shared suite also checks Arabic RTL and dark theme layouts.
+- Added `scripts/lifeos-social-emulator-test.mjs` and an isolated CI emulator configuration generated temporarily by the workflow (not committed and not used for deployment).
+- Authenticated emulator tests create three isolated test users and verify public username discovery, owner-only profile writes, request privacy, recipient acceptance, friendship visibility and removal, sender-only cancellation, and private user-data isolation.
+- The integration test runs only against demo project ID `demo-lifeos` with local Auth and Firestore emulators. It does not connect to the production Firebase project.
 
 ## Commands and actual automated results
 
@@ -83,7 +91,7 @@ Run in GitHub Actions on the repair branch:
 These are not reported as passing:
 - Real email/password sign-in and Google popup.
 - Signed-in Firestore reads/writes against a real account.
-- The complete signed-in Friends flow.
+- Real-account signed-in Friends UI flow against production Firebase. The authenticated Firestore lifecycle and access controls are covered against local emulators, but no real user credentials or production data were used.
 - Whether Reset Local Data clears every intended storage location.
 - Whether a savings-goal creation control exists.
 
