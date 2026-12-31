@@ -236,6 +236,7 @@ export default function App() {
               username={app.state.profile.username}
               onUsernameUpdated={(username) => app.updateProfile({ username })}
               onShowToast={app.showToast}
+              t={app.t}
             />
           )}
 
