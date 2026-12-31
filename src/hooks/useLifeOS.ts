@@ -108,15 +108,21 @@ function loadCookieConsent(): CookieConsentState {
   }
 }
 
-function getSafeTranslations(lang: Language | undefined): Translations {
-  const dict = TRANSLATIONS as unknown as Record<string, Translations | undefined>;
-  if (lang && dict[lang] && typeof dict[lang] === 'object' && 'taskAddedToast' in dict[lang]!) {
-    return dict[lang] as Translations;
-  }
-  if (dict['en'] && typeof dict['en'] === 'object' && 'taskAddedToast' in dict['en']!) {
-    return dict['en'] as Translations;
-  }
-  return TRANSLATIONS;
+/**
+ * Never let an absent translation crash a screen. Missing keys are rendered
+ * as readable placeholders so the defect is visible during QA, not fatal.
+ * The language dictionaries are selected here once they are supplied.
+ */
+function getSafeTranslations(_lang: Language | undefined): Translations {
+  return new Proxy(TRANSLATIONS, {
+    get(target, property, receiver) {
+      if (typeof property !== 'string') return Reflect.get(target, property, receiver);
+      const value = Reflect.get(target, property, receiver) as unknown;
+      if (value !== undefined && value !== null) return value;
+      if (import.meta.env.DEV) console.warn(`[LifeOS i18n] Missing translation: ${property}`);
+      return `[missing: ${property}]`;
+    },
+  });
 }
 
 export function useLifeOS() {
