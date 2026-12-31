@@ -48,6 +48,10 @@ async function waitForServer(url, timeoutMs = 30000) {
     // Verify the signed-out visitor is actually shown the auth screen.
     await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 10000 });
 
+    // Forgot-password with an empty email must explain the required email format.
+    await page.getByRole('button', { name: /forgot password/i }).click();
+    await page.getByRole('alert').getByText(/valid email/i).waitFor({ timeout: 5000 });
+
     // Client-side validation must show useful feedback without sending a request.
     await page.getByRole('button', { name: /sign up/i }).first().click();
     await page.getByLabel(/full name/i).fill('Smoke Test');
@@ -232,7 +236,29 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (mobileLayout.navOutsideViewport) throw new Error('Bottom navigation is outside the viewport on: ' + route.hash);
     }
 
+    // Profile and Settings must remain contained on the narrowest supported phone width.
+    await page.setViewportSize({ width: 320, height: 700 });
+    for (const route of [
+      { hash: 'profile', heading: /profile/i },
+      { hash: 'settings', heading: /settings/i },
+    ]) {
+      await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+      await page.getByRole('heading', { name: route.heading }).first().waitFor({ timeout: 10000 });
+      const narrowLayout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+        navOutsideViewport: (() => {
+          const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+          if (!nav) return false;
+          const rect = nav.getBoundingClientRect();
+          return rect.left < -1 || rect.right > window.innerWidth + 1;
+        })(),
+      }));
+      if (narrowLayout.overflow) throw new Error('Horizontal overflow at 320px on: ' + route.hash);
+      if (narrowLayout.navOutsideViewport) throw new Error('Bottom navigation outside viewport at 320px on: ' + route.hash);
+    }
+
     // RTL navigation must also fit on a narrow mobile viewport.
+    await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole('button', { name: 'العربية' }).click();
     await page.waitForFunction(() => document.documentElement.dir === 'rtl');
     for (const route of [
