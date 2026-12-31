@@ -56,7 +56,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.locator('form').getByRole('button', { name: /^sign up$/i }).click();
     await page.getByRole('alert').getByText(/valid email/i).waitFor({ timeout: 5000 });
     await page.getByLabel(/email/i).fill('smoke@example.com');
-    await page.getByRole('button', { name: /^sign up$/i }).click();
+    await page.locator('form').getByRole('button', { name: /^sign up$/i }).click();
     await page.getByRole('alert').getByText(/at least 6 characters/i).waitFor({ timeout: 5000 });
 
     const guestButton = page.getByRole('button', { name: /continue as guest/i });
