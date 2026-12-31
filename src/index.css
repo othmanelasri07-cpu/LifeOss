@@ -5,6 +5,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    --life-app-surface: #ffffff;
     --life-surface: #ffffff;
     --life-surface-subtle: #f7f7f7;
     --life-border-subtle: #e5e5e5;
@@ -31,6 +32,7 @@
   html.dark {
     color-scheme: dark;
     background-color: #0f172a;
+    --life-app-surface: #0f172a;
     --life-surface: #1e293b;
     --life-surface-subtle: #334155;
     --life-border-subtle: #475569;
@@ -1230,12 +1232,12 @@
 
 /* Desktop sidebar uses the same semantic theme surface as the main application. */
 .lifeos-desktop-sidebar {
-  background-color: var(--life-surface, #ffffff);
+  background-color: var(--life-app-surface, #ffffff);
   color: var(--life-on-surface, #3c3c3c);
   border-color: var(--life-border-subtle, #e5e5e5);
 }
 html.dark .lifeos-desktop-sidebar {
-  background-color: var(--life-surface, #1e293b);
+  background-color: var(--life-app-surface, #0f172a);
   color: var(--life-on-surface, #f1f5f9);
   border-color: var(--life-border-subtle, #475569);
 }
