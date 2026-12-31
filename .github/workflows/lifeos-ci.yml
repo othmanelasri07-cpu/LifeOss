@@ -40,6 +40,7 @@ jobs:
           mkdir -p deliverables
           git archive --format=zip --output=deliverables/lifeos-repair.zip HEAD
           git diff --binary 68c683a10621a9edd1c2cd8289a8aeaf9874edc1...HEAD > deliverables/lifeos-repair.patch
+          cp REPAIR_REPORT.md deliverables/REPAIR_REPORT.md
       - name: Upload repair deliverables
         if: success()
         uses: actions/upload-artifact@v4
