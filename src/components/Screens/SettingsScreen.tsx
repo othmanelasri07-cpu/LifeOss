@@ -86,7 +86,7 @@ export function SettingsScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-slate-900 pb-32 md:pb-10">
+    <div className="lifeos-settings-screen min-h-[100dvh] bg-white dark:bg-slate-900 pb-32 md:pb-10">
       {/* Settings Header */}
       <header className="sticky top-0 z-30 bg-white border-b-2 border-border-subtle px-4 py-3 flex items-center justify-between pt-safe">
         <button
