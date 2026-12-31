@@ -41,30 +41,48 @@ export function AuthScreen({
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [localAuthMessage, setLocalAuthMessage] = useState<string | null>(null);
+  const [localAuthIsSuccess, setLocalAuthIsSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalAuthMessage(null);
+    setLocalAuthIsSuccess(false);
+    onClearError();
+    const normalizedEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (mode === 'signup' && !fullName.trim()) {
+      setLocalAuthMessage(t.authNameRequired);
+      return;
+    }
+    if (!emailRegex.test(normalizedEmail)) {
+      setLocalAuthMessage(t.authInvalidEmail);
+      return;
+    }
+    if (password.length < 6) {
+      setLocalAuthMessage(t.authPasswordTooShort);
+      return;
+    }
     const ok =
       mode === 'signin'
-        ? await onEmailSignIn(email, password)
-        : await onEmailSignUp(fullName, email, password);
+        ? await onEmailSignIn(normalizedEmail, password)
+        : await onEmailSignUp(fullName.trim(), normalizedEmail, password);
     if (ok) onBack();
   };
 
   const handleForgotPassword = async () => {
-    if (!email?.trim()) {
-      setLocalAuthMessage('Please enter your email address first.');
-      return;
-    }
+    setLocalAuthMessage(null);
+    setLocalAuthIsSuccess(false);
+    onClearError();
+    const normalizedEmail = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      setLocalAuthMessage('Please enter a valid email address.');
+    if (!emailRegex.test(normalizedEmail)) {
+      setLocalAuthMessage(t.authInvalidEmail);
       return;
     }
-    setLocalAuthMessage('');
-    const ok = await onForgotPassword(email);
+    const ok = await onForgotPassword(normalizedEmail);
     if (ok) {
-      setLocalAuthMessage('A password reset link has been sent to ' + email);
+      setLocalAuthMessage(t.authResetSent);
+      setLocalAuthIsSuccess(true);
     }
   };
 
@@ -124,6 +142,8 @@ export function AuthScreen({
             type="button"
             onClick={() => {
               setMode('signin');
+              setLocalAuthMessage(null);
+              setLocalAuthIsSuccess(false);
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
@@ -136,6 +156,8 @@ export function AuthScreen({
             type="button"
             onClick={() => {
               setMode('signup');
+              setLocalAuthMessage(null);
+              setLocalAuthIsSuccess(false);
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
@@ -157,12 +179,20 @@ export function AuthScreen({
         )}
 
         {(localAuthMessage || authError) && (
-          <div className="mb-4 rounded-[16px] border-2 border-cardinal-red bg-cardinal-red-tint p-3 text-[13px] font-bold text-cardinal-red-text text-start">
-            {authError}
+          <div
+            role={localAuthIsSuccess ? 'status' : 'alert'}
+            aria-live="polite"
+            className={`mb-4 rounded-[16px] border-2 p-3 text-[13px] font-bold text-start ${
+              localAuthIsSuccess
+                ? 'border-feather-green bg-feather-green-tint text-feather-green-text'
+                : 'border-cardinal-red bg-cardinal-red-tint text-cardinal-red-text'
+            }`}
+          >
+            {localAuthMessage || authError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-2.5 text-start">
+        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 text-start">
           {mode === 'signup' && (
             <label className="block space-y-1">
               <span className="text-[13px] font-extrabold text-on-surface">{t.fullNameLabel}</span>
