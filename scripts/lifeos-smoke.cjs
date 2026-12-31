@@ -298,7 +298,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     // Friends screen must also fit the narrowest supported phone width.
     await page.setViewportSize({ width: 320, height: 700 });
     await page.evaluate(() => { window.location.hash = 'social'; });
-    await page.getByRole('heading', { name: /your lifeos community|friends/i }).first().waitFor({ timeout: 10000 });
+    await page.getByRole('heading', { name: /your lifeos community|lifeos community|friends/i }).first().waitFor({ timeout: 10000 });
     const socialNarrowLayout = await page.evaluate(() => ({
       overflow: document.documentElement.scrollWidth > window.innerWidth,
       navOutsideViewport: (() => {
