@@ -58,10 +58,17 @@ export function TodayScreen({
 
   const hour = new Date().getHours();
   const displayName = state.profile.username || userName || '';
-  const greetingBase = String(
-    hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening
-      || t.greetingAfternoon || 'Hello'
-  );
+  const greetingCandidate =
+    hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening;
+  const greetingBase =
+    typeof greetingCandidate === 'string' &&
+    greetingCandidate.trim().length > 0 &&
+    !greetingCandidate.startsWith('[missing:')
+      ? greetingCandidate
+      : typeof t.greetingAfternoon === 'string' &&
+          !t.greetingAfternoon.startsWith('[missing:')
+        ? t.greetingAfternoon
+        : 'Hello';
   const greeting = displayName
     ? `${greetingBase.replace(/[!！]$/, '')}, ${displayName}!`
     : greetingBase;
