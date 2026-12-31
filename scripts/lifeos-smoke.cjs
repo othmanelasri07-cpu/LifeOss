@@ -231,6 +231,28 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (mobileLayout.navOutsideViewport) throw new Error('Bottom navigation is outside the viewport on: ' + route.hash);
     }
 
+    // RTL navigation must also fit on a narrow mobile viewport.
+    await page.getByRole('button', { name: 'العربية' }).click();
+    await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+    for (const route of [
+      { hash: 'today', heading: /اليوم/ },
+      { hash: 'plans', heading: /الخطط/ },
+      { hash: 'settings', heading: /الإعدادات/ },
+    ]) {
+      await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+      await page.getByRole('heading', { name: route.heading }).first().waitFor({ timeout: 10000 });
+      const rtlLayout = await page.evaluate(() => {
+        const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+        const rect = nav?.getBoundingClientRect();
+        return {
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+          navOutsideViewport: !!rect && (rect.left < -1 || rect.right > window.innerWidth + 1),
+        };
+      });
+      if (rtlLayout.overflow) throw new Error('Horizontal overflow in Arabic mobile screen: ' + route.hash);
+      if (rtlLayout.navOutsideViewport) throw new Error('Arabic bottom navigation is outside viewport on: ' + route.hash);
+    }
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -245,7 +267,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, mobile 360px screen fit, habit toast, task completion, and ErrorBoundary passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, mobile 360px screen fit in English and Arabic RTL, habit toast, task completion, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
