@@ -16,7 +16,6 @@ import {
 import type { AppState, AuthUserInfo, Currency, Language, Screen, UserSettings, PermissionManagement, ReminderItem, CookieConsentState, PermissionState } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo, ToggleSwitch } from '../TactileUI';
-import { useLifeOS } from '../../hooks/useLifeOS';
 
 interface SettingsScreenProps {
   state: AppState;
@@ -28,6 +27,13 @@ interface SettingsScreenProps {
   onExportCsv: () => void;
   onResetLocalData: () => void;
   onSignOut: () => void;
+  permissions: PermissionManagement;
+  reminders: ReminderItem[];
+  cookieConsent: CookieConsentState;
+  requestNotificationPermission: () => Promise<PermissionState>;
+  acceptAllCookies: () => void;
+  rejectOptionalCookies: () => void;
+  customizeCookies: (essential: boolean, functional: boolean, analytics: boolean, marketing: boolean) => void;
 }
 
 const CURRENCIES: Currency[] = ['MAD', 'EUR', 'USD'];
@@ -47,11 +53,16 @@ export function SettingsScreen({
   onExportCsv,
   onResetLocalData,
   onSignOut,
+  permissions,
+  reminders,
+  cookieConsent,
+  requestNotificationPermission,
+  acceptAllCookies,
+  rejectOptionalCookies,
+  customizeCookies,
 }: SettingsScreenProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const s = state.settings;
-  // Phase 4: Permission/reminder/cookie state from useLifeOS
-  const { permissions, reminders, cookieConsent, requestNotificationPermission, togglePushNotification, toggleReminder, deleteReminder, addReminder, saveReminders, acceptAllCookies, rejectOptionalCookies, customizeCookies } = useLifeOS();
 
   // Lock body scroll when confirm reset modal is open
   useEffect(() => {
@@ -238,12 +249,12 @@ export function SettingsScreen({
             </div>
             {/* Notification permission state */}
             <div className="p-3.5 flex items-center justify-between">
-              {notificationPermission === 'denied' && (
+              {permissions.notifications === 'denied' && (
                 <p className="text-[12px] font-semibold text-cardinal-red-text">
                   {t.notificationsPermissionDenied}
                 </p>
               )}
-              {notificationPermission === 'default' && (
+              {permissions.notifications === 'default' && (
                 <button
                   type="button"
                   onClick={() => requestNotificationPermission()}
@@ -252,7 +263,7 @@ export function SettingsScreen({
                   {t.enableNotifications}
                 </button>
               )}
-              {notificationPermission === 'granted' && (
+              {permissions.notifications === 'granted' && (
                 <span className="text-[12px] font-semibold text-feather-green-text">
                   {t.notificationsEnabled}
                 </span>
