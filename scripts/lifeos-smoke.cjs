@@ -141,15 +141,28 @@ async function waitForServer(url, timeoutMs = 30000) {
 
     // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
     await page.setViewportSize({ width: 390, height: 844 });
+    const previousBodyOverflow = await page.evaluate(() => document.body.style.overflow);
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
     const mobileDialog = page.getByRole('dialog');
     await mobileDialog.waitFor({ timeout: 5000 });
-    const mobileSave = mobileDialog.getByRole('button', { name: /save transaction/i });
+    const mobileHeader = mobileDialog.locator('.lifeos-quick-add-mobile-header');
+    await mobileHeader.waitFor({ state: 'visible', timeout: 5000 });
+    const bodyLocked = await page.evaluate(() => document.body.style.overflow === 'hidden');
+    if (!bodyLocked) throw new Error('Mobile Quick Add did not lock background page scrolling.');
     const horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     if (horizontalOverflow) throw new Error('Mobile layout has horizontal overflow while Quick Add is open.');
-    await mobileDialog.getByPlaceholder('120.00').fill('5');
-    await mobileSave.click({ timeout: 10000 });
+    await mobileHeader.getByRole('button').click();
     await mobileDialog.waitFor({ state: 'detached', timeout: 5000 });
+    const bodyRestored = await page.evaluate((previous) => document.body.style.overflow === previous, previousBodyOverflow);
+    if (!bodyRestored) throw new Error('Mobile Quick Add did not restore background scrolling after close.');
+
+    await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+    const mobileSaveDialog = page.getByRole('dialog');
+    await mobileSaveDialog.waitFor({ timeout: 5000 });
+    const mobileSave = mobileSaveDialog.getByRole('button', { name: /save transaction/i });
+    await mobileSaveDialog.getByPlaceholder('120.00').fill('5');
+    await mobileSave.click({ timeout: 10000 });
+    await mobileSaveDialog.waitFor({ state: 'detached', timeout: 5000 });
     await page.getByText(/transaction added/i).waitFor({ timeout: 5000 });
 
     // Habit creation toast must follow the active English locale.
