@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Clock3, Search, UserPlus, Users, X } from 'lucide-react';
-import type { AuthUserInfo } from '../../types';
+import type { AuthUserInfo, Screen } from '../../types';
 import {
   cancelFriendRequest,
   claimUsername,
@@ -17,12 +17,13 @@ import {
 
 interface SocialScreenProps {
   user: AuthUserInfo | null;
+  onNavigate: (screen: Screen) => void;
   username: string;
   onUsernameUpdated: (username: string) => void;
   onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
 }
 
-export function SocialScreen({ user, username, onUsernameUpdated, onShowToast }: SocialScreenProps) {
+export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, onShowToast }: SocialScreenProps) {
   const [handle, setHandle] = useState(username);
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<SocialProfile[]>([]);
@@ -107,7 +108,7 @@ export function SocialScreen({ user, username, onUsernameUpdated, onShowToast }:
   const outgoing = requests.filter((item) => item.fromUid === user?.uid);
 
   if (!user) {
-    return <section className="lifeos-social-screen mx-auto w-full max-w-2xl px-4 py-8 text-center"><Users className="mx-auto h-10 w-10 text-feather-green" /><h1 className="mt-3 text-2xl font-extrabold text-on-surface">Your LifeOS community</h1><p className="mt-2 text-sm font-semibold text-on-surface-muted">Sign in to create a username, find friends, and manage requests.</p></section>;
+    return <section className="lifeos-social-screen mx-auto w-full max-w-2xl px-4 py-8 text-center"><Users className="mx-auto h-10 w-10 text-feather-green" /><h1 className="mt-3 text-2xl font-extrabold text-on-surface">Your LifeOS community</h1><p className="mt-2 text-sm font-semibold text-on-surface-muted">Sign in to create a username, find friends, and manage requests.</p><button type="button" onClick={() => onNavigate('auth')} className="mt-4 rounded-2xl bg-feather-green px-5 py-3 text-sm font-extrabold text-white">Sign in</button></section>;
   }
 
   return (
