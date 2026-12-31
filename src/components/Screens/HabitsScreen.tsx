@@ -177,7 +177,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
         className="tactile-btn w-full rounded-[16px] bg-beetle-purple border-b-4 border-beetle-purple-edge py-3.5 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[52px]"
       >
         <Plus className="w-5 h-5 stroke-[3]" />
-        <span>{t.createNewHabit.replace(/^\+\s*/, '')}</span>
+        <span>{String(t.createNewHabit || 'Create new habit').replace(/^\+\s*/, '')}</span>
       </button>
     </div>
   );
