@@ -967,3 +967,45 @@
     font-size: 16px;
   }
 }
+
+
+/* Final selector alignment for real Plans task cards and inline composer. */
+@media (max-width: 767.98px) {
+  .lifeos-plans-sections section > div {
+    gap: 10px;
+  }
+
+  .lifeos-plans-sections section > div > div {
+    min-width: 0;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .lifeos-plans-sections section > div > div > button[role="checkbox"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lifeos-plans-screen form {
+    position: static;
+    bottom: auto;
+    z-index: auto;
+    padding: 8px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .lifeos-plans-screen form input {
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  html.dark .lifeos-plans-screen form {
+    background: transparent;
+    border: 0;
+  }
+}
