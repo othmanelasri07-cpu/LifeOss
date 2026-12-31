@@ -615,13 +615,14 @@ export function useLifeOS() {
   const confirmMergeGuest = useCallback(async () => {
     setShowMergePrompt(false);
     guestSessionRef.current = false;
-    if (user && db) {
+    const firestore = db;
+    if (user && firestore) {
       try {
-        const batch = writeBatch(db);
+        const batch = writeBatch(firestore);
         const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
           for (const item of items) {
             const { id, ...data } = item;
-            batch.set(doc(db!, 'users', user.uid, name, id), data, { merge: true });
+            batch.set(doc(firestore, 'users', user.uid, name, id), data, { merge: true });
           }
         };
         writeItems('transactions', state.transactions);
