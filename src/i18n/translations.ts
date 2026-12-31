@@ -26,6 +26,7 @@
   // Today Dashboard
   greetingMorning: string;
   greetingAfternoon: string;
+  greetingEvening: string;
   currencyName: string;
   amountLabel: string;
   emptyStateTitle: string;
@@ -201,7 +202,7 @@
   dailyReminderTime: string; darkTheme: string; dataSection: string;
   defaultCurrency: string; dueToday: string; exportCsv: string;
   filterAll: string; filterBills: string; filterDone: string; filterHigh: string;
-  filterToday: string; generalSection: string; greetingEvening: string;
+  filterToday: string; generalSection: string;
   guestLocalHint: string; guestMode: string; guestSignInSub: string;
   habitsCompletedWeek: (n: number) => string; habitsTitle: string;
   inlineAddPlaceholder: string; keepSafeSub: string; keepSafeTitle: string;
@@ -261,6 +262,7 @@ export const TRANSLATIONS: Translations = {
   // Today Dashboard
   greetingMorning: 'Good morning!',
   greetingAfternoon: 'Good afternoon!',
+  greetingEvening: 'Good evening!',
   currencyName: 'MAD',
   amountLabel: 'Amount',
   emptyStateTitle: 'No data yet',
@@ -468,7 +470,6 @@ export const TRANSLATIONS: Translations = {
   filterHigh: 'High priority',
   filterToday: 'Today',
   generalSection: 'General',
-  greetingEvening: 'Good evening!',
   guestLocalHint: 'Guest data is stored on this device.',
   guestMode: 'Continue as guest',
   guestSignInSub: 'Sign in to sync your data',
