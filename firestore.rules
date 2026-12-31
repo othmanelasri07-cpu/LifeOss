@@ -391,6 +391,9 @@ service cloud.firestore {
           requestId == request.resource.data.fromUid + '_' + request.resource.data.toUid ||
           requestId == request.resource.data.toUid + '_' + request.resource.data.fromUid
         )
+        && existsAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.requestId == requestId
+        && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.lastRequestAt == request.time
         && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
         && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
         && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
@@ -419,12 +422,40 @@ service cloud.firestore {
             requestId == request.resource.data.fromUid + '_' + request.resource.data.toUid ||
             requestId == request.resource.data.toUid + '_' + request.resource.data.fromUid
           )
+          && existsAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.requestId == requestId
+          && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.lastRequestAt == request.time
           && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
           && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
           && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
           && get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.username == request.resource.data.toUsername
         )
       );
+      allow delete: if false;
+    }
+
+    // A short per-sender cooldown is committed atomically with each new request.
+    // getAfter ties this write to the corresponding friendRequests write.
+    match /socialRequestRateLimits/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['requestId', 'lastRequestAt'])
+        && request.resource.data.keys().hasOnly(['requestId', 'lastRequestAt'])
+        && request.resource.data.requestId is string
+        && request.resource.data.lastRequestAt == request.time
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.fromUid == uid
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && resource.data.lastRequestAt is timestamp
+        && request.time > resource.data.lastRequestAt + duration.value(10, 's')
+        && request.resource.data.keys().hasAll(['requestId', 'lastRequestAt'])
+        && request.resource.data.keys().hasOnly(['requestId', 'lastRequestAt'])
+        && request.resource.data.requestId is string
+        && request.resource.data.lastRequestAt == request.time
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.fromUid == uid
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.createdAt == request.time;
       allow delete: if false;
     }
 
