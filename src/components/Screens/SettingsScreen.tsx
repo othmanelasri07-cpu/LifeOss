@@ -271,7 +271,7 @@ export function SettingsScreen({
             </div>
             <ToggleSwitch
               checked={s.pushNotifications}
-              onChange={(v) => onUpdateSettings({ pushNotifications: v })}
+              onChange={async (v) => { if (!v) { onUpdateSettings({ pushNotifications: false }); return; } const status = await requestNotificationPermission(); onUpdateSettings({ pushNotifications: status === 'granted' }); }}
               label={t.pushNotifications}
             />
 
