@@ -178,3 +178,95 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Mobile-only Stitch surface tuning. Desktop styles remain unchanged. */
+@media (max-width: 767.98px) {
+  html,
+  body {
+    background-color: #ffffff;
+  }
+
+  :root {
+    --life-surface: #ffffff;
+    --life-surface-subtle: #f7f8f7;
+    --life-border-subtle: #e4e7e5;
+    --life-on-surface: #3c3c3c;
+    --life-on-surface-muted: #737b77;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0f191e;
+    --life-surface: #131f24;
+    --life-surface-subtle: #1a2a30;
+    --life-border-subtle: #2a3d45;
+    --life-on-surface: #f5f8f9;
+    --life-on-surface-muted: #a8bac1;
+    --life-feather-green-text: #7fe326;
+    --life-macaw-blue-text: #45c4ff;
+    --life-bee-gold-text: #ffd84d;
+    --life-cardinal-red-text: #ff7777;
+    --life-beetle-purple-text: #d99aff;
+    --life-fox-orange-text: #ffad45;
+  }
+
+  html.dark body {
+    color: #f5f8f9;
+    background-color: #0f191e;
+  }
+
+  .lifeos-mobile-topbar {
+    min-height: 60px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom-color: rgba(228, 231, 229, 0.8);
+    box-shadow: 0 4px 18px rgba(15, 25, 30, 0.045);
+  }
+
+  html.dark .lifeos-mobile-topbar {
+    background: rgba(15, 25, 30, 0.9);
+    border-bottom-color: rgba(42, 61, 69, 0.8);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  .lifeos-mobile-bottom-nav {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+
+  .lifeos-mobile-bottom-nav > div {
+    min-width: 0;
+    border-radius: 999px;
+    padding: 5px;
+    box-shadow:
+      0 12px 30px rgba(15, 25, 30, 0.13),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  html.dark .lifeos-mobile-bottom-nav > div {
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .lifeos-mobile-bottom-nav > div > button {
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 2px;
+  }
+
+  .lifeos-mobile-bottom-nav > div > button span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lifeos-mobile-bottom-nav > button[aria-label="Quick Add"] {
+    width: 54px;
+    height: 54px;
+    box-shadow:
+      0 8px 22px rgba(88, 204, 2, 0.32),
+      inset 0 2px 2px rgba(255, 255, 255, 0.45);
+  }
+}
