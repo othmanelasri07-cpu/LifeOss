@@ -76,14 +76,14 @@ export function ProfileScreen({
           type="button"
           onClick={() => onNavigate('settings')}
           aria-label={t.settingsTitle}
-          className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
+          className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white dark:bg-[#1B2B32] flex items-center justify-center text-on-surface"
         >
           <Settings className="w-5 h-5" />
         </button>
       </div>
 
       {/* Sync / Account Hero Card */}
-      <div className="rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
+      <div className="lifeos-profile-hero rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
         <div className="w-14 h-14 mx-auto rounded-full border-2 border-macaw-blue bg-macaw-blue-tint flex items-center justify-center text-macaw-blue">
           {user?.photoURL ? (
             <img src={user.photoURL} alt={user.displayName ?? 'User'} className="w-full h-full rounded-full object-cover" />
@@ -102,7 +102,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={onSignOut}
-              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[14px] font-extrabold text-cardinal-red-text flex items-center justify-center gap-2 min-h-[48px]"
+              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white dark:bg-[#1B2B32] py-3 text-[14px] font-extrabold text-cardinal-red-text flex items-center justify-center gap-2 min-h-[48px]"
             >
               <LogOut className="w-4 h-4" />
               <span>{t.signOut}</span>
@@ -117,7 +117,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={onGoogleSignIn}
-              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[48px]"
+              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white dark:bg-[#1B2B32] py-3 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[48px]"
             >
               <GoogleGlyph />
               <span>{t.continueWithGoogle}</span>
