@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Eye, EyeOff, Plus, Trash2, X } from 'lucide-react';
 import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
-import { formatMoney, formatMonthHeading, getMonthKey, getTodayIso } from '../../utils/format';
+import { formatMoney, formatMonthHeading, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
 
 interface FinanceScreenProps {
   state: AppState;
@@ -34,7 +34,7 @@ export function FinanceScreen({
 
   const monthStart = `${selectedMonth}-01`;
   const [year, month] = selectedMonth.split('-').map(Number);
-  const nextMonthStart = new Date(year, month, 1).toISOString().slice(0, 10);
+  const nextMonthStart = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10);
   const monthTransactions = useMemo(
     () => state.transactions.filter((tx) => tx.date >= monthStart && tx.date < nextMonthStart),
     [state.transactions, monthStart, nextMonthStart],
@@ -63,7 +63,7 @@ export function FinanceScreen({
   const handleTopUp = () => {
     const amount = Number(topUpInput);
     if (!topUpTarget || !Number.isFinite(amount) || amount <= 0) return;
-    onTopUpGoal(topUpTarget.id, amount);
+    onTopUpGoal(topUpTarget.id, fromDisplayAmount(amount, currency));
     setTopUpTarget(null);
     setTopUpInput('200');
   };
