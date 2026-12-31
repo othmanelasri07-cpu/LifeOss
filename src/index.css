@@ -1226,3 +1226,16 @@
     padding-inline: 9px;
   }
 }
+
+
+/* Desktop sidebar uses the same semantic theme surface as the main application. */
+.lifeos-desktop-sidebar {
+  background-color: var(--life-surface, #ffffff);
+  color: var(--life-on-surface, #3c3c3c);
+  border-color: var(--life-border-subtle, #e5e5e5);
+}
+html.dark .lifeos-desktop-sidebar {
+  background-color: var(--life-surface, #1e293b);
+  color: var(--life-on-surface, #f1f5f9);
+  border-color: var(--life-border-subtle, #475569);
+}
