@@ -77,6 +77,16 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.evaluate(() => { window.location.hash = 'finance'; });
       await page.getByRole('heading', { name: /finance/i }).waitFor({ timeout: 10000 });
 
+      // Desktop dark mode must not leave a white sidebar.
+      const desktopSidebar = page.locator('.lifeos-desktop-sidebar');
+      await desktopSidebar.waitFor({ state: 'visible', timeout: 5000 });
+      await page.evaluate(() => document.documentElement.classList.add('dark'));
+      const sidebarDarkBackground = await desktopSidebar.evaluate((element) => getComputedStyle(element).backgroundColor);
+      if (sidebarDarkBackground !== 'rgb(15, 23, 42)') {
+        throw new Error('Desktop sidebar did not adopt the dark app-shell surface: ' + sidebarDarkBackground);
+      }
+      await page.evaluate(() => document.documentElement.classList.remove('dark'));
+
       for (const route of [
         { hash: 'plans', heading: /plans/i },
         { hash: 'habits', heading: /habits/i },
