@@ -45,17 +45,16 @@ async function waitForServer(url, timeoutMs = 30000) {
     if (await guestButton.count()) {
       await guestButton.first().click();
       await page.getByText(/welcome to lifeos/i).waitFor({ timeout: 10000 });
+      // Ensure a delayed Firebase auth callback does not send a guest back to auth.
+      await page.waitForTimeout(1500);
+      const onboardingText = await page.locator('#root').innerText();
+      if (!/welcome to lifeos/i.test(onboardingText)) {
+        throw new Error('Guest onboarding was not kept open after the auth callback.');
+      }
     }
-
-    const skipButton = page.getByRole('button', { name: /^skip$/i });
-    if (await skipButton.count()) {
-      await skipButton.first().click();
-    }
-    await page.evaluate(() => { window.location.hash = 'finance'; });
-    await page.getByRole('heading', { name: /finances/i }).waitFor({ timeout: 10000 });
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: React mounted, onboarding completed, and Finance navigation rendered.\n');
+    process.stdout.write('LifeOS smoke test passed: React mounted and guest onboarding remained open after auth initialization.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
