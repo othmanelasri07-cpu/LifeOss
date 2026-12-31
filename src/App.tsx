@@ -4,7 +4,7 @@ import { useLifeOS } from './hooks/useLifeOS';
 import type { QuickAddTab, Screen } from './types';
 import { getTodayIso } from './utils/format';
 import { BottomNav, DesktopSidebar, TopBar } from './components/TactileUI';
-import { QuickAddModal } from './components/QuickAddModal';
+const QuickAddModal = lazy(() => import('./components/QuickAddModal').then((m) => ({ default: m.QuickAddModal })));
 // Load screens on demand so the initial app shell stays small.
 const TodayScreen = lazy(() => import('./components/Screens/TodayScreen').then((m) => ({ default: m.TodayScreen })));
 const FinanceScreen = lazy(() => import('./components/Screens/FinanceScreen').then((m) => ({ default: m.FinanceScreen })));
@@ -318,16 +318,18 @@ export default function App() {
         )}
 
         {/* Quick-Add Bottom Sheet */}
-        <QuickAddModal
-          open={quickAddOpen}
-          initialTab={quickAddTab}
-          currency={app.state.settings.currency}
-          t={app.t}
-          onClose={() => setQuickAddOpen(false)}
-          onAddTransaction={app.addTransaction}
-          onAddTask={app.addTask}
-          onAddHabit={app.addHabit}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            open={quickAddOpen}
+            initialTab={quickAddTab}
+            currency={app.state.settings.currency}
+            t={app.t}
+            onClose={() => setQuickAddOpen(false)}
+            onAddTransaction={app.addTransaction}
+            onAddTask={app.addTask}
+            onAddHabit={app.addHabit}
+          />
+        </Suspense>
 
         {/* Guest-to-Cloud Merge Prompt Modal */}
         {app.showMergePrompt && (
