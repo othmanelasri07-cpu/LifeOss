@@ -66,7 +66,7 @@ export function ProfileScreen({
 
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-profile-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
