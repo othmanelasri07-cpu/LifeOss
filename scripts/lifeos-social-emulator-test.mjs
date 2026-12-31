@@ -87,7 +87,7 @@ async function run() {
   const profileSearch = await getDocs(query(
     collection(alice.db, 'publicProfiles'),
     where('username', '>=', 'bob'),
-    where('username', '<=', 'bob\\uf8ff'),
+    where('username', '<=', 'bob\uf8ff'),
     limit(20),
   ));
   assert(profileSearch.docs.some((item) => item.id === bob.uid), 'Alice can find Bob by public username.');
