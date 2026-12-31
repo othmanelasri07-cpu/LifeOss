@@ -54,7 +54,6 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - `firestore.rules` — syntax repair and social access controls.
 - `scripts/lifeos-smoke.cjs` — animation-stable Quick Add geometry, desktop dark-sidebar assertion, Friends 320px coverage, and correct route before language test.
 - `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
-- `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
 - `src/components/Screens/AuthScreen.tsx`
 - `src/components/Screens/ProfileScreen.tsx`
 - `src/components/Screens/SettingsScreen.tsx`
