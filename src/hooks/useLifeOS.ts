@@ -552,7 +552,38 @@ export function useLifeOS() {
     setAuthError(null);
     try {
       const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
-      await updateFirebaseProfile(credential.user, { displayName: name.trim() });
+      const displayName = name.trim();
+      await updateFirebaseProfile(credential.user, { displayName });
+      setUser({
+        uid: credential.user.uid,
+        email: credential.user.email,
+        displayName,
+        photoURL: credential.user.photoURL,
+      });
+      setState((prev) => ({
+        ...prev,
+        profile: { ...prev.profile, username: displayName || prev.profile.username },
+      }));
+      if (db) {
+        await setDoc(doc(db, 'users', credential.user.uid), {
+          displayName,
+          username: displayName || 'User',
+          email: credential.user.email || '',
+          onboardingCompleted: false,
+          currency: DEFAULT_SETTINGS.currency,
+          language: DEFAULT_SETTINGS.language,
+          timeFormat: DEFAULT_SETTINGS.timeFormat,
+          theme: DEFAULT_SETTINGS.theme,
+          dailyReminderTime: DEFAULT_SETTINGS.dailyReminderTime,
+          pushNotifications: false,
+          streakFreezeAlerts: true,
+          soundHaptics: true,
+          xp: 0, dailyXp: 0, streak: 0, bestStreak: 0,
+          monthlyBudget: DEFAULT_STATE.stats.monthlyBudget,
+          weeklyXp: DEFAULT_STATE.stats.weeklyXp,
+          updatedAt: new Date().toISOString(),
+        }, { merge: true });
+      }
       return true;
     } catch (error) {
       setAuthError(error instanceof Error ? error.message : 'Account creation failed.');
