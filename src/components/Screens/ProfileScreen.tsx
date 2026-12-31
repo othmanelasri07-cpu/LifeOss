@@ -54,12 +54,14 @@ export function ProfileScreen({
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() =>
     typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
   );
-  const requestNotificationPermission = async () => {
+  const requestNotificationPermission = async (): Promise<NotificationPermission | 'unsupported'> => {
     if (typeof Notification === 'undefined') {
       setNotificationPermission('unsupported');
-      return;
+      return 'unsupported';
     }
-    setNotificationPermission(await Notification.requestPermission());
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+    return permission;
   };
 
 
