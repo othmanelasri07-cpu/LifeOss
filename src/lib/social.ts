@@ -121,9 +121,10 @@ export async function getFriends(uid: string): Promise<SocialProfile[]> {
 export async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
   const firestore = requireDb();
   if (fromUid === to.uid) throw new Error('You cannot add yourself.');
-  const id = [fromUid, to.uid].sort().join('_');
+  const id = `${fromUid}_${to.uid}`;
+  const friendshipId = [fromUid, to.uid].sort().join('_');
   const requestRef = doc(firestore, 'friendRequests', id);
-  const friendshipRef = doc(firestore, 'friendships', id);
+  const friendshipRef = doc(firestore, 'friendships', friendshipId);
   await runTransaction(firestore, async (transaction) => {
     const [requestSnap, friendshipSnap] = await Promise.all([
       transaction.get(requestRef),
@@ -172,15 +173,5 @@ export async function cancelFriendRequest(request: FriendRequest) {
 export async function removeFriend(uid: string, friendUid: string) {
   const firestore = requireDb();
   const id = [uid, friendUid].sort().join('_');
-  const batch = writeBatch(firestore);
-  batch.delete(doc(firestore, 'friendships', id));
-  batch.set(doc(firestore, 'friendRequests', id), {
-    fromUid: uid,
-    toUid: friendUid,
-    fromUsername: '',
-    toUsername: '',
-    status: 'cancelled',
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
-  await batch.commit();
+  await writeBatch(firestore).delete(doc(firestore, 'friendships', id)).commit();
 }
