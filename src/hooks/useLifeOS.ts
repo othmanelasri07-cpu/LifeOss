@@ -60,10 +60,13 @@ const DEFAULT_STATE: AppState = {
 
 function loadInitialState(): AppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const currentRaw = localStorage.getItem(STORAGE_KEY);
+    // Migrate the previous guest cache without deleting the original until the new copy is written.
+    const legacyRaw = localStorage.getItem('lifeos_state_v4');
+    const raw = currentRaw || legacyRaw;
     if (!raw) return DEFAULT_STATE;
     const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
+    const migrated: AppState = {
       profile: { ...DEFAULT_STATE.profile, ...(parsed.profile ?? {}) },
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
@@ -72,6 +75,10 @@ function loadInitialState(): AppState {
       settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
       stats: { ...DEFAULT_STATE.stats, ...(parsed.stats ?? {}) },
     };
+    if (!currentRaw && legacyRaw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+    }
+    return migrated;
   } catch {
     return DEFAULT_STATE;
   }
@@ -189,7 +196,7 @@ export function useLifeOS() {
               ...DEFAULT_STATE.profile,
               username: typeof profile.username === 'string' ? profile.username : firebaseUser.displayName || 'User',
               birthday: typeof profile.birthday === 'string' ? profile.birthday : '',
-              onboardingCompleted: profile.onboardingCompleted === true,
+              onboardingCompleted: profile.onboardingCompleted === true || localStorage.getItem(`lifeos_onboarded_v4:${firebaseUser.uid}`) === 'true',
             },
             settings: {
               ...DEFAULT_SETTINGS,
