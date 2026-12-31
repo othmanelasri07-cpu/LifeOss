@@ -56,7 +56,7 @@ const EN: Translations = {
   filterAll: 'All', filterBills: 'Bills', filterDone: 'Completed', filterHigh: 'High priority',
   filterToday: 'Today', generalSection: 'General', greetingEvening: 'Good evening!',
   guestLocalHint: 'Guest data is stored on this device.', guestMode: 'Continue as guest',
-  guestSignInSub: 'Sign in to sync your data', habitsCompletedWeek: (n) => n + ' habits completed this week',
+  guestSignInSub: 'Sign in to sync your data', habitsCompletedWeek: (n) => n + (n === 1 ? ' habit completed this week' : ' habits completed this week'),
   habitsTitle: 'Habits', inlineAddPlaceholder: 'Add a task...', keepSafeSub: 'Sign in to keep your progress synced across devices.',
   keepSafeTitle: 'Keep your progress safe', languageLabel: 'Language', lightTheme: 'Light',
   mergeBtn: 'Merge data', mergePromptBody: 'Add your guest data to your account?',
