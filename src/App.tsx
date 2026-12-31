@@ -127,8 +127,8 @@ export default function App() {
   // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
 
   return (
-    <div className="min-h-[100dvh] bg-[#F2F4F2] dark:bg-slate-950 flex w-full">
-      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-slate-900 md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
+    <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-slate-950 flex w-full">
+      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-slate-900 md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
         {/* XP / Feedback Toast */}
         {app.toast && (
           <div
@@ -167,7 +167,8 @@ export default function App() {
         )}
 
         {/* Screens */}
-        <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>\n        <main>
+        <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>
+        <main>
           {screen === 'today' && (
             <TodayScreen
               state={app.state}
@@ -302,7 +303,8 @@ export default function App() {
               }}
             />
           )}
-        </main>\n        </Suspense>
+        </main>
+        </Suspense>
         </div>
 
         {/* Bottom Navigation Bar + Detached Green "+" Orb */}
