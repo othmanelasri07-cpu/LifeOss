@@ -143,6 +143,13 @@
   firebaseNotConfigured: string;
   authResetSent: string;
   authErrorGeneric: string;
+  authInvalidEmail: string;
+  authPasswordTooShort: string;
+  authNameRequired: string;
+  authInvalidCredentials: string;
+  authEmailInUse: string;
+  authWeakPassword: string;
+  authNetworkError: string;
   signedInToast: string;
   migratedToast: string;
 
