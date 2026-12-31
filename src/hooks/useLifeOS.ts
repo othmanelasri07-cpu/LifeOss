@@ -265,7 +265,7 @@ export function useLifeOS() {
       })();
     }, 350);
     return () => window.clearTimeout(timer);
-  }, [state, user, profileReady]);
+  }, [state, user, profileReady, showMergePrompt]);
 
   const lang: Language = state.settings.language ?? 'en';
   const safeT: Translations = getSafeTranslations(lang);
