@@ -26,6 +26,8 @@ jobs:
         run: npm ci
       - name: Validate Firestore rules with the local emulator
         run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lifeos "node -e 'console.log(\"Firestore rules parsed by emulator\")'"
+      - name: Verify authenticated Social and Friends flows against local emulators
+        run: npx --yes firebase-tools@latest emulators:exec --only auth,firestore --project demo-lifeos "node scripts/lifeos-social-emulator-test.mjs"
       - name: TypeScript check
         run: npx tsc --noEmit -p tsconfig.app.json
       - name: Production build
