@@ -92,7 +92,7 @@ export function AuthScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-between pt-safe pb-safe md:justify-center">
+    <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-between pt-safe pb-safe md:justify-center">
       <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
