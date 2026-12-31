@@ -165,11 +165,8 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
     const narrowDialog = page.getByRole('dialog');
     await narrowDialog.waitFor({ timeout: 5000 });
-    // Wait for the sheet's entrance animation before checking its final geometry.
-    await page.waitForFunction((element) => {
-      const animation = element.getAnimations().find((item) => item.playState === 'running');
-      return !animation;
-    }, await narrowDialog.elementHandle(), { timeout: 3000 });
+    // Allow the 220ms entrance animation to finish before checking final geometry.
+    await page.waitForTimeout(300);
     const narrowDialogLayout = await narrowDialog.evaluate((element) => {
       const rect = element.getBoundingClientRect();
       return {
