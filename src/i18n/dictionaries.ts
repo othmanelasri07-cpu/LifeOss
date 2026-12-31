@@ -13,6 +13,7 @@ const EN: Translations = {
   streakDays: (n) => n === 0 ? 'Start your first streak today' : n + ' ' + (n === 1 ? 'day' : 'days'),
   tasksCount: (n) => n + ' ' + (n === 1 ? 'task' : 'tasks'),
   financeTitle: 'Finance', remainingThisMonth: 'REMAINING THIS MONTH',
+  budgetSpentPct: (pct, budget) => pct + '% of ' + budget + ' budget spent',
   savingsGoals: 'Savings goals', activeCount: (n) => n + ' active',
   topUp: '+ Add money', topUpModalTitle: 'Add money to goal',
   goalToppedUpToast: (n) => '+' + n + ' saved!',
