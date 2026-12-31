@@ -90,9 +90,9 @@ export function TodayScreen({
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-today-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
       {/* Greeting */}
-      <div className="text-start">
+      <div className="lifeos-today-greeting text-start">
         <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight text-on-surface">
           {greeting}
         </h1>
@@ -135,7 +135,7 @@ export function TodayScreen({
       {/* Top Row: Progress Ring + KPIs (2-col on Desktop) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         {/* Daily Progress Ring Card */}
-        <div className="tactile-card p-4 flex items-center gap-4">
+        <div className="lifeos-today-progress tactile-card p-4 flex items-center gap-4">
           <ProgressRing percent={completionPct} size={76} />
           <div className="flex-1 min-w-0 text-start">
             <div className="flex items-start justify-between gap-2">
@@ -161,7 +161,7 @@ export function TodayScreen({
         </div>
 
         {/* 3 KPI Tiles */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="lifeos-today-kpis grid grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate('finance')}
@@ -211,7 +211,7 @@ export function TodayScreen({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
       {/* Up Next Reminders */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-reminders space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.upNextReminders}</h2>
           <button
@@ -308,7 +308,7 @@ export function TodayScreen({
       {/* Right column wrapper on Desktop for Quick Habits + Recent Spending */}
       <div className="space-y-5">
       {/* Quick Habit Check-in */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-habits space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.quickHabitCheckIn}</h2>
           <button
@@ -372,7 +372,7 @@ export function TodayScreen({
       </section>
 
       {/* Recent Spending */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-spending space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.recentSpending}</h2>
           <button
