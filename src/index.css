@@ -367,6 +367,12 @@
     letter-spacing: -0.2px;
   }
 
+  .lifeos-today-reminders > div:last-child > div > button {
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 19px;
+  }
+
   .lifeos-today-reminders > div:last-child > button {
     min-height: 72px;
     padding: 12px;
@@ -425,4 +431,58 @@
   html[dir="rtl"] .lifeos-today-reminders button {
     text-align: start;
   }
+
+  .lifeos-today-screen > .grid {
+    min-width: 0;
+  }
+
+  .lifeos-today-progress {
+    min-width: 0;
+  }
+
+  .lifeos-today-progress > div:last-child {
+    min-width: 0;
+  }
+
+  .lifeos-today-reminders > div:last-child > div {
+    display: grid;
+    gap: 10px;
+  }
+
+  .lifeos-today-reminders button:focus-visible,
+  .lifeos-today-habits button:focus-visible,
+  .lifeos-today-kpis button:focus-visible {
+    outline: 3px solid #1cb0f6;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 360px) {
+    .lifeos-today-screen {
+      padding-inline: 12px;
+    }
+
+    .lifeos-today-kpis {
+      gap: 6px;
+    }
+
+    .lifeos-today-kpis > button {
+      padding-inline: 7px;
+      border-radius: 16px;
+    }
+
+    .lifeos-today-kpis > button p:nth-child(2) {
+      font-size: 12px;
+    }
+
+    .lifeos-today-progress {
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .lifeos-today-progress > :first-child {
+      transform: scale(0.9);
+      transform-origin: center;
+    }
+  }
+
 }
