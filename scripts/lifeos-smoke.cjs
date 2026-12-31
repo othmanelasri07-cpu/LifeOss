@@ -54,10 +54,33 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByRole('button', { name: /^skip$/i }).click();
       await page.evaluate(() => { window.location.hash = 'finance'; });
       await page.getByRole('heading', { name: /finances/i }).waitFor({ timeout: 10000 });
+
+      for (const route of [
+        { hash: 'plans', heading: /plans/i },
+        { hash: 'habits', heading: /habits/i },
+        { hash: 'profile', heading: /profile/i },
+        { hash: 'settings', heading: /settings/i },
+      ]) {
+        await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+        await page.getByRole('heading', { name: route.heading }).waitFor({ timeout: 10000 });
+      }
+
+      await page.evaluate(() => { window.location.hash = 'profile'; });
+      await page.getByRole('heading', { name: /profile/i }).waitFor({ timeout: 10000 });
+      await page.getByRole('button', { name: 'العربية' }).click();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      await page.getByRole('button', { name: 'English' }).click();
+      await page.waitForFunction(() => document.documentElement.dir === 'ltr');
+      await page.getByRole('button', { name: /^dark$/i }).click();
+      await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
+      const darkTextColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--life-on-surface').trim());
+      if (darkTextColor !== '#f1f5f9') throw new Error('Dark theme text token did not switch to a readable color.');
+      await page.getByRole('button', { name: /^light$/i }).click();
+      await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
     }
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: React mounted, guest onboarding remained stable, and Finance navigation rendered.\n');
+    process.stdout.write('LifeOS smoke test passed: React mounted; guest onboarding, all screens, RTL, dark mode, and Finance navigation passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
