@@ -72,16 +72,25 @@ export function QuickAddModal({
     }
   }, [open, initialTab]);
 
-  // Escape key to close Quick Add
+  // Keep the page behind Quick Add stationary and restore it on close.
   useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open]);
+
+  // Escape key closes only an open Quick Add dialog.
+  useEffect(() => {
+    if (!open) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -148,18 +157,15 @@ export function QuickAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/40 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 animate-fade-in md:items-center md:p-6"
       onClick={onClose}
     >
       <div
-        className="fixed inset-0 z-10 w-full max-w-full md:max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-7 animate-sheet-enter max-h-[90dvh] overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.qaTransactionTab}
+        className="relative z-10 w-full max-w-2xl max-h-[90dvh] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-7 animate-sheet-enter"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          bottom: 'auto',
-        }}
       >
         {/* Drag handle + close - hidden on desktop */}
         <div className="hidden md:flex items-center justify-between mb-3">
