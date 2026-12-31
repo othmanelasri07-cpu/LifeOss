@@ -151,20 +151,27 @@ export function createSocialService(firestore: Firestore) {
     const pairId = [fromUid, to.uid].sort().join('_');
     const requestRef = doc(firestore, 'friendRequests', pairId);
     const friendshipRef = doc(firestore, 'friendships', pairId);
+    const rateLimitRef = doc(firestore, 'socialRequestRateLimits', fromUid);
     await runTransaction(firestore, async (transaction) => {
-      const [requestSnap, friendshipSnap] = await Promise.all([
+      const [requestSnap, friendshipSnap, rateLimitSnap] = await Promise.all([
         transaction.get(requestRef),
         transaction.get(friendshipRef),
+        transaction.get(rateLimitRef),
       ]);
       if (friendshipSnap.exists()) throw new Error('You are already friends.');
       if (requestSnap.exists() && requestSnap.data().status === 'pending') {
         throw new Error('A friend request is already pending.');
+      }
+      const lastRequestAt = rateLimitSnap.data()?.lastRequestAt;
+      if (lastRequestAt && typeof lastRequestAt.toMillis === 'function' && Date.now() - lastRequestAt.toMillis() < 10_000) {
+        throw new Error('Please wait a few seconds before sending another friend request.');
       }
       const nextRequest = {
         fromUid, toUid: to.uid, fromUsername: senderUsername,
         toUsername: targetUsername, status: 'pending',
         createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
       };
+      transaction.set(rateLimitRef, { requestId: pairId, lastRequestAt: serverTimestamp() });
       if (requestSnap.exists()) transaction.update(requestRef, nextRequest);
       else transaction.set(requestRef, nextRequest);
     });
