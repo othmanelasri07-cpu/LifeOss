@@ -22,11 +22,12 @@ async function waitForServer(url, timeoutMs = 30000) {
 
 (async () => {
   let browser;
+  let page;
   try {
     const url = 'http://127.0.0.1:4173';
     await waitForServer(url);
     browser = await chromium.launch({ headless: true });
-    const page = await browser.newPage();
+    page = await browser.newPage();
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -49,6 +50,11 @@ async function waitForServer(url, timeoutMs = 30000) {
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
     process.stdout.write('LifeOS smoke test passed: React mounted, auth screen rendered, guest onboarding opened.\n');
   } catch (error) {
+    if (page) {
+      const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
+      process.stderr.write('Rendered root text: ' + rootText.slice(0, 1200) + '\\n');
+      process.stderr.write('Current URL: ' + page.url() + '\\n');
+    }
     process.stderr.write((error && error.stack) || String(error));
     process.exitCode = 1;
   } finally {
