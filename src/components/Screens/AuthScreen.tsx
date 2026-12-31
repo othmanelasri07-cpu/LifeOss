@@ -272,8 +272,7 @@ export function AuthScreen({
           disabled={authLoading}
           className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
         >
-          <GoogleGlyph />
-          {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <span>{t.continueWithGoogle}</span>}
+          {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <><GoogleGlyph /><span>{t.continueWithGoogle}</span></>}
         </button>
       </div>
 
