@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, updateProfile as updateFirebaseProfile } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import type {
   AppState,
@@ -249,6 +249,79 @@ export function useLifeOS() {
       unsubscribe();
     };
   }, []);
+
+
+  // Listen for remote edits so changes made on another signed-in device appear here.
+  useEffect(() => {
+    const firestore = db;
+    if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current) return;
+    const userRef = doc(firestore, 'users', user.uid);
+    const unsubscribeUser = onSnapshot(userRef, (snapshot) => {
+      if (!snapshot.exists()) return;
+      const profile = snapshot.data();
+      setState((prev) => {
+        const next: AppState = {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            username: typeof profile.username === 'string' ? profile.username : prev.profile.username,
+            birthday: typeof profile.birthday === 'string' ? profile.birthday : prev.profile.birthday,
+            onboardingCompleted: typeof profile.onboardingCompleted === 'boolean' ? profile.onboardingCompleted : prev.profile.onboardingCompleted,
+          },
+          settings: {
+            ...prev.settings,
+            currency: profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : profile.currency === 'MAD' ? 'MAD' : prev.settings.currency,
+            language: profile.language === 'fr' || profile.language === 'ar' ? profile.language : profile.language === 'en' ? 'en' : prev.settings.language,
+            timeFormat: profile.timeFormat === '12h' ? '12h' : profile.timeFormat === '24h' ? '24h' : prev.settings.timeFormat,
+            theme: profile.theme === 'dark' ? 'dark' : profile.theme === 'light' ? 'light' : prev.settings.theme,
+            dailyReminderTime: typeof profile.dailyReminderTime === 'string' ? profile.dailyReminderTime : prev.settings.dailyReminderTime,
+            pushNotifications: typeof profile.pushNotifications === 'boolean' ? profile.pushNotifications : prev.settings.pushNotifications,
+            streakFreezeAlerts: typeof profile.streakFreezeAlerts === 'boolean' ? profile.streakFreezeAlerts : prev.settings.streakFreezeAlerts,
+            soundHaptics: typeof profile.soundHaptics === 'boolean' ? profile.soundHaptics : prev.settings.soundHaptics,
+          },
+          stats: {
+            ...prev.stats,
+            xp: typeof profile.xp === 'number' ? profile.xp : prev.stats.xp,
+            dailyXp: typeof profile.dailyXp === 'number' ? profile.dailyXp : prev.stats.dailyXp,
+            streak: typeof profile.streak === 'number' ? profile.streak : prev.stats.streak,
+            bestStreak: typeof profile.bestStreak === 'number' ? profile.bestStreak : prev.stats.bestStreak,
+            monthlyBudget: typeof profile.monthlyBudget === 'number' ? profile.monthlyBudget : prev.stats.monthlyBudget,
+            weeklyXp: Array.isArray(profile.weeklyXp) && profile.weeklyXp.length === 7 ? profile.weeklyXp : prev.stats.weeklyXp,
+            guestBannerDismissed: typeof profile.guestBannerDismissed === 'boolean' ? profile.guestBannerDismissed : prev.stats.guestBannerDismissed,
+          },
+        };
+        return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
+      });
+    }, (error) => setAuthError(error.message));
+
+    const unsubscribeTransactions = onSnapshot(collection(firestore, 'users', user.uid, 'transactions'), (snapshot) => {
+      const items = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as Transaction);
+      setState((prev) => JSON.stringify(prev.transactions) === JSON.stringify(items) ? prev : { ...prev, transactions: items });
+    }, (error) => setAuthError(error.message));
+
+    const unsubscribeGoals = onSnapshot(collection(firestore, 'users', user.uid, 'goals'), (snapshot) => {
+      const items = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as SavingsGoal);
+      setState((prev) => JSON.stringify(prev.goals) === JSON.stringify(items) ? prev : { ...prev, goals: items });
+    }, (error) => setAuthError(error.message));
+
+    const unsubscribeTasks = onSnapshot(collection(firestore, 'users', user.uid, 'tasks'), (snapshot) => {
+      const items = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as TaskItem);
+      setState((prev) => JSON.stringify(prev.tasks) === JSON.stringify(items) ? prev : { ...prev, tasks: items });
+    }, (error) => setAuthError(error.message));
+
+    const unsubscribeHabits = onSnapshot(collection(firestore, 'users', user.uid, 'habits'), (snapshot) => {
+      const items = snapshot.docs.map((item) => ({ ...item.data(), id: item.id }) as HabitItem);
+      setState((prev) => JSON.stringify(prev.habits) === JSON.stringify(items) ? prev : { ...prev, habits: items });
+    }, (error) => setAuthError(error.message));
+
+    return () => {
+      unsubscribeUser();
+      unsubscribeTransactions();
+      unsubscribeGoals();
+      unsubscribeTasks();
+      unsubscribeHabits();
+    };
+  }, [user?.uid, profileReady, showMergePrompt]);
 
   // Keep the signed-in account and its private collections synchronized.
   useEffect(() => {
