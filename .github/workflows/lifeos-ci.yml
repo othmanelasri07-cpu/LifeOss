@@ -26,3 +26,7 @@ jobs:
         run: npx tsc --noEmit -p tsconfig.app.json
       - name: Production build
         run: npm run build
+      - name: Install Chromium for smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test
+        run: node scripts/lifeos-smoke.cjs
