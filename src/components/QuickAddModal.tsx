@@ -167,7 +167,7 @@ export function QuickAddModal({
         role="dialog"
         aria-modal="true"
         aria-label={tab === "transaction" ? t.qaTransactionTab : tab === "task" ? t.qaTaskTab : t.qaHabitTab}
-        className="lifeos-quick-add-dialog relative z-10 w-full max-w-2xl max-h-[90dvh] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-7 animate-sheet-enter"
+        className="lifeos-quick-add-dialog relative z-10 w-full max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain [scrollbar-gutter:stable] bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-[calc(28px+env(safe-area-inset-bottom))] animate-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile sheet handle and close control */}
