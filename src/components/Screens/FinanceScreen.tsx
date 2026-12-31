@@ -137,7 +137,7 @@ export function FinanceScreen({
         ))}
       </section>
 
-      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-extrabold text-on-surface">{t.spending}</h2>
           <button type="button" onClick={onOpenAddTransaction} className="inline-flex items-center gap-1 rounded-full bg-feather-green px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addTransaction}</button>
@@ -147,7 +147,7 @@ export function FinanceScreen({
         ))}
       </section>
 
-      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <h2 className="text-[17px] font-extrabold text-on-surface">{t.recentSpending}</h2>
         {monthTransactions.length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : monthTransactions.map((tx) => (
           <div key={tx.id} className="flex items-center gap-3 border-b border-border-subtle py-2 last:border-0">
