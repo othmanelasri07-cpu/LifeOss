@@ -79,8 +79,8 @@ export function FinanceScreen({
   };
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5 dark:bg-slate-950">
-      <header className="flex items-start justify-between gap-3">
+    <div className="lifeos-finance-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5 dark:bg-slate-950">
+      <header className="lifeos-finance-header flex items-start justify-between gap-3">
         <div className="text-start">
           <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">{t.financeTitle}</h1>
           <div className="mt-1 flex items-center gap-2">
@@ -99,7 +99,7 @@ export function FinanceScreen({
         </div>
       </header>
 
-      <section className="rounded-[24px] border-2 border-b-[4px] border-feather-green bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-overview rounded-[24px] border-2 border-b-[4px] border-feather-green bg-white p-4 space-y-3 dark:bg-slate-800">
         <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">{t.remainingThisMonth}</p>
         <p className="text-[32px] leading-[38px] font-extrabold text-on-surface tabular-nums" dir="ltr">{showBalance ? formatMoney(remaining, currency) : '••••••'}</p>
         <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-surface-subtle">
@@ -118,7 +118,7 @@ export function FinanceScreen({
         </div>
       </section>
 
-      <section className="rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <div className="flex items-center justify-between">
           <h2 className="text-[17px] font-extrabold text-on-surface">{t.savingsGoals}</h2>
           <span className="text-xs font-bold text-on-surface-muted">{state.goals.length}</span>
