@@ -23,6 +23,7 @@ import {
   Star,
   Target,
   User,
+  UserPlus,
   Utensils,
   Wallet,
   Droplets,
@@ -147,6 +148,13 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
       activeClass: 'bg-beetle-purple-tint/90 text-beetle-purple-text',
       iconColor: 'text-beetle-purple',
     },
+    {
+      id: 'social',
+      label: 'Friends',
+      icon: <UserPlus className="w-5 h-5" />,
+      activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
+      iconColor: 'text-macaw-blue',
+    },
   ];
 
   return (
@@ -155,7 +163,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
       className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 pb-safe"
       style={{ direction: isRtl ? 'rtl' : 'ltr' }}
     >
-      <div className="liquid-glass-bar flex-1 grid grid-cols-4 items-center p-1.5 rounded-full text-center">
+      <div className="liquid-glass-bar flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
         {items.map((item) => {
           const isActive = active === item.id;
           return (
