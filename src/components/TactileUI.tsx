@@ -82,7 +82,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
+          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
           aria-label="XP"
         >
           <Star className="w-4 h-4 text-bee-gold-edge fill-bee-gold" />
