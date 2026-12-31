@@ -235,6 +235,7 @@ export function AuthScreen({
             <div className="relative">
               <input
                 type={showPass ? 'text' : 'password'}
+                aria-label={t.passwordLabel}
                 required
                 minLength={6}
                 value={password}
