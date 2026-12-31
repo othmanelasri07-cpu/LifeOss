@@ -1,18 +1,19 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import { useLifeOS } from './hooks/useLifeOS';
 import type { QuickAddTab, Screen } from './types';
 import { getTodayIso } from './utils/format';
 import { BottomNav, DesktopSidebar, TopBar } from './components/TactileUI';
 import { QuickAddModal } from './components/QuickAddModal';
-import { TodayScreen } from './components/Screens/TodayScreen';
-import { FinanceScreen } from './components/Screens/FinanceScreen';
-import { PlansScreen } from './components/Screens/PlansScreen';
-import { HabitsScreen } from './components/Screens/HabitsScreen';
-import { ProfileScreen } from './components/Screens/ProfileScreen';
-import { SettingsScreen } from './components/Screens/SettingsScreen';
-import { AuthScreen } from './components/Screens/AuthScreen';
-import { OnboardingWalkthrough } from './components/Screens/OnboardingWalkthrough';
+// Load screens on demand so the initial app shell stays small.
+const TodayScreen = lazy(() => import('./components/Screens/TodayScreen').then((m) => ({ default: m.TodayScreen })));
+const FinanceScreen = lazy(() => import('./components/Screens/FinanceScreen').then((m) => ({ default: m.FinanceScreen })));
+const PlansScreen = lazy(() => import('./components/Screens/PlansScreen').then((m) => ({ default: m.PlansScreen })));
+const HabitsScreen = lazy(() => import('./components/Screens/HabitsScreen').then((m) => ({ default: m.HabitsScreen })));
+const ProfileScreen = lazy(() => import('./components/Screens/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const SettingsScreen = lazy(() => import('./components/Screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
+const AuthScreen = lazy(() => import('./components/Screens/AuthScreen').then((m) => ({ default: m.AuthScreen })));
+const OnboardingWalkthrough = lazy(() => import('./components/Screens/OnboardingWalkthrough').then((m) => ({ default: m.OnboardingWalkthrough })));
 
 const TOAST_TONES = {
   green: 'bg-feather-green border-feather-green-edge text-white',
@@ -166,7 +167,7 @@ export default function App() {
         )}
 
         {/* Screens */}
-        <main>
+        <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>\n        <main>
           {screen === 'today' && (
             <TodayScreen
               state={app.state}
@@ -301,7 +302,7 @@ export default function App() {
               }}
             />
           )}
-        </main>
+        </main>\n        </Suspense>
         </div>
 
         {/* Bottom Navigation Bar + Detached Green "+" Orb */}
