@@ -253,6 +253,13 @@ export default function App() {
               onExportCsv={app.exportCsv}
               onResetLocalData={app.resetLocalData}
               onSignOut={handleSignOut}
+              permissions={app.permissions}
+              reminders={app.reminders}
+              cookieConsent={app.cookieConsent}
+              requestNotificationPermission={app.requestNotificationPermission}
+              acceptAllCookies={app.acceptAllCookies}
+              rejectOptionalCookies={app.rejectOptionalCookies}
+              customizeCookies={app.customizeCookies}
             />
           )}
 
