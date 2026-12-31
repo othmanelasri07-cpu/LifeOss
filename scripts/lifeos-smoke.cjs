@@ -160,6 +160,34 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.keyboard.press('Escape');
     await mobileDialog.waitFor({ state: 'detached', timeout: 5000 });
 
+    // Habit creation toast must follow the active English locale.
+    await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+    const habitDialog = page.getByRole('dialog');
+    await habitDialog.waitFor({ timeout: 5000 });
+    await habitDialog.getByRole('button', { name: /^habit$/i }).click();
+    await habitDialog.getByPlaceholder(/habit name/i).fill('Smoke habit');
+    await habitDialog.getByRole('button', { name: /save habit/i }).click();
+    await page.getByText(/habit created \(\+10 XP\)/i).waitFor({ timeout: 5000 });
+
+    // A task exposes its completion state and visibly changes after check-off.
+    await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
+    const taskDialog = page.getByRole('dialog');
+    await taskDialog.waitFor({ timeout: 5000 });
+    await taskDialog.getByRole('button', { name: /^task$/i }).click();
+    await taskDialog.getByPlaceholder(/task title/i).fill('Smoke task');
+    await taskDialog.getByRole('button', { name: /save task/i }).click();
+    await page.evaluate(() => { window.location.hash = 'plans'; });
+    await page.getByRole('heading', { name: /plans/i }).waitFor({ timeout: 10000 });
+    const taskCheckbox = page.getByRole('checkbox', { name: 'Smoke task' });
+    await taskCheckbox.waitFor({ timeout: 5000 });
+    if (await taskCheckbox.getAttribute('aria-checked') !== 'false') {
+      throw new Error('New task did not start unchecked.');
+    }
+    await taskCheckbox.click();
+    if (await taskCheckbox.getAttribute('aria-checked') !== 'true') {
+      throw new Error('Task completion state did not update after check-off.');
+    }
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -174,7 +202,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, and ErrorBoundary passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, habit toast, task completion, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
