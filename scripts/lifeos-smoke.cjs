@@ -45,6 +45,20 @@ async function waitForServer(url, timeoutMs = 30000) {
     const initialText = await page.locator('#root').innerText();
     if (!initialText.trim()) throw new Error('The React root rendered no visible content.');
 
+    // Verify the signed-out visitor is actually shown the auth screen.
+    await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 10000 });
+
+    // Client-side validation must show useful feedback without sending a request.
+    await page.getByRole('button', { name: /sign up/i }).first().click();
+    await page.getByLabel(/full name/i).fill('Smoke Test');
+    await page.getByLabel(/email/i).fill('not-an-email');
+    await page.getByLabel(/password/i).fill('123');
+    await page.getByRole('button', { name: /^sign up$/i }).click();
+    await page.getByRole('alert').getByText(/valid email/i).waitFor({ timeout: 5000 });
+    await page.getByLabel(/email/i).fill('smoke@example.com');
+    await page.getByRole('button', { name: /^sign up$/i }).click();
+    await page.getByRole('alert').getByText(/at least 6 characters/i).waitFor({ timeout: 5000 });
+
     const guestButton = page.getByRole('button', { name: /continue as guest/i });
     if (await guestButton.count()) {
       await guestButton.first().click();
@@ -57,7 +71,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       }
       await page.getByRole('button', { name: /^skip$/i }).click();
       await page.evaluate(() => { window.location.hash = 'finance'; });
-      await page.getByRole('heading', { name: /finances/i }).waitFor({ timeout: 10000 });
+      await page.getByRole('heading', { name: /finance/i }).waitFor({ timeout: 10000 });
 
       for (const route of [
         { hash: 'plans', heading: /plans/i },
@@ -110,6 +124,25 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
     }
 
+    // Desktop Quick Add must stay centered and its save action must be reachable.
+    const quickAddButton = page.getByRole('button', { name: /quick add/i }).first();
+    if (await quickAddButton.count()) {
+      await quickAddButton.click();
+      const dialog = page.getByRole('dialog');
+      await dialog.waitFor({ timeout: 5000 });
+      const saveTransaction = dialog.getByRole('button', { name: /save transaction/i });
+      await saveTransaction.scrollIntoViewIfNeeded();
+      const saveBox = await saveTransaction.boundingBox();
+      const viewport = page.viewportSize();
+      if (!saveBox || !viewport || saveBox.y < 0 || saveBox.y + saveBox.height > viewport.height) {
+        throw new Error('Quick Add save button is outside the desktop viewport.');
+      }
+      await page.keyboard.press('Escape');
+      await dialog.waitFor({ state: 'detached', timeout: 5000 });
+    } else {
+      throw new Error('Desktop Quick Add button was not found.');
+    }
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -124,7 +157,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: React mounted; guest onboarding, all screens, RTL, dark mode, and Finance navigation passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop Quick Add, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');
