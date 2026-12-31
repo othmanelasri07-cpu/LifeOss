@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
@@ -187,7 +187,7 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [removeTarget, busy]);
 
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, current: 'friends' | 'requests') => {
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, current: 'friends' | 'requests') => {
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
     event.preventDefault();
     const next = event.key === 'Home' ? 'friends' : event.key === 'End' ? 'requests' : current === 'friends' ? 'requests' : 'friends';
