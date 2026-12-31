@@ -51,6 +51,11 @@
   socialFriendRemoved: string;
   socialActionError: string;
   socialSearchError: string;
+  socialAdd: string;
+  socialUsernameAria: string;
+  socialSearchAria: string;
+  socialClearSearchAria: string;
+  socialLoading: string;
   seeAll: string;
   today: string;
   yesterday: string;
