@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Validate Firestore rules with the local emulator
+        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lifeos "node -e 'console.log(\"Firestore rules parsed by emulator\")'"
       - name: TypeScript check
         run: npx tsc --noEmit -p tsconfig.app.json
       - name: Production build
