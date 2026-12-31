@@ -123,6 +123,7 @@ async function run() {
   );
   await alice.social.cancelFriendRequest(cancelRequest);
   assert.equal((await getDoc(doc(alice.db, 'friendRequests', cancelId))).data()?.status, 'cancelled');
+  await new Promise((resolve) => setTimeout(resolve, 12_500));
   await alice.social.sendFriendRequest(alice.uid, {
     uid: charlie.uid, username: 'charlie_test', displayName: 'CHARLIE', photoURL: '',
   }, 'alice_test');
