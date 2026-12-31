@@ -207,7 +207,7 @@ export function PlansScreen({
           {t.noTasksMatch}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="lifeos-plans-sections space-y-4">
           {sections.map((section) => (
             <section key={section.key} className="space-y-2">
               <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
