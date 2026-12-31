@@ -54,6 +54,7 @@ Production branch at start: `main` = `21a4fc17479e9d66851f0eddaa2790f56a02c87b`
 - `firestore.rules` — syntax repair and social access controls.
 - `scripts/lifeos-smoke.cjs` — animation-stable Quick Add geometry, desktop dark-sidebar assertion, Friends 320px coverage, and correct route before language test.
 - `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
+- `scripts/lifeos-social-emulator-test.mjs` — authenticated local-emulator coverage for username discovery, friend requests, acceptance, cancellation, removal, and data isolation.
 - `src/components/Screens/AuthScreen.tsx`
 - `src/components/Screens/ProfileScreen.tsx`
 - `src/components/Screens/SettingsScreen.tsx`
@@ -78,6 +79,7 @@ Run in GitHub Actions on the repair branch:
 
 - `npm ci` — passed.
 - `npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lifeos "node -e 'console.log(\"Firestore rules parsed by emulator\")'"` — passed; the local Firestore emulator started and accepted `firestore.rules`. This uses the demo project ID, not production.
+- `npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "node scripts/lifeos-social-emulator-test.mjs"` — passed. The workflow creates the temporary emulator config, runs authenticated social data-flow and privacy checks, then removes the config file.
 - `npx tsc --noEmit -p tsconfig.app.json` — passed with no TypeScript errors.
 - `npm run build` — passed; Vite transformed 1,705 modules and produced the production bundle.
 - `npx playwright install --with-deps chromium` — passed.
