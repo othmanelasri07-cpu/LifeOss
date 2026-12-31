@@ -1,0 +1,334 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// LifeOS Cloud Firestore schema — strict per-user tenant isolation.
+// Every user document and subcollection lives under /users/{uid} and
+// is accessible only to the authenticated owner (request.auth.uid == uid).
+//
+// Collection: users/{uid}
+// Fields (all optional to support partial updates & guest-to-cloud merges):
+//   - displayName: string (<= 100 chars)
+//   - username: string (<= 50 chars)
+//   - birthday: string (<= 20 chars; empty or YYYY-MM-DD format)
+//   - onboardingCompleted: bool
+//   - email: string (<= 200 chars; empty or valid email format) - PII
+//   - currency: string in ['MAD', 'EUR', 'USD']
+//   - language: string in ['en', 'fr', 'ar']
+//   - timeFormat: string in ['24h', '12h']
+//   - dailyReminderTime: string (<= 10 chars)
+//   - pushNotifications: bool
+//   - streakFreezeAlerts: bool
+//   - soundHaptics: bool
+//   - xp: number (>= 0, <= 10000000)
+//   - dailyXp: number (>= 0, <= 10000000)
+//   - streak: number (>= 0, <= 100000)
+//   - bestStreak: number (>= 0, <= 100000)
+//   - monthlyBudget: number (>= 0, <= 100000000)
+//   - weeklyXp: list of 7 numbers (each >= 0, <= 10000000) OR map (<= 7 entries,
+//               string keys <= 20 chars, number values >= 0, <= 10000000)
+//   - updatedAt: timestamp OR non-empty string (<= 40 chars)
+//   - createdAt: timestamp OR non-empty string (<= 40 chars) - immutable once set
+//   - migratedFromGuest: bool
+//   - guestBannerDismissed: bool
+//
+// Subcollection: users/{uid}/transactions/{txId}
+// Fields:
+//   - type: string in ['income', 'expense'] (required)
+//   - amount: number (> 0, <= 100000000) (required)
+//   - category: string in ['food', 'transport', 'bills', 'shopping', 'health', 'income', 'other'] (required)
+//   - title: string (1..140 chars) (required)
+//   - note: string (<= 300 chars) (optional)
+//   - date: string YYYY-MM-DD (<= 20 chars) (required)
+//   - time: string (<= 20 chars) (optional)
+//   - createdAt: number (0..99999999999999) OR string (1..40 chars) OR timestamp (required, immutable once set)
+//
+// Subcollection: users/{uid}/goals/{goalId}
+// Fields:
+//   - title: string (1..100 chars) (required)
+//   - target: number (> 0, <= 100000000) (required)
+//   - saved: number (>= 0, <= 100000000) (required)
+//   - icon: string (<= 40 chars) (required)
+//   - color: string (<= 30 chars) (required)
+//   - updatedAt: number (0..99999999999999) OR string (1..40 chars) OR timestamp (optional)
+//
+// Subcollection: users/{uid}/tasks/{taskId}
+// Fields:
+//   - title: string (1..160 chars) (required)
+//   - dueDate: string YYYY-MM-DD (<= 20 chars) (required)
+//   - time: string (<= 20 chars) (optional)
+//   - priority: string in ['low', 'medium', 'high'] (required)
+//   - category: string (<= 40 chars) (required)
+//   - amount: number (>= 0, <= 100000000) (optional)
+//   - recurring: bool OR string (<= 40 chars) (optional)
+//   - completed: bool (required)
+//   - period: string in ['morning', 'afternoon', 'evening', 'bills'] (optional)
+//   - createdAt: number (0..99999999999999) OR string (1..40 chars) OR timestamp (optional, immutable once set)
+//
+// Subcollection: users/{uid}/habits/{habitId}
+// Fields:
+//   - title: string (1..120 chars) (required)
+//   - icon: string (<= 40 chars) (required)
+//   - color: string (<= 30 chars) (required)
+//   - streak: number (>= 0, <= 100000) (required)
+//   - completedDates: list of strings (<= 4000 items; boundary items validated <= 20 chars) (required)
+//   - createdAt: number (0..99999999999999) OR string (1..40 chars) OR timestamp (optional, immutable once set)
+//
+// Note:
+//   - Date regex checks format only (month 01-12, day 01-31); it cannot reject
+//     calendar-invalid dates such as Feb 30/31.
+//   - Firestore Rules CEL cannot iterate over up to 4000 list entries, so
+//     completedDates enforces the list type, size cap, and samples first,
+//     middle, and last items.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+        dateStr.size() <= 20 &&
+        dateStr.matches("^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
+    }
+
+    function isValidTimestampOrString(val) {
+      return val is timestamp ||
+        (val is string && val.size() > 0 && val.size() <= 40);
+    }
+
+    function isValidAnyTimestamp(val) {
+      return val is timestamp ||
+        (val is string && val.size() > 0 && val.size() <= 40) ||
+        (val is number && val >= 0 && val <= 99999999999999);
+    }
+
+    function isValidXpValue(val) {
+      return val is number && val >= 0 && val <= 10000000;
+    }
+
+    function isValidStreak(val) {
+      return val is number && val >= 0 && val <= 100000;
+    }
+
+    function isValidWeeklyXpKey(k) {
+      return k is string && k.size() > 0 && k.size() <= 20;
+    }
+
+    function isValidWeeklyXpList(w) {
+      return w.size() == 7 &&
+        isValidXpValue(w[0]) && isValidXpValue(w[1]) &&
+        isValidXpValue(w[2]) && isValidXpValue(w[3]) &&
+        isValidXpValue(w[4]) && isValidXpValue(w[5]) &&
+        isValidXpValue(w[6]);
+    }
+
+    function isValidWeeklyXpMap(w) {
+      let ks = w.keys();
+      let n = w.size();
+      return n <= 7 &&
+        (n < 1 || (isValidWeeklyXpKey(ks[0]) && isValidXpValue(w[ks[0]]))) &&
+        (n < 2 || (isValidWeeklyXpKey(ks[1]) && isValidXpValue(w[ks[1]]))) &&
+        (n < 3 || (isValidWeeklyXpKey(ks[2]) && isValidXpValue(w[ks[2]]))) &&
+        (n < 4 || (isValidWeeklyXpKey(ks[3]) && isValidXpValue(w[ks[3]]))) &&
+        (n < 5 || (isValidWeeklyXpKey(ks[4]) && isValidXpValue(w[ks[4]]))) &&
+        (n < 6 || (isValidWeeklyXpKey(ks[5]) && isValidXpValue(w[ks[5]]))) &&
+        (n < 7 || (isValidWeeklyXpKey(ks[6]) && isValidXpValue(w[ks[6]])));
+    }
+
+    function isValidWeeklyXp(w) {
+      return (w is list && isValidWeeklyXpList(w)) ||
+        (w is map && isValidWeeklyXpMap(w));
+    }
+
+    function isValidDateItem(val) {
+      return val is string && val.size() > 0 && val.size() <= 20;
+    }
+
+    function isValidCompletedDates(dates) {
+      return dates is list &&
+        dates.size() <= 4000 &&
+        (dates.size() == 0 || (
+          isValidDateItem(dates[0]) &&
+          isValidDateItem(dates[int(dates.size() / 2)]) &&
+          isValidDateItem(dates[dates.size() - 1])
+        ));
+    }
+
+    // Prevent modifying createdAt after it has been set on the document
+    function createdAtUnchanged() {
+      return !('createdAt' in resource.data) ||
+        ('createdAt' in request.resource.data &&
+         request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // ===============================================================
+    // Domain Validators (enforced on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'displayName', 'username', 'birthday', 'onboardingCompleted',
+          'email', 'currency', 'language', 'timeFormat',
+          'dailyReminderTime', 'pushNotifications', 'streakFreezeAlerts',
+          'soundHaptics', 'theme', 'xp', 'dailyXp', 'streak', 'bestStreak', 'monthlyBudget',
+          'weeklyXp', 'updatedAt', 'createdAt', 'migratedFromGuest',
+          'guestBannerDismissed'
+        ]) &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100)) &&
+        (!('username' in data) || (data.username is string && data.username.size() <= 50)) &&
+        (!('birthday' in data) || (data.birthday is string && data.birthday.size() <= 20 && (data.birthday.size() == 0 || isValidDateString(data.birthday)))) &&
+        (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+        (!('email' in data) || (data.email is string && data.email.size() <= 200 && (data.email.size() == 0 || isValidEmail(data.email)))) &&
+        (!('currency' in data) || (data.currency is string && data.currency in ['MAD', 'EUR', 'USD'])) &&
+        (!('language' in data) || (data.language is string && data.language in ['en', 'fr', 'ar'])) &&
+        (!('timeFormat' in data) || (data.timeFormat is string && data.timeFormat in ['24h', '12h'])) &&
+        (!('dailyReminderTime' in data) || (data.dailyReminderTime is string && data.dailyReminderTime.size() <= 10)) &&
+        (!('pushNotifications' in data) || data.pushNotifications is bool) &&
+        (!('streakFreezeAlerts' in data) || data.streakFreezeAlerts is bool) &&
+        (!('soundHaptics' in data) || data.soundHaptics is bool) &&
+        (!('theme' in data) || (data.theme is string && data.theme in ['light', 'dark'])) &&
+        (!('xp' in data) || isValidXpValue(data.xp)) &&
+        (!('dailyXp' in data) || isValidXpValue(data.dailyXp)) &&
+        (!('streak' in data) || isValidStreak(data.streak)) &&
+        (!('bestStreak' in data) || isValidStreak(data.bestStreak)) &&
+        (!('monthlyBudget' in data) || (data.monthlyBudget is number && data.monthlyBudget >= 0 && data.monthlyBudget <= 100000000)) &&
+        (!('weeklyXp' in data) || isValidWeeklyXp(data.weeklyXp)) &&
+        (!('updatedAt' in data) || isValidTimestampOrString(data.updatedAt)) &&
+        (!('createdAt' in data) || isValidTimestampOrString(data.createdAt)) &&
+        (!('migratedFromGuest' in data) || data.migratedFromGuest is bool) &&
+        (!('guestBannerDismissed' in data) || data.guestBannerDismissed is bool);
+    }
+
+    function isValidTransaction(data) {
+      return hasOnlyAllowedFields([
+          'type', 'amount', 'category', 'title', 'note', 'date', 'time', 'createdAt'
+        ]) &&
+        hasRequiredFields(['type', 'amount', 'category', 'title', 'date', 'createdAt']) &&
+        data.type is string && data.type in ['income', 'expense'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 100000000 &&
+        data.category is string && data.category in ['food', 'transport', 'bills', 'shopping', 'health', 'income', 'other'] &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 140 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 300)) &&
+        isValidDateString(data.date) &&
+        (!('time' in data) || (data.time is string && data.time.size() <= 20)) &&
+        isValidAnyTimestamp(data.createdAt);
+    }
+
+    function isValidGoal(data) {
+      return hasOnlyAllowedFields([
+          'title', 'target', 'saved', 'icon', 'color', 'updatedAt'
+        ]) &&
+        hasRequiredFields(['title', 'target', 'saved', 'icon', 'color']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 100 &&
+        data.target is number && data.target > 0 && data.target <= 100000000 &&
+        data.saved is number && data.saved >= 0 && data.saved <= 100000000 &&
+        data.icon is string && data.icon.size() <= 40 &&
+        data.color is string && data.color.size() <= 30 &&
+        (!('updatedAt' in data) || isValidAnyTimestamp(data.updatedAt));
+    }
+
+    function isValidTask(data) {
+      return hasOnlyAllowedFields([
+          'title', 'dueDate', 'time', 'priority', 'category',
+          'amount', 'recurring', 'completed', 'period', 'createdAt'
+        ]) &&
+        hasRequiredFields(['title', 'dueDate', 'priority', 'category', 'completed']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        isValidDateString(data.dueDate) &&
+        (!('time' in data) || (data.time is string && data.time.size() <= 20)) &&
+        data.priority is string && data.priority in ['low', 'medium', 'high'] &&
+        data.category is string && data.category.size() <= 40 &&
+        (!('amount' in data) || (data.amount is number && data.amount >= 0 && data.amount <= 100000000)) &&
+        (!('recurring' in data) || (data.recurring is bool || (data.recurring is string && data.recurring.size() <= 40))) &&
+        data.completed is bool &&
+        (!('period' in data) || (data.period is string && data.period in ['morning', 'afternoon', 'evening', 'bills'])) &&
+        (!('createdAt' in data) || isValidAnyTimestamp(data.createdAt));
+    }
+
+    function isValidHabit(data) {
+      return hasOnlyAllowedFields([
+          'title', 'icon', 'color', 'streak', 'completedDates', 'createdAt'
+        ]) &&
+        hasRequiredFields(['title', 'icon', 'color', 'streak', 'completedDates']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 120 &&
+        data.icon is string && data.icon.size() <= 40 &&
+        data.color is string && data.color.size() <= 30 &&
+        isValidStreak(data.streak) &&
+        isValidCompletedDates(data.completedDates) &&
+        (!('createdAt' in data) || isValidAnyTimestamp(data.createdAt));
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{uid} {
+      // Strictly owner-only read/write (document contains PII such as email)
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if isOwner(uid) && isValidUser(request.resource.data) && createdAtUnchanged();
+      allow delete: if isOwner(uid);
+
+      match /transactions/{txId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidTransaction(request.resource.data);
+        allow update: if isOwner(uid) && isValidTransaction(request.resource.data) && createdAtUnchanged();
+        allow delete: if isOwner(uid);
+      }
+
+      match /goals/{goalId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidGoal(request.resource.data);
+        allow update: if isOwner(uid) && isValidGoal(request.resource.data);
+        allow delete: if isOwner(uid);
+      }
+
+      match /tasks/{taskId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidTask(request.resource.data);
+        allow update: if isOwner(uid) && isValidTask(request.resource.data) && createdAtUnchanged();
+        allow delete: if isOwner(uid);
+      }
+
+      match /habits/{habitId} {
+        allow read: if isOwner(uid);
+        allow create: if isOwner(uid) && isValidHabit(request.resource.data);
+        allow update: if isOwner(uid) && isValidHabit(request.resource.data) && createdAtUnchanged();
+        allow delete: if isOwner(uid);
+      }
+    }
+
+    // Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

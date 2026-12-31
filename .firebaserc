@@ -1,0 +1,18 @@
+{
+  "projects": {
+    "default": "lifeos-76407"
+  },
+  "targets": {
+    "lifeos-76407": {
+      "hosting": {
+        "life-double-dash": [
+          "lifeos-76407"
+        ],
+        "lifeos-hub-site": [
+          "lifeos-hub"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

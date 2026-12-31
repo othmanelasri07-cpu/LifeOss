@@ -1,0 +1,357 @@
+import { useEffect, useState } from 'react';
+import { CloudUpload } from 'lucide-react';
+import { useLifeOS } from './hooks/useLifeOS';
+import type { QuickAddTab, Screen } from './types';
+import { getTodayIso } from './utils/format';
+import { BottomNav, DesktopSidebar, TopBar } from './components/TactileUI';
+import { QuickAddModal } from './components/QuickAddModal';
+import { TodayScreen } from './components/Screens/TodayScreen';
+import { FinanceScreen } from './components/Screens/FinanceScreen';
+import { PlansScreen } from './components/Screens/PlansScreen';
+import { HabitsScreen } from './components/Screens/HabitsScreen';
+import { ProfileScreen } from './components/Screens/ProfileScreen';
+import { SettingsScreen } from './components/Screens/SettingsScreen';
+import { AuthScreen } from './components/Screens/AuthScreen';
+import { OnboardingWalkthrough } from './components/Screens/OnboardingWalkthrough';
+
+const TOAST_TONES = {
+  green: 'bg-feather-green border-feather-green-edge text-white',
+  blue: 'bg-macaw-blue border-macaw-blue-edge text-white',
+  purple: 'bg-beetle-purple border-beetle-purple-edge text-white',
+  gold: 'bg-bee-gold border-bee-gold-edge text-on-surface',
+  red: 'bg-cardinal-red border-cardinal-red-edge text-white',
+};
+
+// Screens that can be reopened from the URL; auth and onboarding are decided by state
+const URL_SCREENS = ['today', 'finance', 'plans', 'habits', 'profile', 'settings'];
+
+export default function App() {
+  const app = useLifeOS();
+  const hasSession = Boolean(app.user || app.guestActive);
+
+  const [screen, setScreen] = useState<Screen>(() => {
+    const hash = window.location.hash.slice(1);
+    return URL_SCREENS.includes(hash) ? (hash as Screen) : 'today';
+  });
+  const [prevScreen, setPrevScreen] = useState<Screen>('today');
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddTab, setQuickAddTab] = useState<QuickAddTab>('transaction');
+  const [plansQuickFocused, setPlansQuickFocused] = useState(false);
+
+  // URL routing: follow the hash (browser back button) and keep it in step with the screen
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.slice(1);
+      if (URL_SCREENS.includes(hash)) setScreen(hash as Screen);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (!app.profileReady) return;
+    if (window.location.hash.slice(1) !== screen) window.location.hash = screen;
+  }, [screen, app.profileReady]);
+
+  // Sync auth / onboarding transitions automatically
+  useEffect(() => {
+    if (!app.profileReady) return;
+    if (!hasSession) {
+      if (screen !== 'auth') setScreen('auth');
+      return;
+    }
+    // A guest may stay on the auth screen to sign in; a signed-in user moves on
+    if (screen === 'auth' && !app.user) return;
+    if (!app.onboarded) {
+      if (screen !== 'onboarding') setScreen('onboarding');
+      return;
+    }
+    if (screen === 'auth' || screen === 'onboarding' || screen === 'tutorial') {
+      setScreen('today');
+    }
+  }, [app.profileReady, hasSession, app.user, app.onboarded, screen]);
+
+  // Global modal scroll lock: prevent background scrolling when any modal/overlay is open
+  useEffect(() => {
+    // Track all modal/overlay states that should lock body scroll
+    const modalsOpen = [
+      // QuickAdd modal (transaction/task/habit forms)
+      quickAddOpen,
+      // Merge prompt modal
+      app.showMergePrompt,
+    ];
+
+    const isAnyModalOpen = modalsOpen.some((s) => s);
+    document.body.style.overflow = isAnyModalOpen ? 'hidden' : '';
+  }, [quickAddOpen, app.showMergePrompt, screen]);
+
+  const navigate = (next: Screen) => {
+    if (next === 'settings' || next === 'auth') {
+      setPrevScreen(screen === 'auth' ? 'today' : screen);
+    }
+    if (next !== 'plans') {
+      setPlansQuickFocused(false);
+    }
+    setScreen(next);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Update URL hash (the hashchange handler will also fire)
+    location.hash = next;
+  };
+
+  const openQuickAdd = (tab: QuickAddTab) => {
+    setQuickAddTab(tab);
+    setQuickAddOpen(true);
+  };
+
+  const defaultQuickAddForScreen = (): QuickAddTab => {
+    if (screen === 'plans') return 'task';
+    if (screen === 'habits') return 'habit';
+    return 'transaction';
+  };
+
+  const handleSignOut = async () => {
+    await app.signOutUser();
+    setScreen('auth');
+  };
+
+  const isFlowScreen = screen === 'auth' || screen === 'onboarding' || screen === 'tutorial';
+  const showChrome = !isFlowScreen;
+  const showTopBar = !isFlowScreen && screen !== 'settings';
+  const showFab = showChrome && !(screen === 'plans' && plansQuickFocused);
+
+  const userLabel = app.user?.displayName || app.user?.email || app.state.profile.username || app.t.guestMode;
+
+  // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
+
+  return (
+    <div className="min-h-[100dvh] bg-[#F2F4F2] dark:bg-slate-950 flex w-full">
+      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-slate-900 md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
+        {/* XP / Feedback Toast */}
+        {app.toast && (
+          <div
+            key={app.toast.id}
+            role="status"
+            className={`fixed top-16 left-1/2 z-[60] -translate-x-1/2 rounded-full border-b-4 px-4 py-2 text-[13px] font-extrabold whitespace-nowrap animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}
+          >
+            {app.toast.text}
+          </div>
+        )}
+
+        {/* Desktop Sidebar (Left in LTR, Right in Arabic RTL) */}
+        {showChrome && (
+          <DesktopSidebar
+            active={screen}
+            t={app.t}
+            isSynced={Boolean(app.user)}
+            userLabel={userLabel}
+            onNavigate={navigate}
+            onQuickAdd={() => openQuickAdd(defaultQuickAddForScreen())}
+          />
+        )}
+
+        <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        {showTopBar && (
+          <TopBar
+            streak={app.state.stats.streak}
+            dailyXp={app.state.stats.dailyXp}
+            isSynced={Boolean(app.user)}
+            t={app.t}
+            onBrandClick={() => navigate('profile')}
+            onProfileClick={() => navigate('profile')}
+            onSyncClick={() => navigate(app.user ? 'profile' : 'auth')}
+          />
+        )}
+
+        {/* Screens */}
+        <main>
+          {screen === 'today' && (
+            <TodayScreen
+              state={app.state}
+              t={app.t}
+              lang={app.lang}
+              isSignedIn={Boolean(app.user)}
+              userName={app.user?.displayName}
+              onNavigate={navigate}
+              onOpenQuickAdd={openQuickAdd}
+              onToggleTask={app.toggleTask}
+              onToggleHabit={app.toggleHabitToday}
+              onDismissGuestBanner={app.dismissGuestBanner}
+            />
+          )}
+
+          {screen === 'finance' && (
+            <FinanceScreen
+              state={app.state}
+              t={app.t}
+              lang={app.lang}
+              onChangeCurrency={(currency) => app.updateSettings({ currency })}
+              onOpenAddTransaction={() => openQuickAdd('transaction')}
+              onTopUpGoal={app.topUpGoal}
+              onDeleteTransaction={app.deleteTransaction}
+            />
+          )}
+
+          {screen === 'plans' && (
+            <PlansScreen
+              state={app.state}
+              t={app.t}
+              lang={app.lang}
+              onToggleTask={app.toggleTask}
+              onAddQuickTask={(title, dueDate) =>
+                app.addTask({
+                  title,
+                  dueDate: dueDate || getTodayIso(),
+                  time: '15:00',
+                  priority: 'medium',
+                  category: 'plan',
+                  period: 'afternoon',
+                })
+              }
+              onDeleteTask={app.deleteTask}
+              onNotifyToast={(msg) => app.showToast(msg, 'blue')}
+              onQuickInputFocusChange={setPlansQuickFocused}
+            />
+          )}
+
+          {screen === 'habits' && (
+            <HabitsScreen
+              state={app.state}
+              t={app.t}
+              onToggleHabit={app.toggleHabitToday}
+              onOpenNewHabit={() => openQuickAdd('habit')}
+              onDeleteHabit={app.deleteHabit}
+            />
+          )}
+
+          {screen === 'profile' && (
+            <ProfileScreen
+              state={app.state}
+              t={app.t}
+              user={app.user}
+              onNavigate={navigate}
+              onUpdateSettings={app.updateSettings}
+              onGoogleSignIn={() => {
+                void app.signInWithGoogle().then((ok) => {
+                  if (!ok) navigate('auth');
+                });
+              }}
+              onSignOut={handleSignOut}
+              onExportCsv={app.exportCsv}
+              onShowToast={app.showToast}
+            />
+          )}
+
+          {screen === 'settings' && (
+            <SettingsScreen
+              state={app.state}
+              t={app.t}
+              user={app.user}
+              onBack={() => navigate(prevScreen === 'settings' ? 'profile' : prevScreen)}
+              onNavigate={navigate}
+              onUpdateSettings={app.updateSettings}
+              onExportCsv={app.exportCsv}
+              onResetLocalData={app.resetLocalData}
+              onSignOut={handleSignOut}
+            />
+          )}
+
+          {screen === 'auth' && (
+            <AuthScreen
+              t={app.t}
+              streak={app.state.stats.streak}
+              isFirebaseConfigured={app.isFirebaseConfigured}
+              authLoading={app.authLoading}
+              authError={app.authError}
+              canGoBack={hasSession}
+              onClearError={() => app.setAuthError(null)}
+              onBack={() => navigate(prevScreen)}
+              onContinueAsGuest={() => {
+                app.enterGuestSession();
+                navigate(app.state.profile.onboardingCompleted ? 'today' : 'onboarding');
+              }}
+              onGoogleSignIn={app.signInWithGoogle}
+              onEmailSignIn={app.signInWithEmail}
+              onEmailSignUp={app.signUpWithEmail}
+              onForgotPassword={app.resetPassword}
+            />
+          )}
+
+          {screen === 'onboarding' && (
+            <OnboardingWalkthrough
+              lang={app.lang}
+              initialCurrency={app.state.settings.currency}
+              onChangeLanguage={(language) => void app.updateSettings({ language })}
+              onChangeCurrency={(currency) => void app.updateSettings({ currency })}
+              onComplete={(monthlyBudgetMad) => {
+                void app.updateProfileInfo({
+                  monthlyBudget: monthlyBudgetMad,
+                  onboardingCompleted: true,
+                });
+                navigate('today');
+              }}
+            />
+          )}
+        </main>
+        </div>
+
+        {/* Bottom Navigation Bar + Detached Green "+" Orb */}
+        {showChrome && (
+          <BottomNav
+            active={screen}
+            t={app.t}
+            showOrb={showFab}
+            onNavigate={navigate}
+            onQuickAdd={() => openQuickAdd(defaultQuickAddForScreen())}
+            lang={app.lang}
+          />
+        )}
+
+        {/* Quick-Add Bottom Sheet */}
+        <QuickAddModal
+          open={quickAddOpen}
+          initialTab={quickAddTab}
+          currency={app.state.settings.currency}
+          t={app.t}
+          onClose={() => setQuickAddOpen(false)}
+          onAddTransaction={app.addTransaction}
+          onAddTask={app.addTask}
+          onAddHabit={app.addHabit}
+        />
+
+        {/* Guest-to-Cloud Merge Prompt Modal */}
+        {app.showMergePrompt && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in">
+            <div className="w-full max-w-sm rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 space-y-4 text-start">
+              <div className="w-12 h-12 rounded-full bg-macaw-blue-tint text-macaw-blue flex items-center justify-center">
+                <CloudUpload className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-[19px] font-extrabold text-on-surface">{app.t.mergePromptTitle}</h3>
+                <p className="text-[14px] font-semibold text-on-surface-muted mt-1 leading-relaxed">
+                  {app.t.mergePromptBody}
+                </p>
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={app.dismissMergeGuest}
+                  className="tactile-btn rounded-[14px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[13px] font-extrabold text-on-surface min-h-[48px]"
+                >
+                  {app.t.skipMergeBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={app.confirmMergeGuest}
+                  className="tactile-btn rounded-[14px] bg-macaw-blue border-b-4 border-macaw-blue-edge py-3 text-[13px] font-extrabold text-white min-h-[48px]"
+                >
+                  {app.t.mergeBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
