@@ -181,7 +181,7 @@ async function run() {
   assert.equal((await getDoc(doc(charlie.db, 'friendRequests', cancelId))).data()?.status, 'cancelled');
 
   // Private user documents remain inaccessible to other signed-in users.
-  await setDoc(doc(alice.db, 'users', alice.uid), { username: 'alice_test', privateMarker: 'owner-only' });
+  await setDoc(doc(alice.db, 'users', alice.uid), { username: 'alice_test', updatedAt: new Date().toISOString() });
   await assert.doesNotReject(getDoc(doc(alice.db, 'users', alice.uid)));
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'users', alice.uid)),
