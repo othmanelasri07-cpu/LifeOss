@@ -38,20 +38,22 @@ export default function App() {
   const [quickAddTab, setQuickAddTab] = useState<QuickAddTab>('transaction');
   const [plansQuickFocused, setPlansQuickFocused] = useState(false);
 
-  // URL routing: follow the hash (browser back button) and keep it in step with the screen
+  // URL routing: signed-out visitors must not be sent back to a stale dashboard hash.
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.slice(1);
-      if (URL_SCREENS.includes(hash)) setScreen(hash as Screen);
+      if (hasSession && URL_SCREENS.includes(hash)) setScreen(hash as Screen);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [hasSession]);
 
   useEffect(() => {
-    if (!app.profileReady) return;
+    if (!app.profileReady || !hasSession) return;
+    // Auth/onboarding are state-driven flow screens, not URL destinations.
+    if (screen === 'auth' || screen === 'onboarding' || screen === 'tutorial') return;
     if (window.location.hash.slice(1) !== screen) window.location.hash = screen;
-  }, [screen, app.profileReady]);
+  }, [screen, app.profileReady, hasSession]);
 
   // Sync auth / onboarding transitions automatically
   useEffect(() => {
