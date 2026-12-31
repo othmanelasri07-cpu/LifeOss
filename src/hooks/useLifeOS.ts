@@ -94,6 +94,9 @@ export function useLifeOS() {
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
   const guestSessionRef = useRef(false);
+  const cloudSyncEnabledRef = useRef(false);
+  const stateRef = useRef(state);
+  useEffect(() => { stateRef.current = state; }, [state]);
   const [permissions, setPermissions] = useState<PermissionManagement>(() => {
     const permission: PermissionState = typeof Notification === 'undefined' ? 'unsupported' : Notification.permission;
     return { notifications: permission, push: permission, reminders: permission, cookie: 'default', analytics: 'default', personalization: 'default' };
@@ -119,6 +122,7 @@ export function useLifeOS() {
       if (!firebaseUser) {
         setUser(null);
         setGuestActive(false);
+        cloudSyncEnabledRef.current = false;
         setProfileReady(true);
         return;
       }
@@ -134,11 +138,14 @@ export function useLifeOS() {
       try {
         const userRef = doc(firestore, 'users', firebaseUser.uid);
         const userSnap = await getDoc(userRef);
+        const currentState = stateRef.current;
         const guestHasData = guestSessionRef.current &&
-          (state.transactions.length > 0 || state.goals.length > 0 || state.tasks.length > 0 || state.habits.length > 0);
+          (currentState.transactions.length > 0 || currentState.goals.length > 0 || currentState.tasks.length > 0 || currentState.habits.length > 0);
         if (guestHasData) {
+          cloudSyncEnabledRef.current = false;
           setShowMergePrompt(true);
         } else {
+          cloudSyncEnabledRef.current = true;
           const [txSnap, goalSnap, taskSnap, habitSnap] = await Promise.all([
             getDocs(collection(firestore, 'users', firebaseUser.uid, 'transactions')),
             getDocs(collection(firestore, 'users', firebaseUser.uid, 'goals')),
@@ -212,7 +219,7 @@ export function useLifeOS() {
   // Keep the signed-in account and its private collections synchronized.
   useEffect(() => {
     const firestore = db;
-    if (!user || !firestore || !profileReady) return;
+    if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current) return;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
@@ -501,6 +508,7 @@ export function useLifeOS() {
 
   const enterGuestSession = useCallback(() => {
     guestSessionRef.current = true;
+    cloudSyncEnabledRef.current = false;
     setGuestActive(true);
     setProfileReady(true);
   }, []);
@@ -610,11 +618,13 @@ export function useLifeOS() {
   const dismissMergeGuest = useCallback(() => {
     setShowMergePrompt(false);
     guestSessionRef.current = false;
+    cloudSyncEnabledRef.current = false;
   }, []);
 
   const confirmMergeGuest = useCallback(async () => {
     setShowMergePrompt(false);
     guestSessionRef.current = false;
+    cloudSyncEnabledRef.current = true;
     const firestore = db;
     if (user && firestore) {
       try {
