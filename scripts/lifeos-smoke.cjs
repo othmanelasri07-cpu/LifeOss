@@ -5,6 +5,10 @@ const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--p
   stdio: 'ignore',
   shell: process.platform === 'win32',
 });
+const testServer = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--port', '5174', '--strictPort'], {
+  stdio: 'ignore',
+  shell: process.platform === 'win32',
+});
 
 async function waitForServer(url, timeoutMs = 30000) {
   const started = Date.now();
@@ -25,7 +29,7 @@ async function waitForServer(url, timeoutMs = 30000) {
   let page;
   try {
     const url = 'http://127.0.0.1:4173';
-    await waitForServer(url);
+    await Promise.all([waitForServer(url), waitForServer('http://127.0.0.1:5174')]);
     browser = await chromium.launch({ headless: true });
     page = await browser.newPage();
     const pageErrors = [];
@@ -79,6 +83,19 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
     }
 
+    // Force a real render-time exception and verify the production ErrorBoundary fallback.
+    const boundaryPage = await browser.newPage();
+    const boundaryErrors = [];
+    boundaryPage.on('pageerror', (error) => boundaryErrors.push(error.message));
+    await boundaryPage.goto('http://127.0.0.1:5174/tests/error-boundary-test.html', { waitUntil: 'networkidle' });
+    await boundaryPage.getByRole('alert').waitFor({ timeout: 10000 });
+    await boundaryPage.getByRole('heading', { name: /lifeos needs to restart/i }).waitFor();
+    await boundaryPage.getByRole('button', { name: /reload lifeos/i }).waitFor();
+    await boundaryPage.getByRole('button', { name: /show details/i }).click();
+    await boundaryPage.getByText(/LifeOS ErrorBoundary forced-render test/i).waitFor();
+    if (boundaryErrors.length) throw new Error('ErrorBoundary test runtime errors: ' + boundaryErrors.join(' | '));
+    await boundaryPage.close();
+
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
     process.stdout.write('LifeOS smoke test passed: React mounted; guest onboarding, all screens, RTL, dark mode, and Finance navigation passed.\n');
   } catch (error) {
@@ -92,5 +109,6 @@ async function waitForServer(url, timeoutMs = 30000) {
   } finally {
     if (browser) await browser.close();
     server.kill();
+    testServer.kill();
   }
 })();
