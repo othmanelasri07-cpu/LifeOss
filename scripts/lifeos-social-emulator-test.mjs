@@ -100,6 +100,16 @@ async function run() {
     'A third user cannot read a friendship',
   );
 
+  // The server-enforced sender cooldown blocks rapid requests to different people too.
+  await assert.rejects(
+    alice.social.sendFriendRequest(alice.uid, {
+      uid: charlie.uid, username: 'charlie_test', displayName: 'CHARLIE', photoURL: '',
+    }, 'alice_test'),
+    /wait a few seconds/,
+    'Sender cooldown blocks a rapid request to a different person.',
+  );
+  await new Promise((resolve) => setTimeout(resolve, 10_100));
+
   // Cancellation and re-sending reuses the pair document without allowing two pending records.
   await alice.social.sendFriendRequest(alice.uid, {
     uid: charlie.uid, username: 'charlie_test', displayName: 'CHARLIE', photoURL: '',
