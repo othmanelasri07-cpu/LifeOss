@@ -151,8 +151,9 @@ export async function respondToFriendRequest(request: FriendRequest, accept: boo
     const current = await transaction.get(requestRef);
     if (!current.exists() || current.data().status !== 'pending') throw new Error('This request is no longer pending.');
     if (accept) {
-      const friendshipRef = doc(firestore, 'friendships', request.id);
-      transaction.set(friendshipRef, { members: [request.fromUid, request.toUid].sort(), createdAt: serverTimestamp() });
+      const friendshipId = [request.fromUid, request.toUid].sort().join('_');
+      const friendshipRef = doc(firestore, 'friendships', friendshipId);
+      transaction.set(friendshipRef, { members: [request.fromUid, request.toUid].sort(), friendRequestId: request.id, createdAt: serverTimestamp() });
       transaction.update(requestRef, { status: 'accepted', updatedAt: serverTimestamp() });
     } else {
       transaction.update(requestRef, { status: 'declined', updatedAt: serverTimestamp() });
