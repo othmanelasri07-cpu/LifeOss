@@ -121,6 +121,10 @@ export async function getFriends(uid: string): Promise<SocialProfile[]> {
 export async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
   const firestore = requireDb();
   if (fromUid === to.uid) throw new Error('You cannot add yourself.');
+  const pendingRequests = await getFriendRequests(fromUid);
+  if (pendingRequests.some((item) => item.status === 'pending' && ((item.fromUid === fromUid && item.toUid === to.uid) || (item.fromUid === to.uid && item.toUid === fromUid)))) {
+    throw new Error('A friend request is already pending.');
+  }
   const id = `${fromUid}_${to.uid}_${Date.now()}`;
   const friendshipId = [fromUid, to.uid].sort().join('_');
   const requestRef = doc(firestore, 'friendRequests', id);
