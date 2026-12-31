@@ -71,12 +71,34 @@ async function waitForServer(url, timeoutMs = 30000) {
 
       await page.evaluate(() => { window.location.hash = 'profile'; });
       await page.getByRole('heading', { name: /profile/i }).waitFor({ timeout: 10000 });
-      await page.getByRole('button', { name: 'العربية' }).click();
-      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
-      await page.getByRole('heading', { name: 'الملف الشخصي' }).waitFor({ timeout: 5000 });
       await page.getByRole('button', { name: 'Français' }).click();
       await page.waitForFunction(() => document.documentElement.dir === 'ltr');
+      for (const route of [
+        { hash: 'profile', heading: 'Profil' },
+        { hash: 'finance', heading: 'Finances' },
+        { hash: 'plans', heading: 'Plans' },
+        { hash: 'habits', heading: 'Habitudes' },
+        { hash: 'settings', heading: 'Paramètres' },
+      ]) {
+        await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+        await page.getByRole('heading', { name: route.heading }).waitFor({ timeout: 5000 });
+      }
+      await page.evaluate(() => { window.location.hash = 'profile'; });
       await page.getByRole('heading', { name: 'Profil' }).waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'العربية' }).click();
+      await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      for (const route of [
+        { hash: 'profile', heading: 'الملف الشخصي' },
+        { hash: 'finance', heading: 'المالية' },
+        { hash: 'plans', heading: 'الخطط' },
+        { hash: 'habits', heading: 'العادات' },
+        { hash: 'settings', heading: 'الإعدادات' },
+      ]) {
+        await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+        await page.getByRole('heading', { name: route.heading }).waitFor({ timeout: 5000 });
+      }
+      await page.evaluate(() => { window.location.hash = 'profile'; });
+      await page.getByRole('heading', { name: 'الملف الشخصي' }).waitFor({ timeout: 5000 });
       await page.getByRole('button', { name: 'English' }).click();
       await page.waitForFunction(() => document.documentElement.dir === 'ltr');
       await page.getByRole('heading', { name: 'Profile' }).waitFor({ timeout: 5000 });
