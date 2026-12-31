@@ -361,7 +361,9 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.username == username
         && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
-        && request.resource.data.updatedAt is timestamp;
+        && request.resource.data.updatedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == username;
       allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
     }
 
