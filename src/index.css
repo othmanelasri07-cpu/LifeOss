@@ -1047,3 +1047,57 @@
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
   }
 }
+
+
+/* Step 3 — mobile profile, settings, auth and Quick Add refinements. */
+@media (max-width: 767.98px) {
+  .lifeos-profile-screen,
+  .lifeos-settings-screen {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-settings-header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    backdrop-filter: saturate(1.35) blur(18px);
+    -webkit-backdrop-filter: saturate(1.35) blur(18px);
+    background: color-mix(in srgb, var(--life-surface, #ffffff) 92%, transparent);
+  }
+
+  html.dark .lifeos-settings-header {
+    background: rgba(19, 31, 36, 0.92);
+  }
+
+  .lifeos-settings-screen .tactile-card,
+  .lifeos-profile-screen .tactile-card {
+    min-width: 0;
+  }
+
+  .lifeos-settings-screen button,
+  .lifeos-profile-screen button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-auth-screen {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .lifeos-auth-screen > div:first-child {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .lifeos-auth-screen input {
+    font-size: 16px;
+  }
+
+  .lifeos-quick-add-dialog {
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
