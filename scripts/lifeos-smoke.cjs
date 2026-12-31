@@ -281,6 +281,22 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (narrowLayout.navOutsideViewport) throw new Error('Bottom navigation outside viewport at 320px on: ' + route.hash);
     }
 
+    // Friends screen must also fit the narrowest supported phone width.
+    await page.setViewportSize({ width: 320, height: 700 });
+    await page.evaluate(() => { window.location.hash = 'social'; });
+    await page.getByRole('heading', { name: /your lifeos community|friends/i }).first().waitFor({ timeout: 10000 });
+    const socialNarrowLayout = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      navOutsideViewport: (() => {
+        const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+        if (!nav) return false;
+        const rect = nav.getBoundingClientRect();
+        return rect.left < -1 || rect.right > window.innerWidth + 1;
+      })(),
+    }));
+    if (socialNarrowLayout.overflow) throw new Error('Horizontal overflow at 320px on: social');
+    if (socialNarrowLayout.navOutsideViewport) throw new Error('Bottom navigation outside viewport at 320px on: social');
+
     // RTL navigation must also fit on a narrow mobile viewport.
     await page.setViewportSize({ width: 360, height: 800 });
     await page.getByRole('button', { name: 'العربية' }).click();
