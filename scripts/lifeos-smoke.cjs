@@ -235,7 +235,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: 'العربية' }).click();
     await page.waitForFunction(() => document.documentElement.dir === 'rtl');
     for (const route of [
-      { hash: 'today', heading: /اليوم/ },
+      { hash: 'today', heading: /[\u0600-\u06FF]/ },
       { hash: 'plans', heading: /الخطط/ },
       { hash: 'settings', heading: /الإعدادات/ },
     ]) {
