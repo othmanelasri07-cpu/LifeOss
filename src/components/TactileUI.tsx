@@ -150,7 +150,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     },
     {
       id: 'social',
-      label: 'Friends',
+      label: t.navFriends,
       icon: <UserPlus className="w-5 h-5" />,
       activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
       iconColor: 'text-macaw-blue',
