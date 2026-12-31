@@ -121,7 +121,7 @@ export async function getFriends(uid: string): Promise<SocialProfile[]> {
 export async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
   const firestore = requireDb();
   if (fromUid === to.uid) throw new Error('You cannot add yourself.');
-  const id = `${fromUid}_${to.uid}`;
+  const id = `${fromUid}_${to.uid}_${Date.now()}`;
   const friendshipId = [fromUid, to.uid].sort().join('_');
   const requestRef = doc(firestore, 'friendRequests', id);
   const friendshipRef = doc(firestore, 'friendships', friendshipId);
