@@ -73,8 +73,13 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByRole('heading', { name: /profile/i }).waitFor({ timeout: 10000 });
       await page.getByRole('button', { name: 'العربية' }).click();
       await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+      await page.getByRole('heading', { name: 'الملف الشخصي' }).waitFor({ timeout: 5000 });
+      await page.getByRole('button', { name: 'Français' }).click();
+      await page.waitForFunction(() => document.documentElement.dir === 'ltr');
+      await page.getByRole('heading', { name: 'Profil' }).waitFor({ timeout: 5000 });
       await page.getByRole('button', { name: 'English' }).click();
       await page.waitForFunction(() => document.documentElement.dir === 'ltr');
+      await page.getByRole('heading', { name: 'Profile' }).waitFor({ timeout: 5000 });
       await page.getByRole('button', { name: /^dark$/i }).click();
       await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
       const darkTextColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--life-on-surface').trim());
