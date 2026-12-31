@@ -198,7 +198,7 @@ const FR: Translations = {
   tagPlan: 'Plan', tagWork: 'Travail', tasksCompletedSuffix: 'tâches terminées',
   timeFormatLabel: "Format de l'heure", totalXp: 'XP total', upToDate: 'À jour',
   upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière version',
-  weeklyXpMomentum: 'Élan XP de la semaine', welcomeBack: 'Bon retour !',,
+  weeklyXpMomentum: 'Élan XP de la semaine', welcomeBack: 'Bon retour !',
 
   activeStreak: 'Série active', analytics: 'Analytiques', appUpdatesSection: 'Mises à jour',
   bestStreakBadge: (n) => 'Record : ' + n + ' jours', catBills: 'Factures', catFood: 'Repas',
@@ -349,7 +349,7 @@ const AR: Translations = {
   tagPlan: 'خطة', tagWork: 'عمل', tasksCompletedSuffix: 'مهام مكتملة',
   timeFormatLabel: 'تنسيق الوقت', totalXp: 'إجمالي XP', upToDate: 'محدّث',
   upToDateToast: 'تطبيقك محدّث.', versionLatest: 'أحدث إصدار',
-  weeklyXpMomentum: 'زخم XP الأسبوعي', welcomeBack: 'مرحباً بعودتك!',,
+  weeklyXpMomentum: 'زخم XP الأسبوعي', welcomeBack: 'مرحباً بعودتك!',
 
   activeStreak: 'السلسلة الحالية', addTransaction: '+ إضافة معاملة', analytics: 'تحليلية',
   appUpdatesSection: 'تحديثات التطبيق', bestStreakBadge: (n) => 'أفضل سلسلة: ' + n + ' يوم',
