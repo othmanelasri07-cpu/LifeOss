@@ -386,6 +386,13 @@ export const TRANSLATIONS: Translations = {
     "Clés Firebase manquantes. Copiez .env.example vers .env.local et ajoutez votre configuration Web Firebase pour activer l'authentification et Firestore.",
   authResetSent: 'E-mail de réinitialisation envoyé !',
   authErrorGeneric: 'Échec de connexion. Vérifiez vos informations.',
+  authInvalidEmail: 'Saisissez une adresse e-mail valide.',
+  authPasswordTooShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+  authNameRequired: 'Saisissez votre nom.',
+  authInvalidCredentials: 'Adresse e-mail ou mot de passe incorrect.',
+  authEmailInUse: 'Un compte existe déjà avec cette adresse e-mail.',
+  authWeakPassword: 'Choisissez un mot de passe plus sûr.',
+  authNetworkError: 'Erreur réseau. Vérifiez votre connexion puis réessayez.',
   signedInToast: 'Connecté et synchronisé !',
   migratedToast: 'Données invité synchronisées !',
 
