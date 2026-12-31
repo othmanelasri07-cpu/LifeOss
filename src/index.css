@@ -270,3 +270,159 @@
       inset 0 2px 2px rgba(255, 255, 255, 0.45);
   }
 }
+
+
+/* Today dashboard: mobile layout tuned against the original Stitch reference. */
+@media (max-width: 767.98px) {
+  .lifeos-today-screen {
+    padding-top: 18px;
+    padding-inline: 16px;
+    padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+
+  .lifeos-today-greeting h1 {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.45px;
+  }
+
+  .lifeos-today-greeting p {
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  .lifeos-today-screen .lifeos-today-progress {
+    min-height: 132px;
+    padding: 16px;
+    gap: 16px;
+    border-radius: 22px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    box-shadow: 0 2px 0 rgba(15, 25, 30, 0.025);
+  }
+
+  .lifeos-today-progress > :first-child {
+    flex: 0 0 auto;
+  }
+
+  .lifeos-today-progress h2 {
+    font-size: 19px;
+    line-height: 23px;
+    letter-spacing: -0.25px;
+  }
+
+  .lifeos-today-progress p {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .lifeos-today-kpis {
+    gap: 8px;
+  }
+
+  .lifeos-today-kpis > button {
+    min-width: 0;
+    min-height: 112px;
+    padding: 11px 10px;
+    border-radius: 19px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    overflow: hidden;
+  }
+
+  .lifeos-today-kpis > button > svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .lifeos-today-kpis > button p:first-child {
+    font-size: 10px;
+    line-height: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-today-kpis > button p:nth-child(2) {
+    font-size: clamp(13px, 3.8vw, 16px);
+    line-height: 19px;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-today-kpis > button p:nth-child(3) {
+    font-size: 10px;
+    line-height: 13px;
+  }
+
+  .lifeos-today-reminders,
+  .lifeos-today-habits,
+  .lifeos-today-spending {
+    min-width: 0;
+  }
+
+  .lifeos-today-reminders h2,
+  .lifeos-today-habits h2,
+  .lifeos-today-spending h2 {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .lifeos-today-reminders > div:last-child > button {
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 19px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid {
+    gap: 8px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid > button {
+    min-width: 0;
+    min-height: 132px;
+    padding: 10px 7px;
+    border-radius: 19px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid > button > span:first-of-type {
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+
+  .lifeos-today-spending > .tactile-card {
+    border-radius: 20px;
+  }
+
+  .lifeos-today-spending > .tactile-card > div {
+    min-height: 70px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .lifeos-today-spending > .tactile-card > div > span {
+    font-size: 13px;
+  }
+
+  html.dark .lifeos-today-screen .tactile-card,
+  html.dark .lifeos-today-screen .lifeos-today-habits button,
+  html.dark .lifeos-today-screen .lifeos-today-reminders button {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-today-screen .lifeos-today-progress {
+    background: linear-gradient(145deg, #17262c, #131f24);
+    border-color: #2a3d45;
+  }
+
+  html[dir="rtl"] .lifeos-today-screen {
+    text-align: start;
+  }
+
+  html[dir="rtl"] .lifeos-today-kpis > button,
+  html[dir="rtl"] .lifeos-today-reminders button {
+    text-align: start;
+  }
+}
