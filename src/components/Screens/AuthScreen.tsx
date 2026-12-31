@@ -211,7 +211,7 @@ export function AuthScreen({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t.emailPlaceholder}
-              className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[44px]"
+              className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
             />
           </label>
 
