@@ -94,7 +94,7 @@ const EN: Translations = {
 };
 
 const FR_BASE: Translations = {
-  ...EN,
+  ...BASE,
   sync: 'Synchro', synced: 'Synchronisé', navToday: "Aujourd'hui", navFinance: 'Finances',
   navPlans: 'Plans', navHabits: 'Habitudes', seeAll: 'Tout voir', today: "Aujourd'hui",
   yesterday: 'Hier', daysShort: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
