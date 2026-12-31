@@ -1009,3 +1009,15 @@
     border: 0;
   }
 }
+
+
+@media (max-width: 360px) {
+  .lifeos-plans-filters {
+    margin-inline: -12px;
+  }
+
+  .lifeos-plans-filters > div:first-child {
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
+  }
+}
