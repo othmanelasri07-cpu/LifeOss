@@ -30,9 +30,9 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
   const todayIdx = weekDates.indexOf(today);
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-habits-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="lifeos-habits-header flex items-center justify-between gap-2">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
           {t.habitsTitle}
         </h1>
@@ -45,7 +45,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
       </div>
 
       {/* Weekly XP Momentum Chart Card */}
-      <div className="rounded-[24px] border-2 border-b-[4px] border-beetle-purple bg-beetle-purple-tint/45 p-4 space-y-4">
+      <div className="lifeos-habits-momentum rounded-[24px] border-2 border-b-[4px] border-beetle-purple bg-beetle-purple-tint/45 p-4 space-y-4">
         <div className="flex items-start justify-between gap-2">
           <div className="text-start">
             <h2 className="text-[18px] font-extrabold text-beetle-purple-text">{t.weeklyXpMomentum}</h2>
@@ -91,7 +91,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="lifeos-habits-list grid grid-cols-1 md:grid-cols-2 gap-3">
           {state.habits.map((habit) => {
             const doneToday = habit.completedDates.includes(today);
             const cs = HABIT_COLOR_STYLES[habit.color];
