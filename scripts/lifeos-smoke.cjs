@@ -52,7 +52,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: /sign up/i }).first().click();
     await page.getByLabel(/full name/i).fill('Smoke Test');
     await page.getByLabel(/email/i).fill('not-an-email');
-    await page.getByLabel(/password/i).fill('123');
+    await page.getByLabel('Password', { exact: true }).fill('123');
     await page.getByRole('button', { name: /^sign up$/i }).click();
     await page.getByRole('alert').getByText(/valid email/i).waitFor({ timeout: 5000 });
     await page.getByLabel(/email/i).fill('smoke@example.com');
