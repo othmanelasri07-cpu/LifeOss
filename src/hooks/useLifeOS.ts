@@ -123,6 +123,8 @@ const FUNCTION_TRANSLATION_KEYS = new Set([
   'habitsCompletedWeek',
 ]);
 
+const ARRAY_TRANSLATION_KEYS = new Set(['daysShort', 'weekdaysShort']);
+
 function getSafeTranslations(_lang: Language | undefined): Translations {
   return new Proxy(getLocaleTranslations(_lang === 'fr' || _lang === 'ar' ? _lang : 'en'), {
     get(target, property, receiver) {
@@ -133,6 +135,7 @@ function getSafeTranslations(_lang: Language | undefined): Translations {
       if (FUNCTION_TRANSLATION_KEYS.has(property)) {
         return (..._args: unknown[]) => `[missing: ${property}]`;
       }
+      if (ARRAY_TRANSLATION_KEYS.has(property)) return ['?'];
       return `[missing: ${property}]`;
     },
   });
