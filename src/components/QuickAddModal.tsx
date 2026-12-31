@@ -72,16 +72,6 @@ export function QuickAddModal({
     }
   }, [open, initialTab]);
 
-  // Keep the page behind Quick Add stationary and restore it on close.
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
   // Escape key closes only an open Quick Add dialog.
   useEffect(() => {
     if (!open) return;
