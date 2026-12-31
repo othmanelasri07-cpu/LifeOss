@@ -183,6 +183,47 @@
   // Arabic
   arabicTitle: string;
   arabicDescription: string;
+
+  // Screen labels restored for the current app UI
+  accountSection: string; activeStreak: string; appUpdatesSection: string;
+  appearanceLabel: string; bestStreakBadge: (n: number) => string;
+  budgetLeft: string; catBills: string; catFood: string; catHealth: string;
+  catIncome: string; catOther: string; catShopping: string; catTransport: string;
+  checkBtn: string; continueWithGoogle: string; createAccountTitle: string;
+  createNewHabit: string; currencyLabel: string; dailyReminderLabel: string;
+  dailyReminderTime: string; darkTheme: string; dataSection: string;
+  defaultCurrency: string; dueToday: string; exportCsv: string;
+  filterAll: string; filterBills: string; filterDone: string; filterHigh: string;
+  filterToday: string; generalSection: string; greetingEvening: string;
+  guestLocalHint: string; guestMode: string; guestSignInSub: string;
+  habitsCompletedWeek: (n: number) => string; habitsTitle: string;
+  inlineAddPlaceholder: string; keepSafeSub: string; keepSafeTitle: string;
+  languageLabel: string; lightTheme: string; mergeBtn: string;
+  mergePromptBody: string; mergePromptTitle: string; noRemindersFound: string;
+  noTasksMatch: string; notifications: string; notificationsEnabled: string;
+  notificationsEnabledToast: string; notificationsHabitsSection: string;
+  notificationsPermissionDenied: string; ofTodayDone: string;
+  periodAfternoon: string; periodEvening: string; periodMorning: string;
+  periodRecurringBills: string; plansTitle: string; preferencesSection: string;
+  priorityHigh: string; priorityLow: string; priorityMedium: string;
+  privacyNote: string; profileTitle: string; pushNotifications: string;
+  qaAmountOptionalPlaceholder: string; qaCategoryLabel: string; qaColorLabel: string;
+  qaExpense: string; qaHabitTab: string; qaHabitTitlePlaceholder: string;
+  qaIconLabel: string; qaIncome: string; qaNotePlaceholder: string;
+  qaPriorityLabel: string; qaRecurringLabel: string; qaSaveHabit: string;
+  qaSaveTask: string; qaSaveTransaction: string; qaTaskTab: string;
+  qaTaskTitlePlaceholder: string; qaTransactionTab: string; recurringMonthly: string;
+  reminders: string; remindersFound: string; resetConfirmBody: string;
+  resetConfirmTitle: string; resetLocalData: string; savedLabel: string;
+  searchPlaceholder: string; settingsTitle: string; signInBtn: string;
+  signInWithEmail: string; signOut: string; signedInAs: string;
+  signedInCloudSub: string; signedInCloudTitle: string; skipMergeBtn: string;
+  soundHaptics: string; streakFreezeAlerts: string; syncBannerSub: string;
+  syncWithGoogle: string; tagBill: string; tagPersonal: string; tagPlan: string;
+  tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
+  totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
+  weeklyXpMomentum: string; welcomeBack: string;
+
 }
 
 export const TRANSLATIONS: Translations = {
@@ -380,5 +421,121 @@ export const TRANSLATIONS: Translations = {
   // Arabic
   arabicTitle: 'الحياة المالية',
   arabicDescription:
-    'Organisez vos finances, construisez de bonnes habitudes et suivez votre série',
+    'Organisez vos finances, construisez de bonnes habitudes et suivez votre série',,
+
+  accountSection: 'Account',
+  activeStreak: 'Active streak',
+  appUpdatesSection: 'App updates',
+  appearanceLabel: 'Appearance',
+  bestStreakBadge: (n: number) => `Best streak: ${n} days`,
+  budgetLeft: 'Budget left',
+  catBills: 'Bills',
+  catFood: 'Food',
+  catHealth: 'Health',
+  catIncome: 'Income',
+  catOther: 'Other',
+  catShopping: 'Shopping',
+  catTransport: 'Transport',
+  checkBtn: 'Check',
+  continueWithGoogle: 'Continue with Google',
+  createAccountTitle: 'Create your account',
+  createNewHabit: 'Create new habit',
+  currencyLabel: 'Currency',
+  dailyReminderLabel: 'Daily reminder',
+  dailyReminderTime: 'Daily reminder time',
+  darkTheme: 'Dark',
+  dataSection: 'Data',
+  defaultCurrency: 'Default currency',
+  dueToday: 'Due today',
+  exportCsv: 'Export CSV',
+  filterAll: 'All',
+  filterBills: 'Bills',
+  filterDone: 'Completed',
+  filterHigh: 'High priority',
+  filterToday: 'Today',
+  generalSection: 'General',
+  greetingEvening: 'Good evening!',
+  guestLocalHint: 'Guest data is stored on this device.',
+  guestMode: 'Continue as guest',
+  guestSignInSub: 'Sign in to sync your data',
+  habitsCompletedWeek: (n: number) => `${n} habits completed this week`,
+  habitsTitle: 'Habits',
+  inlineAddPlaceholder: 'Add a task...',
+  keepSafeSub: 'Sign in to keep your progress synced across devices.',
+  keepSafeTitle: 'Keep your progress safe',
+  languageLabel: 'Language',
+  lightTheme: 'Light',
+  mergeBtn: 'Merge data',
+  mergePromptBody: 'Add your guest data to your account?',
+  mergePromptTitle: 'Sync your guest progress',
+  noRemindersFound: 'No reminders found',
+  noTasksMatch: 'No tasks match these filters',
+  notifications: 'Notifications',
+  notificationsEnabled: 'Notifications enabled',
+  notificationsEnabledToast: 'Notifications enabled',
+  notificationsHabitsSection: 'Notifications and habits',
+  notificationsPermissionDenied: 'Notifications are blocked in your browser settings.',
+  ofTodayDone: 'of today completed',
+  periodAfternoon: 'Afternoon',
+  periodEvening: 'Evening',
+  periodMorning: 'Morning',
+  periodRecurringBills: 'Recurring bills',
+  plansTitle: 'Plans',
+  preferencesSection: 'Preferences',
+  priorityHigh: 'High',
+  priorityLow: 'Low',
+  priorityMedium: 'Medium',
+  privacyNote: 'Your data stays associated with your account.',
+  profileTitle: 'Profile',
+  pushNotifications: 'Push notifications',
+  qaAmountOptionalPlaceholder: 'Amount (optional)',
+  qaCategoryLabel: 'Category',
+  qaColorLabel: 'Color',
+  qaExpense: 'Expense',
+  qaHabitTab: 'Habit',
+  qaHabitTitlePlaceholder: 'Habit name',
+  qaIconLabel: 'Icon',
+  qaIncome: 'Income',
+  qaNotePlaceholder: 'Add a note (optional)',
+  qaPriorityLabel: 'Priority',
+  qaRecurringLabel: 'Repeat',
+  qaSaveHabit: 'Save habit',
+  qaSaveTask: 'Save task',
+  qaSaveTransaction: 'Save transaction',
+  qaTaskTab: 'Task',
+  qaTaskTitlePlaceholder: 'Task title',
+  qaTransactionTab: 'Transaction',
+  recurringMonthly: 'Monthly',
+  reminders: 'Reminders',
+  remindersFound: 'Reminders found',
+  resetConfirmBody: 'This will remove locally stored app data from this device.',
+  resetConfirmTitle: 'Reset local data?',
+  resetLocalData: 'Reset local data',
+  savedLabel: 'saved',
+  searchPlaceholder: 'Search tasks...',
+  settingsTitle: 'Settings',
+  signInBtn: 'Sign in',
+  signInWithEmail: 'Sign in with email',
+  signOut: 'Sign out',
+  signedInAs: 'Signed in as',
+  signedInCloudSub: 'Your progress is synced to the cloud.',
+  signedInCloudTitle: 'Connected account',
+  skipMergeBtn: 'Not now',
+  soundHaptics: 'Sounds and haptics',
+  streakFreezeAlerts: 'Streak freeze alerts',
+  syncBannerSub: 'Sign in to sync your progress.',
+  syncWithGoogle: 'Sync with Google',
+  tagBill: 'Bill',
+  tagPersonal: 'Personal',
+  tagPlan: 'Plan',
+  tagWork: 'Work',
+  tasksCompletedSuffix: 'tasks completed',
+  timeFormatLabel: 'Time format',
+  totalXp: 'Total XP',
+  upToDate: 'Up to date',
+  upToDateToast: 'Your app is up to date.',
+  versionLatest: 'Latest version',
+  weeklyXpMomentum: 'Weekly XP momentum',
+  welcomeBack: 'Welcome back!',
+
 };
