@@ -159,8 +159,14 @@ export function useLifeOS() {
       if (!firebaseUser) {
         window.clearTimeout(authReadyFallback);
         setUser(null);
-        setGuestActive(false);
         cloudSyncEnabledRef.current = false;
+        // A late initial auth callback must not cancel an explicit guest choice.
+        if (guestSessionRef.current) {
+          setGuestActive(true);
+          setProfileReady(true);
+          return;
+        }
+        setGuestActive(false);
         setProfileReady(true);
         return;
       }
