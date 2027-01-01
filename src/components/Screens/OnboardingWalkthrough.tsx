@@ -216,9 +216,9 @@ export function OnboardingWalkthrough({
             />
           ))}
         </div>
-        {step !== -1 && step < 2 && <button
+        {step !== -1 && <button
           type="button"
-          onClick={() => setStep(2)}
+          onClick={() => void finish(step < 2)}
           className="rounded-full border-2 border-border-subtle dark:border-slate-700 bg-surface-subtle dark:bg-slate-800 px-3.5 py-1.5 text-[12px] font-extrabold text-on-surface-muted shrink-0"
         >
           {c.skip}
