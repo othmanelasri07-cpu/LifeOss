@@ -53,8 +53,12 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Add a Social streak nudge card to the Today dashboard.
 - [x] Add live Firestore username availability checking and a mandatory new-account avatar + public username step before the rest of onboarding.
 - [x] Persist the selected public avatar and unique username through the existing Firestore username-claim transaction and Firebase Auth profile.
+- [x] Add a reusable Public Identity editor to both Profile and Settings, including avatar selection and live username availability.
+- [x] Add a persisted streak-freeze count (new accounts start with one) and show its indicator on the Habits screen.
+- [x] Keep the guest onboarding skip path working while requiring identity setup for signed-in new accounts.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
+- [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
 - [ ] Verify responsive layouts, localization, theme persistence, and Firestore behavior.
