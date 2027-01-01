@@ -298,7 +298,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
         )}
       </section>
 
-      <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} requests={requests} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} /></div>
+      <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} /></div>
 
       {profileTarget && <div className="lifeos-social-confirm fixed inset-0 z-[79] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setProfileTarget(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="social-public-profile-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl">
