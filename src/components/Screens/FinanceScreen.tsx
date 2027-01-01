@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Eye, EyeOff, Laptop, Plane, Plus, Shield, Target, Trash2, X } from 'lucide-react';
 import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
+import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 import { formatMoney, formatMonthHeading, formatPlainNumber, formatReadableDate, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
 
 interface FinanceScreenProps {
@@ -31,6 +32,14 @@ export function FinanceScreen({
   const currentMonth = getMonthKey(getTodayIso());
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
   const [showBalance, setShowBalance] = useState(true);
+  // A row leaves before the data does: it collapses and fades, then the delete
+  // runs, so removing something never looks like the list blinking.
+  const [exitingIds, setExitingIds] = useState<string[]>([]);
+  const requestDelete = (id: string) => {
+    if (exitingIds.includes(id)) return;
+    setExitingIds((prev) => [...prev, id]);
+    window.setTimeout(() => onDeleteTransaction(id), 190);
+  };
   const [topUpTarget, setTopUpTarget] = useState<SavingsGoal | null>(null);
   const [topUpInput, setTopUpInput] = useState('200');
 
@@ -53,6 +62,7 @@ export function FinanceScreen({
     .reduce((sum, tx) => sum + tx.amount, 0);
   const budgetBase = state.stats.monthlyBudget;
   const remaining = budgetBase - totalExpenses;
+  const animatedRemaining = useAnimatedNumber(remaining);
   const spentPct = budgetBase > 0 ? Math.min(100, (totalExpenses / budgetBase) * 100) : 0;
   const categoryTotals = useMemo(() => {
     const totals: Record<string, number> = {};
@@ -99,7 +109,7 @@ export function FinanceScreen({
         <div className="text-start">
           <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">{t.financeTitle}</h1>
           <label className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-on-surface-muted">
-            <select aria-label="Select month" value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} className="max-w-[190px] appearance-none bg-transparent outline-none">
+            <select aria-label={t.a11ySelectMonth} value={selectedMonth} onChange={(event) => setSelectedMonth(event.target.value)} className="max-w-[190px] appearance-none bg-transparent outline-none">
               {monthOptions.map((value) => <option key={value} value={value}>{formatMonthHeading(value, lang)}</option>)}
             </select>
             <span aria-hidden="true">⌄</span>
@@ -107,9 +117,9 @@ export function FinanceScreen({
         </div>
         <div className="flex items-center gap-1 rounded-full border-2 border-border-subtle bg-white p-1 dark:bg-slate-800">
           {CURRENCIES.map((item) => (
-            <button key={item} type="button" onClick={() => onChangeCurrency(item)} className={`rounded-full px-2.5 py-1.5 text-[11px] font-extrabold ${currency === item ? 'bg-feather-green text-white' : 'text-on-surface-muted'}`}>{item}</button>
+            <button key={item} type="button" onClick={() => onChangeCurrency(item)} className={`rounded-full px-2.5 py-1.5 text-[11px] font-extrabold ${currency === item ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'}`}>{item}</button>
           ))}
-          <button type="button" onClick={() => setShowBalance((visible) => !visible)} aria-label={showBalance ? 'Hide balances' : 'Show balances'} className="p-1.5 text-on-surface-muted">
+          <button type="button" onClick={() => setShowBalance((visible) => !visible)} aria-label={showBalance ? t.a11yHideBalances : t.a11yShowBalances} className="p-1.5 text-on-surface-muted">
             {showBalance ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </button>
         </div>
@@ -117,35 +127,35 @@ export function FinanceScreen({
 
       <section className="lifeos-finance-overview rounded-[24px] border border-feather-green bg-feather-green-tint p-4 space-y-3 dark:bg-slate-800">
         <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">{t.remainingThisMonth}</p>
-        <p className="text-[32px] leading-[38px] font-extrabold text-on-surface tabular-nums" dir="ltr">{showBalance ? formatMoney(remaining, currency) : '••••••'}</p>
+        <p className="font-heading text-[32px] leading-[38px] font-extrabold text-on-surface tabular-nums" dir="ltr">{showBalance ? formatMoney(Math.round(animatedRemaining), currency) : '••••••'}</p>
         <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-surface-subtle">
           <div className={`h-full rounded-full ${spentPct >= 90 ? 'bg-cardinal-red' : 'bg-feather-green'}`} style={{ width: `${spentPct}%` }} />
         </div>
         <p className="text-[12px] font-semibold text-on-surface-muted">{t.budgetSpentPct(Math.round(spentPct), formatMoney(budgetBase, currency))}</p>
         <div className="grid grid-cols-2 gap-3 pt-1">
-          <div className="rounded-2xl bg-feather-green-tint/50 p-3">
+          <div className="rounded-2xl border-2 border-border-subtle bg-white/70 p-3 dark:bg-white/5">
             <p className="text-xs font-bold text-on-surface-muted">{t.income}</p>
             <p className="mt-1 font-extrabold text-feather-green-text" dir="ltr">{showBalance ? formatMoney(totalIncome, currency) : '••••••'}</p>
           </div>
-          <div className="rounded-2xl bg-cardinal-red-tint/40 p-3">
+          <div className="rounded-2xl border-2 border-border-subtle bg-white/70 p-3 dark:bg-white/5">
             <p className="text-xs font-bold text-on-surface-muted">{t.expenses}</p>
             <p className="mt-1 font-extrabold text-cardinal-red-text" dir="ltr">{showBalance ? formatMoney(totalExpenses, currency) : '••••••'}</p>
           </div>
         </div>
       </section>
 
-      <button type="button" onClick={onOpenAddTransaction} className="tactile-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] border-b-4 border-feather-green-edge bg-feather-green px-5 py-3 text-[14px] font-extrabold text-white">
+      <button type="button" onClick={onOpenAddTransaction} className="tactile-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[16px] border-b-4 border-feather-green-fill-edge bg-feather-green-fill px-5 py-3 text-[14px] font-extrabold text-white">
         <Plus className="h-5 w-5" />
         <span>{t.addTransaction.replace(/^\+\s*/, '')}</span>
       </button>
 
-      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[20px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <h2 className="text-[17px] font-extrabold text-on-surface">{t.savingsGoals}</h2>
             <span className="text-xs font-bold text-on-surface-muted">{t.activeCount(state.goals.length)}</span>
           </div>
-          <button type="button" onClick={onOpenAddGoal} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-feather-green px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addGoal}</button>
+          <button type="button" onClick={onOpenAddGoal} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-feather-green-fill px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addGoal}</button>
         </div>
         {state.goals.length === 0 ? (
           <p className="text-sm font-medium text-on-surface-muted">{t.emptyStateDescription}</p>
@@ -182,7 +192,7 @@ export function FinanceScreen({
         )}
       </section>
 
-      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[20px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-extrabold text-on-surface">{t.spending}</h2>
           
@@ -192,13 +202,13 @@ export function FinanceScreen({
         ))}
       </section>
 
-      <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
+      <section className="lifeos-finance-panel rounded-[20px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <h2 className="text-[17px] font-extrabold text-on-surface">{t.recentSpending}</h2>
         {monthTransactions.length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : monthTransactions.map((tx) => (
-          <div key={tx.id} className="flex items-center gap-3 border-b border-border-subtle py-2 last:border-0">
+          <div key={tx.id} className={`lifeos-row-exit flex items-center gap-3 border-b border-border-subtle py-2 last:border-0 ${exitingIds.includes(tx.id) ? 'is-exiting' : ''}`}>
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.note?.trim() || categoryLabel(tx.category)}</p><p className="text-xs text-on-surface-muted">{categoryLabel(tx.category)} · {formatReadableDate(tx.date, lang, false)}</p></div>
             <span className={`text-sm font-extrabold tabular-nums ${tx.type === 'income' ? 'text-feather-green-text' : 'text-cardinal-red-text'}`} dir="ltr">{showBalance ? formatMoney(tx.type === 'income' ? tx.amount : -tx.amount, currency) : '••••••'}</span>
-            <button type="button" onClick={() => onDeleteTransaction(tx.id)} aria-label="Delete transaction" className="p-2 text-cardinal-red-text"><Trash2 className="h-4 w-4" /></button>
+            <button type="button" onClick={() => requestDelete(tx.id)} aria-label="Delete transaction" className="p-2 text-cardinal-red-text"><Trash2 className="h-4 w-4" /></button>
           </div>
         ))}
       </section>
@@ -209,7 +219,7 @@ export function FinanceScreen({
             <div className="mb-4 flex items-center justify-between"><h3 className="font-extrabold text-on-surface">{t.topUpModalTitle}</h3><button type="button" onClick={() => setTopUpTarget(null)} aria-label={t.close}><X className="h-5 w-5" /></button></div>
             <p className="mb-2 text-sm font-semibold text-on-surface-muted">{topUpTarget.title}</p>
             <input type="number" min="1" value={topUpInput} onChange={(event) => setTopUpInput(event.target.value)} className="w-full rounded-xl border-2 border-border-subtle bg-white p-3 text-on-surface dark:bg-slate-900" />
-            <button type="button" onClick={handleTopUp} className="mt-4 w-full rounded-xl bg-feather-green p-3 font-extrabold text-white">{t.topUp}</button>
+            <button type="button" onClick={handleTopUp} className="mt-4 w-full rounded-xl bg-feather-green-fill p-3 font-extrabold text-white">{t.topUp}</button>
           </div>
         </div>
       )}

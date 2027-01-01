@@ -10,6 +10,20 @@
   navHabits: string;
   navFriends: string;
 
+  // Accessibility labels
+  a11yPrimaryNav: string;
+  a11ySidebarNav: string;
+  a11yQuickAdd: string;
+  a11yStreak: string;
+  a11yXp: string;
+  a11ySelectMonth: string;
+  a11yHideBalances: string;
+  a11yShowBalances: string;
+  a11yTogglePassword: string;
+  a11yDeleteTransaction: string;
+  a11ySocialTools: string;
+  guestLabel: string;
+
   // Social / Friends
   socialCommunity: string;
   socialFriends: string;
@@ -300,6 +314,18 @@ export const TRANSLATIONS: Translations = {
   navPlans: 'Plans',
   navHabits: 'Habits',
   navFriends: 'Friends',
+  a11yPrimaryNav: 'Primary navigation',
+  a11ySidebarNav: 'Sidebar navigation',
+  a11yQuickAdd: 'Quick Add',
+  a11yStreak: 'Streak',
+  a11yXp: 'XP',
+  a11ySelectMonth: 'Select month',
+  a11yHideBalances: 'Hide balances',
+  a11yShowBalances: 'Show balances',
+  a11yTogglePassword: 'Toggle password',
+  a11yDeleteTransaction: 'Delete transaction',
+  a11ySocialTools: 'Social tools',
+  guestLabel: 'Guest',
   socialCommunity: 'LifeOS community',
   socialFriends: 'Friends',
   socialConnectSubtitle: 'Connect using a public username. Your email and private LifeOS data stay private.',

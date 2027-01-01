@@ -203,7 +203,7 @@ export function OnboardingWalkthrough({
 
   return (
     <div className="min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-4 md:py-10 flex flex-col justify-between md:justify-center pt-safe pb-safe">
-      <div className="flex-1 flex flex-col justify-between md:flex-none md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-7">
+      <div className="flex-1 flex flex-col justify-between md:flex-none md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-7">
       {/* Top Progress Bar + Skip */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1">
@@ -230,7 +230,7 @@ export function OnboardingWalkthrough({
         {step === -1 && (
           <>
             <div className="text-center space-y-2">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] border-2 border-b-4 border-feather-green bg-feather-green-tint text-2xl">✦</div>
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[20px] border-2 border-b-4 border-feather-green bg-feather-green-tint text-2xl">✦</div>
               <h1 className="text-[25px] leading-[31px] font-extrabold text-on-surface dark:text-slate-100">{c.identityTitle}</h1>
               <p className="mx-auto max-w-[310px] text-[13px] font-semibold leading-5 text-on-surface-muted">{c.identitySub}</p>
             </div>
@@ -283,9 +283,9 @@ export function OnboardingWalkthrough({
                         key={item.code}
                         type="button"
                         onClick={() => onChangeLanguage(item.code)}
-                        className={`tactile-btn rounded-[14px] border-2 border-b-[3px] py-2.5 text-[13px] font-extrabold min-h-[44px] ${
+                        className={`tactile-btn rounded-[16px] border-2 border-b-[3px] py-2.5 text-[13px] font-extrabold min-h-[44px] ${
                           active
-                            ? 'bg-feather-green border-feather-green-edge text-white'
+                            ? 'bg-feather-green-fill border-feather-green-fill-edge text-white'
                             : 'bg-white dark:bg-slate-800 border-border-subtle dark:border-slate-700 text-on-surface dark:text-slate-200'
                         }`}
                       >
@@ -312,9 +312,9 @@ export function OnboardingWalkthrough({
                           setCurrency(cur);
                           onChangeCurrency(cur);
                         }}
-                        className={`tactile-btn rounded-[14px] border-2 border-b-[3px] py-2.5 text-[14px] font-extrabold min-h-[44px] ${
+                        className={`tactile-btn rounded-[16px] border-2 border-b-[3px] py-2.5 text-[14px] font-extrabold min-h-[44px] ${
                           active
-                            ? 'bg-macaw-blue border-macaw-blue-edge text-white'
+                            ? 'bg-macaw-blue-fill border-macaw-blue-fill-edge text-white'
                             : 'bg-white dark:bg-slate-800 border-border-subtle dark:border-slate-700 text-on-surface dark:text-slate-200'
                         }`}
                       >
@@ -378,7 +378,7 @@ export function OnboardingWalkthrough({
             <div className="space-y-2.5 text-start">
               {c.tabs.map((tab, idx) => (
                 <div key={tab.title} className="tactile-card p-3 flex items-center gap-3">
-                  <div className={`w-10 h-10 rounded-[14px] flex items-center justify-center shrink-0 ${tabIcons[idx].cls}`}>
+                  <div className={`w-10 h-10 rounded-[16px] flex items-center justify-center shrink-0 ${tabIcons[idx].cls}`}>
                     {tabIcons[idx].icon}
                   </div>
                   <div className="min-w-0">
@@ -389,8 +389,8 @@ export function OnboardingWalkthrough({
               ))}
             </div>
 
-            <div className="rounded-[18px] border-2 border-feather-green bg-feather-green-tint/60 p-3 flex items-center gap-3 text-start">
-              <div className="w-10 h-10 rounded-full bg-feather-green border-b-2 border-feather-green-edge text-white flex items-center justify-center shrink-0">
+            <div className="rounded-[20px] border-2 border-feather-green bg-feather-green-tint/60 p-3 flex items-center gap-3 text-start">
+              <div className="w-10 h-10 rounded-full bg-feather-green-fill border-b-2 border-feather-green-fill-edge text-white flex items-center justify-center shrink-0">
                 <Plus className="w-5 h-5 stroke-[3]" />
               </div>
               <p className="text-[12px] font-extrabold text-feather-green-text leading-snug">{c.orbTip}</p>
@@ -408,7 +408,7 @@ export function OnboardingWalkthrough({
           else void finish(false);
         }}
         disabled={saving || (step === -1 && usernameStatus !== 'available')}
-        className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-4 text-[16px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[54px] disabled:opacity-50"
+        className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-4 text-[16px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[54px] disabled:opacity-50"
       >
         {saving ? <span className="animate-pulse">{c.usernameChecking}</span> : step === 2 ? <Check className="w-5 h-5 stroke-[3]" /> : null}
         <span>{step === 2 ? c.start : c.next}</span>

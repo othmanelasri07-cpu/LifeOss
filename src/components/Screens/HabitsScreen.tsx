@@ -162,8 +162,8 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
                     onClick={() => onToggleHabit(habit.id)}
                     className={`tactile-btn rounded-full border-b-4 px-5 py-2.5 text-[14px] font-extrabold text-white min-h-[44px] shrink-0 ${
                       doneToday
-                        ? 'bg-feather-green border-feather-green-edge'
-                        : 'bg-beetle-purple border-beetle-purple-edge'
+                        ? 'bg-feather-green-fill border-feather-green-fill-edge'
+                        : 'bg-beetle-purple-fill border-beetle-purple-fill-edge'
                       }`}
                   >
                     {doneToday ? t.done : t.checkIn}
@@ -179,7 +179,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
       <button
         type="button"
         onClick={onOpenNewHabit}
-        className="tactile-btn w-full rounded-[16px] bg-beetle-purple border-b-4 border-beetle-purple-edge py-3.5 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[52px]"
+        className="tactile-btn w-full rounded-[16px] bg-beetle-purple-fill border-b-4 border-beetle-purple-fill-edge py-3.5 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[52px]"
       >
         <Plus className="w-5 h-5 stroke-[3]" />
         <span>{String(t.createNewHabit || 'Create new habit').replace(/^\+\s*/, '').toUpperCase()}</span>

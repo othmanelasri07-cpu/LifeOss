@@ -104,7 +104,7 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
   const invalidLabel = lang.startsWith('ar') ? 'استخدم 3 إلى 20 حرفاً أو رقماً أو شرطة سفلية' : lang.startsWith('fr') ? '3 à 20 lettres minuscules, chiffres ou tirets bas' : 'Use 3–20 lowercase letters, numbers or underscores';
 
   return (
-    <section className="rounded-[22px] border-2 border-b-[4px] border-border-subtle bg-surface p-4 space-y-3">
+    <section className="rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface p-4 space-y-3">
       <div className="flex items-center gap-3">
         <img src={avatar} alt="" className="h-14 w-14 shrink-0 rounded-2xl border-2 border-feather-green bg-feather-green-tint object-cover" />
         <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
           <input type="checkbox" checked={showStats} onChange={(event) => setShowStats(event.target.checked)} />
           {lang.startsWith('ar') ? 'إظهار ملفي في لوحة الصدارة' : lang.startsWith('fr') ? 'Afficher mon profil dans le classement' : 'Show my profile on leaderboards'}
         </label>
-        <button type="button" disabled={savingPrivacy} onClick={() => void savePrivacy()} className="min-h-11 w-full rounded-xl bg-feather-green px-3 text-xs font-extrabold text-white disabled:opacity-50">
+        <button type="button" disabled={savingPrivacy} onClick={() => void savePrivacy()} className="min-h-11 w-full rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white disabled:opacity-50">
           {savingPrivacy ? (lang.startsWith('ar') ? 'جارٍ الحفظ…' : lang.startsWith('fr') ? 'Enregistrement…' : 'Saving…') : (lang.startsWith('ar') ? 'حفظ الخصوصية' : lang.startsWith('fr') ? 'Enregistrer la confidentialité' : 'Save privacy')}
         </button>
       </div>
@@ -143,7 +143,7 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
       </div>
       <p aria-live="polite" className={`text-xs font-bold ${status === 'available' ? 'text-feather-green-text' : status === 'taken' || status === 'invalid' ? 'text-cardinal-red-text' : 'text-on-surface-muted'}`}>{status === 'checking' ? checkingLabel : status === 'available' ? availableLabel : status === 'taken' ? takenLabel : status === 'invalid' ? invalidLabel : ''}</p>
       <p className="text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
-      <button type="button" disabled={saving || status !== 'available'} onClick={() => void save()} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white disabled:opacity-50">{saving ? t.socialSaving : <><Check className="h-4 w-4"/>{t.socialSave}</>}</button>
+      <button type="button" disabled={saving || status !== 'available'} onClick={() => void save()} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-feather-green-fill px-4 text-sm font-extrabold text-white disabled:opacity-50">{saving ? t.socialSaving : <><Check className="h-4 w-4"/>{t.socialSave}</>}</button>
       {message && <p role="status" className="text-xs font-bold text-feather-green-text">{message}</p>}
     </section>
   );

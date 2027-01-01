@@ -233,7 +233,7 @@ export function QuickAddModal({
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'transaction' ? 'bg-feather-green text-white' : 'bg-feather-green-tint text-feather-green'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'transaction' ? 'bg-feather-green-fill text-white' : 'bg-feather-green-tint text-feather-green'}`}>
               <Wallet className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaTransactionTab}</span>
@@ -248,7 +248,7 @@ export function QuickAddModal({
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'task' ? 'bg-macaw-blue text-white' : 'bg-macaw-blue-tint text-macaw-blue'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'task' ? 'bg-macaw-blue-fill text-white' : 'bg-macaw-blue-tint text-macaw-blue'}`}>
               <CalendarDays className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaTaskTab}</span>
@@ -263,7 +263,7 @@ export function QuickAddModal({
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'habit' ? 'bg-beetle-purple text-white' : 'bg-beetle-purple-tint text-beetle-purple'}`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'habit' ? 'bg-beetle-purple-fill text-white' : 'bg-beetle-purple-tint text-beetle-purple'}`}>
               <Flame className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaHabitTab}</span>
@@ -302,7 +302,7 @@ export function QuickAddModal({
                 type="button"
                 onClick={() => setTxType('income')}
                 className={`rounded-full py-2 text-[14px] font-extrabold transition-colors min-h-[42px] ${
-                  txType === 'income' ? 'bg-feather-green text-white' : 'text-on-surface-muted'
+                  txType === 'income' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
                 }`}
               >
                 {t.qaIncome}
@@ -343,9 +343,9 @@ export function QuickAddModal({
                 value={txNote}
                 onChange={(e) => setTxNote(e.target.value)}
                 placeholder={t.qaNotePlaceholder}
-                className="w-full min-w-0 rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-3 text-[14px] font-semibold outline-none focus:border-feather-green"
+                className="w-full min-w-0 rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-3 text-[14px] font-semibold outline-none focus:border-feather-green"
               />
-              <label className="relative inline-flex min-h-[48px] min-w-[132px] shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[14px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-extrabold text-on-surface dark:bg-slate-800">
+              <label className="relative inline-flex min-h-[48px] min-w-[132px] shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[16px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-extrabold text-on-surface dark:bg-slate-800">
                 <Calendar className="h-4 w-4 shrink-0 text-macaw-blue" />
                 <span className="truncate">{txDate === getTodayIso() ? `${t.today}, ${new Date(`${txDate}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : new Date(`${txDate}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
                 <input type="date" aria-label={t.date} value={txDate} onChange={(e) => setTxDate(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
@@ -354,7 +354,7 @@ export function QuickAddModal({
 
             <button
               type="submit"
-              className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
+              className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
             >
               {t.qaSaveTransaction.toUpperCase()}
             </button>
@@ -409,13 +409,13 @@ export function QuickAddModal({
                 type="date"
                 value={taskDate}
                 onChange={(e) => setTaskDate(e.target.value)}
-                className="rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3 py-3 text-[13px] font-bold outline-none focus:border-macaw-blue"
+                className="rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-3 py-3 text-[13px] font-bold outline-none focus:border-macaw-blue"
               />
               <input
                 type="time"
                 value={taskTime}
                 onChange={(e) => setTaskTime(e.target.value)}
-                className="rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3 py-3 text-[13px] font-bold outline-none focus:border-macaw-blue tabular-nums"
+                className="rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-3 py-3 text-[13px] font-bold outline-none focus:border-macaw-blue tabular-nums"
               />
             </div>
 
@@ -427,11 +427,11 @@ export function QuickAddModal({
                 value={taskAmount}
                 onChange={(e) => setTaskAmount(e.target.value)}
                 placeholder={`${t.qaAmountOptionalPlaceholder} (${currency})`}
-                className="flex-1 rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-2.5 text-[13px] font-semibold outline-none focus:border-macaw-blue tabular-nums"
+                className="flex-1 rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-2.5 text-[13px] font-semibold outline-none focus:border-macaw-blue tabular-nums"
               />
             </div>
 
-            <label className="flex items-center gap-2.5 rounded-[14px] border-2 border-border-subtle bg-white px-3.5 py-2.5 cursor-pointer">
+            <label className="flex items-center gap-2.5 rounded-[16px] border-2 border-border-subtle bg-white px-3.5 py-2.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={taskRecurring}
@@ -443,7 +443,7 @@ export function QuickAddModal({
 
             <button
               type="submit"
-              className="tactile-btn w-full rounded-[16px] bg-macaw-blue border-b-4 border-macaw-blue-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
+              className="tactile-btn w-full rounded-[16px] bg-macaw-blue-fill border-b-4 border-macaw-blue-fill-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
             >
               {t.qaSaveTask}
             </button>
@@ -458,7 +458,7 @@ export function QuickAddModal({
               <label className="mb-2 block text-[11px] font-extrabold tracking-wider text-on-surface-muted">{t.targetAmount} ({currency})</label>
               <input type="number" required min="1" step="any" value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} placeholder="5000" className="w-full min-w-0 rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3.5 text-[15px] font-bold text-on-surface outline-none focus:border-feather-green tabular-nums" />
             </div>
-            <button type="submit" className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]">{t.addGoal}</button>
+            <button type="submit" className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]">{t.addGoal}</button>
           </form>
         )}
 
@@ -484,7 +484,7 @@ export function QuickAddModal({
                       key={ic}
                       type="button"
                       onClick={() => setHabitIcon(ic)}
-                      className={`w-12 h-12 shrink-0 rounded-[14px] border-2 border-b-[3px] flex items-center justify-center ${
+                      className={`w-12 h-12 shrink-0 rounded-[16px] border-2 border-b-[3px] flex items-center justify-center ${
                         active
                           ? 'border-beetle-purple bg-beetle-purple-tint text-beetle-purple-text'
                           : 'border-border-subtle bg-white text-on-surface-muted'
@@ -520,7 +520,7 @@ export function QuickAddModal({
 
             <button
               type="submit"
-              className="tactile-btn w-full rounded-[16px] bg-beetle-purple border-b-4 border-beetle-purple-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
+              className="tactile-btn w-full rounded-[16px] bg-beetle-purple-fill border-b-4 border-beetle-purple-fill-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
             >
               {t.qaSaveHabit}
             </button>

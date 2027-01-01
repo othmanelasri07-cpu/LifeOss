@@ -107,6 +107,16 @@
     border-color: #344b55;
   }
 
+  /* Dark mode: the momentum card's light purple tint washed out against the dark canvas. */
+  html.dark .lifeos-habits-momentum {
+    background-color: #241c31;
+    border-color: #4b2f63;
+  }
+
+  html.dark .lifeos-habits-momentum span.bg-white {
+    background-color: #1b2b32;
+  }
+
   /* Stitch dark palette: deep blue-green canvas, raised slate cards and crisp text. */
   html.dark .bg-white,
   html.dark .bg-white\/50 {
@@ -236,7 +246,7 @@
     --life-surface-subtle: #f7f8f7;
     --life-border-subtle: #e4e7e5;
     --life-on-surface: #3c3c3c;
-    --life-on-surface-muted: #737b77;
+    --life-on-surface-muted: #5f6863;
   }
 
   html.dark {
@@ -281,7 +291,7 @@
 
   .lifeos-mobile-bottom-nav > div {
     min-width: 0;
-    border-radius: 999px;
+    border-radius: 24px;
     padding: 5px;
     box-shadow:
       0 12px 30px rgba(15, 25, 30, 0.13),
@@ -340,7 +350,7 @@
     min-height: 132px;
     padding: 16px;
     gap: 16px;
-    border-radius: 22px;
+    border-radius: 20px;
     border-width: 2px;
     border-bottom-width: 4px;
     box-shadow: 0 2px 0 rgba(15, 25, 30, 0.025);
@@ -369,7 +379,7 @@
     min-width: 0;
     min-height: 112px;
     padding: 11px 10px;
-    border-radius: 19px;
+    border-radius: 20px;
     border-width: 2px;
     border-bottom-width: 4px;
     overflow: hidden;
@@ -414,13 +424,13 @@
   .lifeos-today-reminders > div:last-child > div > button {
     min-height: 72px;
     padding: 12px;
-    border-radius: 19px;
+    border-radius: 20px;
   }
 
   .lifeos-today-reminders > div:last-child > button {
     min-height: 72px;
     padding: 12px;
-    border-radius: 19px;
+    border-radius: 20px;
   }
 
   .lifeos-today-habits > div:last-child.grid {
@@ -431,7 +441,7 @@
     min-width: 0;
     min-height: 132px;
     padding: 10px 7px;
-    border-radius: 19px;
+    border-radius: 20px;
     border-width: 2px;
     border-bottom-width: 4px;
   }
@@ -575,7 +585,7 @@
 
   .lifeos-finance-panel {
     padding: 16px;
-    border-radius: 22px;
+    border-radius: 20px;
     min-width: 0;
   }
 
@@ -598,7 +608,7 @@
     min-width: 0;
     min-height: 72px;
     padding: 8px 2px;
-    border-radius: 15px;
+    border-radius: 16px;
   }
 
   .lifeos-plans-week > button span:first-child {
@@ -613,13 +623,19 @@
     padding-inline: 16px;
     padding-block: 4px;
     scroll-padding-inline: 16px;
+    scroll-snap-type: x proximity;
+    overscroll-behavior-x: contain;
+  }
+
+  .lifeos-plans-filters > div:first-child > button {
+    scroll-snap-align: start;
   }
 
   .lifeos-plans-sections > section > div > div {
     min-width: 0;
     padding: 12px;
     gap: 10px;
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
   .lifeos-plans-sections > section > div > div > button[role="checkbox"] {
@@ -641,7 +657,7 @@
 
   .lifeos-habits-momentum {
     padding: 16px;
-    border-radius: 23px;
+    border-radius: 24px;
   }
 
   .lifeos-habits-momentum > div:last-child {
@@ -655,7 +671,7 @@
 
   .lifeos-habits-list > div {
     padding: 15px;
-    border-radius: 21px;
+    border-radius: 20px;
   }
 
   .lifeos-habits-list > div > div:last-child {
@@ -677,7 +693,7 @@
 
   .lifeos-habits-screen > button:last-child {
     min-height: 54px;
-    border-radius: 18px;
+    border-radius: 16px;
     box-shadow: 0 5px 14px rgba(165, 96, 232, 0.16);
   }
 
@@ -717,7 +733,7 @@
   }
 
   .lifeos-plans-week > button {
-    border-radius: 12px;
+    border-radius: 16px;
   }
 
   .lifeos-habits-list > div {
@@ -747,7 +763,7 @@
   .lifeos-profile-screen > .grid > div {
     min-width: 0;
     padding: 12px 8px;
-    border-radius: 18px;
+    border-radius: 16px;
     overflow-wrap: anywhere;
   }
 
@@ -855,7 +871,7 @@
     padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
     border: 1px solid var(--life-border-subtle);
     border-bottom: 0;
-    border-radius: 26px 26px 0 0;
+    border-radius: 24px 24px 0 0;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
@@ -880,7 +896,7 @@
     min-width: 0;
     min-height: 82px;
     padding: 9px 5px;
-    border-radius: 17px;
+    border-radius: 16px;
   }
 
   .lifeos-quick-add-tabs > button > div {
@@ -908,7 +924,7 @@
     margin-top: 2px;
     margin-bottom: calc(-18px - env(safe-area-inset-bottom));
     padding-bottom: calc(14px + env(safe-area-inset-bottom));
-    border-radius: 17px 17px 0 0;
+    border-radius: 20px 20px 0 0;
     box-shadow: 0 -8px 20px rgba(15, 25, 30, 0.08);
   }
 
@@ -990,7 +1006,7 @@
     min-height: 54px;
     margin: 2px 0 0;
     padding-bottom: 14px;
-    border-radius: 17px;
+    border-radius: 16px;
     box-shadow: none;
   }
 
@@ -1023,7 +1039,7 @@
     min-width: 0;
     padding: 12px;
     gap: 10px;
-    border-radius: 18px;
+    border-radius: 16px;
   }
 
   .lifeos-plans-sections section > div > div > button[role="checkbox"] {
@@ -1258,7 +1274,7 @@
 
   .lifeos-social-card {
     padding: 12px;
-    border-radius: 21px;
+    border-radius: 20px;
   }
 
   .lifeos-social-person {
@@ -1422,5 +1438,178 @@ html.dark .liquid-glass-bar {
 
   .lifeos-finance-header > div:last-child {
     margin-inline-start: auto;
+  }
+}
+
+/* Type pairing: Fredoka for headings, Nunito for body and UI, Cairo for Arabic.
+   Headings are the page titles, card titles, section headers and the large
+   display numbers (tagged with .font-heading), nothing else. */
+:root {
+  --life-font-heading: 'Baloo 2', 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--life-font-heading);
+}
+
+/* Heading hierarchy: page title > card title > label, with one accent reserved
+   for the page title so card titles stay plain. */
+h1 {
+  letter-spacing: -0.02em;
+}
+
+h2,
+h3 {
+  letter-spacing: -0.01em;
+}
+
+/* The single accent: a soft vertical gradient on page titles only. */
+h1 {
+  background-image: linear-gradient(180deg, #ffffff 0%, #d9f3c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html:not(.dark) h1 {
+  background-image: linear-gradient(180deg, #1f2a30 0%, #3d6b12 100%);
+}
+
+/* ---- Motion and surface tokens ------------------------------------------
+   One easing curve, three durations, nothing springy. Restraint is the point:
+   a premium app feels calm, so no bounce and no overshoot anywhere. */
+:root {
+  --life-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --life-dur-press: 100ms;
+  --life-dur-move: 220ms;
+  --life-dur-count: 480ms;
+  --life-radius-card: 20px;
+  --life-radius-panel: 24px;
+}
+
+button,
+[role='button'],
+a {
+  transition:
+    transform var(--life-dur-press) var(--life-ease),
+    box-shadow var(--life-dur-press) var(--life-ease),
+    background-color var(--life-dur-press) var(--life-ease),
+    border-color var(--life-dur-press) var(--life-ease);
+}
+
+button:active,
+[role='button']:active {
+  transform: scale(0.97);
+}
+
+/* Reduced motion: cut everything, counters included (the hook reads the same
+   media query, so the numbers snap rather than tick). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active,
+  [role='button']:active {
+    transform: none;
+  }
+}
+
+/* Sliding tab pill: one element that moves, so the nav reads as a single
+   control instead of five buttons taking turns. */
+.lifeos-nav-pill {
+  background-color: var(--life-surface, #ffffff);
+  box-shadow: 0 2px 8px rgba(15, 25, 30, 0.12);
+  transition: transform var(--life-dur-move) var(--life-ease);
+}
+
+html.dark .lifeos-nav-pill {
+  background-color: #1b2b32;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.lifeos-nav-icon {
+  transition:
+    transform var(--life-dur-move) var(--life-ease),
+    color var(--life-dur-move) var(--life-ease);
+}
+
+/* Collapsing chrome: once the page has moved the header gives its padding back
+   and the page title steps down a size, so the content keeps the space. */
+.lifeos-mobile-topbar {
+  transition:
+    padding var(--life-dur-move) var(--life-ease),
+    background-color 300ms var(--life-ease);
+}
+
+html.lifeos-scrolled .lifeos-mobile-topbar {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+main h1 {
+  transition:
+    font-size var(--life-dur-move) var(--life-ease),
+    line-height var(--life-dur-move) var(--life-ease),
+    letter-spacing var(--life-dur-move) var(--life-ease);
+}
+
+html.lifeos-scrolled main h1 {
+  font-size: 21px;
+  line-height: 25px;
+  letter-spacing: -0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos-nav-pill,
+  .lifeos-nav-icon,
+  .lifeos-mobile-topbar,
+  main h1 {
+    transition: none;
+  }
+}
+
+/* Dark theme tints: a light tint at high opacity over a dark surface lands in a
+   mid-tone that neither light nor dark text clears. In dark mode every tint
+   becomes a low-alpha wash of the same accent, so the surface stays dark and
+   the label keeps its contrast. */
+html.dark [class*="bg-feather-green-tint"] { background-color: rgba(88, 204, 2, 0.16); }
+html.dark [class*="bg-macaw-blue-tint"] { background-color: rgba(28, 176, 246, 0.16); }
+html.dark [class*="bg-beetle-purple-tint"] { background-color: rgba(206, 130, 255, 0.16); }
+html.dark [class*="bg-fox-orange-tint"] { background-color: rgba(255, 150, 0, 0.16); }
+html.dark [class*="bg-bee-gold-tint"] { background-color: rgba(255, 200, 0, 0.16); }
+html.dark [class*="bg-cardinal-red-tint"] { background-color: rgba(255, 78, 78, 0.16); }
+
+/* Row exit: a deleted row collapses and fades in place before it unmounts. */
+.lifeos-row-exit {
+  overflow: hidden;
+  transition:
+    opacity var(--life-dur-press) var(--life-ease),
+    transform var(--life-dur-press) var(--life-ease),
+    max-height var(--life-dur-move) var(--life-ease),
+    padding var(--life-dur-move) var(--life-ease);
+  max-height: 96px;
+}
+
+.lifeos-row-exit.is-exiting {
+  opacity: 0;
+  transform: translateX(-6px);
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-bottom-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lifeos-row-exit {
+    transition: opacity 1ms linear;
   }
 }

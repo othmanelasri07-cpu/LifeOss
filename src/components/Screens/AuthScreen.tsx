@@ -93,7 +93,7 @@ export function AuthScreen({
 
   return (
     <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-start md:justify-center pt-safe pb-safe">
-      <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
+      <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
           {(
@@ -142,7 +142,7 @@ export function AuthScreen({
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
-              mode === 'signin' ? 'bg-feather-green text-white' : 'text-on-surface-muted'
+              mode === 'signin' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
             }`}
           >
             {t.signInTab}
@@ -156,7 +156,7 @@ export function AuthScreen({
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
-              mode === 'signup' ? 'bg-feather-green text-white' : 'text-on-surface-muted'
+              mode === 'signup' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
             }`}
           >
             {t.signUpTab}
@@ -252,7 +252,7 @@ export function AuthScreen({
           <button
             type="submit"
             disabled={authLoading}
-            className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3 text-[15px] font-extrabold text-white min-h-[44px] mt-2 disabled:opacity-60"
+            className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-3 text-[15px] font-extrabold text-white min-h-[44px] mt-2 disabled:opacity-60"
           >
             {authLoading ? <LoaderCircle className="w-5 h-5 mx-auto animate-spin" aria-hidden="true" /> : (mode === 'signin' ? t.signInTab : t.signUpTab)}
           </button>

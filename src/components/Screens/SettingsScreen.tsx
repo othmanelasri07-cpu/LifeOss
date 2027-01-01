@@ -111,9 +111,9 @@ export function SettingsScreen({
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
             {t.accountSection}
           </h2>
-          <div className="rounded-[22px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint/45 p-4 flex items-center justify-between gap-3">
+          <div className="rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint/45 p-4 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-12 h-12 rounded-full bg-macaw-blue text-white flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-full bg-macaw-blue-fill text-white flex items-center justify-center shrink-0">
                 <User className="w-6 h-6" />
               </div>
               <div className="text-start min-w-0">
@@ -137,7 +137,7 @@ export function SettingsScreen({
               <button
                 type="button"
                 onClick={() => onNavigate('auth')}
-                className="tactile-btn rounded-full bg-macaw-blue border-b-4 border-macaw-blue-edge px-4 py-2 text-[13px] font-extrabold text-white shrink-0 min-h-[42px]"
+                className="tactile-btn rounded-full bg-macaw-blue-fill border-b-4 border-macaw-blue-fill-edge px-4 py-2 text-[13px] font-extrabold text-white shrink-0 min-h-[42px]"
               >
                 {t.signInBtn}
               </button>
@@ -299,7 +299,7 @@ export function SettingsScreen({
           </div>
         </section>
 
-        <details className="rounded-[22px] border-2 border-border-subtle bg-white p-3 dark:bg-[#1B2B32]">
+        <details className="rounded-[20px] border-2 border-border-subtle bg-white p-3 dark:bg-[#1B2B32]">
           <summary className="min-h-[44px] cursor-pointer select-none py-3 text-[13px] font-extrabold text-on-surface">
             {document.documentElement.lang.startsWith('ar') ? 'خيارات متقدمة' : document.documentElement.lang.startsWith('fr') ? 'Options avancées' : 'Advanced options'}
           </summary>
@@ -392,7 +392,7 @@ export function SettingsScreen({
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="tactile-btn rounded-[14px] border-2 border-b-[4px] border-border-subtle bg-white py-3 text-[14px] font-extrabold text-on-surface min-h-[48px]"
+                className="tactile-btn rounded-[16px] border-2 border-b-[4px] border-border-subtle bg-white py-3 text-[14px] font-extrabold text-on-surface min-h-[48px]"
               >
                 {t.cancel}
               </button>
@@ -402,7 +402,7 @@ export function SettingsScreen({
                   onResetLocalData();
                   setConfirmReset(false);
                 }}
-                className="tactile-btn rounded-[14px] bg-cardinal-red border-b-4 border-cardinal-red-edge py-3 text-[14px] font-extrabold text-white min-h-[48px]"
+                className="tactile-btn rounded-[16px] bg-cardinal-red border-b-4 border-cardinal-red-edge py-3 text-[14px] font-extrabold text-white min-h-[48px]"
               >
                 {t.resetConfirmBtn}
               </button>

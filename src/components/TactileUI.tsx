@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import type { GoalIcon, HabitColor, HabitIcon, Language, Screen, TransactionCategory } from '../types';
 import type { Translations } from '../i18n/translations';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 export function BrandLogo({ size = 24 }: { size?: number }) {
   return (
@@ -39,7 +40,7 @@ export function BrandLogo({ size = 24 }: { size?: number }) {
       alt="LifeOS"
       width={size}
       height={size}
-      className="rounded-[7px] object-cover shrink-0 select-none"
+      className="rounded-[12px] object-cover shrink-0 select-none"
       draggable={false}
     />
   );
@@ -56,8 +57,9 @@ interface TopBarProps {
 }
 
 export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick, onProfileClick }: TopBarProps) {
+  const animatedXp = useAnimatedNumber(dailyXp);
   return (
-    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white/72 dark:bg-slate-950/80 backdrop-blur-xl backdrop-blur-[120%] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
+    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white dark:bg-[#131F24] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
       <button
         type="button"
         onClick={onBrandClick}
@@ -73,7 +75,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
           type="button"
           onClick={onProfileClick}
           className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
-          aria-label="Streak"
+          aria-label={t.a11yStreak}
         >
           <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
           <span>{streak}</span>
@@ -83,11 +85,11 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
           type="button"
           onClick={onProfileClick}
           className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
-          aria-label="XP"
+          aria-label={t.a11yXp}
         >
           <Star className="w-4 h-4 text-bee-gold-edge fill-bee-gold" />
           <span className="whitespace-nowrap">
-            {dailyXp} {t.xpUnit}
+            {Math.round(animatedXp)} {t.xpUnit}
           </span>
         </button>
 
@@ -117,9 +119,10 @@ interface BottomNavProps {
   onNavigate: (s: Screen) => void;
   onQuickAdd: () => void;
   lang: Language;
+  swipeOffset?: number;
 }
 
-export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: BottomNavProps) {
+export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, swipeOffset = 0 }: BottomNavProps) {
   const isRtl = lang === 'ar';
   const items: { id: Screen; label: string; shortLabel: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
     {
@@ -166,11 +169,24 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
 
   return (
     <nav
-      aria-label="Primary navigation"
-      className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 pb-safe"
+      aria-label={t.a11yPrimaryNav}
+      className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 max-[359px]:gap-1 pb-safe"
       style={{ direction: isRtl ? 'rtl' : 'ltr' }}
     >
-      <div className="liquid-glass-bar flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
+      <div className="liquid-glass-bar relative flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
+        {/* One pill that slides between tabs instead of a background per tab. */}
+        <span
+          aria-hidden="true"
+          className="lifeos-nav-pill pointer-events-none absolute top-1 bottom-1 rounded-full"
+          style={{
+            width: 'calc((100% - 8px) / 5)',
+            insetInlineStart: '4px',
+            transform: `translateX(calc(${(isRtl ? -1 : 1) * items.findIndex((i) => i.id === active) * 100}% + ${swipeOffset}px))`,
+            // While a swipe is in progress the pill tracks the finger with no easing.
+            transition: swipeOffset === 0 ? undefined : 'none',
+          }}
+        />
+
         {items.map((item) => {
           const isActive = active === item.id;
           return (
@@ -178,11 +194,11 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`liquid-glass-interactive min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-0 rounded-full min-h-[48px] ${
-                isActive ? `${item.activeClass} scale-[1.03]` : 'text-on-surface-muted dark:text-slate-400 hover:bg-surface-subtle/60'
+              className={`liquid-glass-interactive relative z-10 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-0 rounded-full min-h-[48px] transition-transform duration-150 ease-out active:scale-95 ${
+                isActive ? 'text-on-surface' : 'text-on-surface-muted dark:text-slate-400 hover:bg-surface-subtle/60'
               }`}
             >
-              <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
+              <span className={`lifeos-nav-icon inline-flex transition-transform duration-200 ease-out ${isActive ? `${item.iconColor} -translate-y-0.5 scale-110` : 'text-on-surface-muted dark:text-slate-400'}`}>
                 {item.icon}
               </span>
               <span className={`max-[359px]:hidden text-[9px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
@@ -200,8 +216,8 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
         <button
           type="button"
           onClick={onQuickAdd}
-          aria-label="Quick Add"
-          className="liquid-glass-interactive w-14 h-14 rounded-full bg-feather-green/95 backdrop-blur-xl border-2 border-white/50 border-b-4 border-b-feather-green-edge text-white flex items-center justify-center shrink-0 shadow-[0_10px_24px_rgba(88,204,2,0.35),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:shadow-[0_10px_30px_rgba(88,204,2,0.45)] transition-shadow duration-200"
+          aria-label={t.a11yQuickAdd}
+          className="liquid-glass-interactive w-14 h-14 max-[359px]:w-12 max-[359px]:h-12 rounded-full bg-feather-green-fill/95 backdrop-blur-xl border-2 border-white/50 border-b-4 border-b-feather-green-edge text-white flex items-center justify-center shrink-0 shadow-[0_10px_24px_rgba(88,204,2,0.35),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:shadow-[0_10px_30px_rgba(88,204,2,0.45)] transition-shadow duration-200"
         >
           <span className="text-[28px] font-extrabold leading-none">+</span>
         </button>
@@ -255,14 +271,14 @@ export function DesktopSidebar({
         <button
           type="button"
           onClick={onQuickAdd}
-          className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3 px-4 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[48px]"
+          className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-3 px-4 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[48px]"
         >
           <Plus className="w-5 h-5 stroke-[3]" />
           <span>{t.qaExpense === 'Expense' ? 'Quick Add' : t.qaSaveTransaction}</span>
         </button>
 
         {/* Nav Links */}
-        <nav className="space-y-1.5" aria-label="Sidebar navigation">
+        <nav className="space-y-1.5" aria-label={t.a11ySidebarNav}>
           {navItems.map((item) => {
             const isActive = active === item.id;
             return (
@@ -288,7 +304,7 @@ export function DesktopSidebar({
       <button
         type="button"
         onClick={() => onNavigate(isSynced ? 'profile' : 'auth')}
-        className={`tactile-btn w-full rounded-[18px] border-2 border-b-[3px] p-3 flex items-center gap-3 text-start ${
+        className={`tactile-btn w-full rounded-[20px] border-2 border-b-[3px] p-3 flex items-center gap-3 text-start ${
           isSynced
             ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text'
             : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text'

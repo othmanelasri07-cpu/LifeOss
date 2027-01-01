@@ -21,6 +21,6 @@ export function SocialState({ variant, title, description, actionLabel, onAction
     <span className={`mx-auto flex h-9 w-9 items-center justify-center rounded-xl ${isError ? 'bg-cardinal-red-tint text-cardinal-red-text' : 'bg-surface text-on-surface-muted'}`}>{isError ? <AlertCircle className="h-5 w-5"/> : <Inbox className="h-5 w-5"/>}</span>
     <p className="mt-2 text-sm font-extrabold text-on-surface">{title}</p>
     {description && <p className="mt-1 text-xs font-semibold leading-5 text-on-surface-muted">{description}</p>}
-    {actionLabel && onAction && <button type="button" onClick={onAction} className="mt-3 min-h-10 rounded-xl bg-feather-green px-4 text-xs font-extrabold text-white">{actionLabel}</button>}
+    {actionLabel && onAction && <button type="button" onClick={onAction} className="mt-3 min-h-10 rounded-xl bg-feather-green-fill px-4 text-xs font-extrabold text-white">{actionLabel}</button>}
   </div>;
 }

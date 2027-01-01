@@ -276,7 +276,7 @@ export function ProfileScreen({
                     onClick={() => onUpdateSettings({ language: opt.code })}
                     className={`rounded-full px-3 py-1.5 text-[12px] font-extrabold min-h-[36px] transition-colors ${
                       active
-                        ? 'bg-feather-green text-white border-b-2 border-feather-green-edge'
+                        ? 'bg-feather-green-fill text-white border-b-2 border-feather-green-fill-edge'
                         : 'bg-surface-subtle text-on-surface-muted border border-border-subtle'
                     }`}
                   >
@@ -300,7 +300,7 @@ export function ProfileScreen({
                 type="button"
                 onClick={() => onUpdateSettings({ theme: 'light' })}
                 className={`rounded-full px-3 py-1 text-[12px] font-extrabold transition-colors ${
-                  state.settings.theme === 'light' ? 'bg-feather-green text-white' : 'text-on-surface-muted'
+                  state.settings.theme === 'light' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
                 }`}
               >
                 {t.lightTheme}
@@ -309,7 +309,7 @@ export function ProfileScreen({
                 type="button"
                 onClick={() => onUpdateSettings({ theme: 'dark' })}
                 className={`rounded-full px-3 py-1 text-[12px] font-extrabold transition-colors ${
-                  state.settings.theme === 'dark' ? 'bg-feather-green text-white' : 'text-on-surface-muted'
+                  state.settings.theme === 'dark' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
                 }`}
               >
                 {t.darkTheme}
@@ -372,7 +372,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={() => onShowToast(t.upToDateToast, 'blue')}
-            className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue border-b-[3px] border-macaw-blue-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
+            className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue-fill border-b-[3px] border-macaw-blue-fill-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
           >
             {t.checkBtn}
           </button>

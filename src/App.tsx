@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import { useLifeOS } from './hooks/useLifeOS';
 import type { QuickAddTab, Screen } from './types';
@@ -128,7 +128,68 @@ export default function App() {
   const showTopBar = !isFlowScreen && screen !== 'settings';
   const showFab = showChrome && !(screen === 'plans' && plansQuickFocused);
 
-  const userLabel = app.user?.displayName || app.user?.email || app.state.profile.username || app.t.guestMode;
+  // Collapsing header: one class on <html> drives the top bar and the page title.
+  useEffect(() => {
+    if (!showChrome) return;
+    const apply = () => {
+      const y = window.scrollY || document.documentElement.scrollTop || 0;
+      document.documentElement.classList.toggle('lifeos-scrolled', y > 24);
+    };
+    apply();
+    window.addEventListener('scroll', apply, { passive: true });
+    document.addEventListener('scroll', apply, { capture: true, passive: true });
+    return () => {
+      window.removeEventListener('scroll', apply);
+      document.removeEventListener('scroll', apply, true);
+      document.documentElement.classList.remove('lifeos-scrolled');
+    };
+  }, [showChrome]);
+
+  // Swipe between the five primary tabs. The nav pill follows the finger.
+  const PRIMARY_TABS: Screen[] = ['today', 'finance', 'plans', 'habits', 'social'];
+  const [dragX, setDragX] = useState(0);
+  const dragRef = useRef<{ x: number; y: number; axis: 'h' | 'v' | null }>({ x: 0, y: 0, axis: null });
+  const dragDir = app.lang === 'ar' ? -1 : 1;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    dragRef.current = { x: t0.clientX, y: t0.clientY, axis: null };
+    setDragX(0);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    const s = dragRef.current;
+    const t0 = e.touches[0];
+    const dx = t0.clientX - s.x;
+    const dy = t0.clientY - s.y;
+    if (!s.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      s.axis = Math.abs(dx) > Math.abs(dy) * 1.5 ? 'h' : 'v';
+    }
+    if (s.axis !== 'h') return;
+    const i = PRIMARY_TABS.indexOf(screen);
+    if (i < 0) return;
+    const outward = dragDir * dx;
+    const atEdge = (outward > 0 && i === 0) || (outward < 0 && i === PRIMARY_TABS.length - 1);
+    // Resist past the first and last tab instead of sliding into nothing.
+    setDragX(Math.max(-56, Math.min(56, atEdge ? dx * 0.22 : dx * 0.5)));
+  };
+
+  const handleTouchEnd = () => {
+    const s = dragRef.current;
+    dragRef.current = { x: 0, y: 0, axis: null };
+    const dx = dragX;
+    setDragX(0);
+    if (s.axis !== 'h' || Math.abs(dx) < 56) return;
+    const i = PRIMARY_TABS.indexOf(screen);
+    if (i < 0) return;
+    const next = PRIMARY_TABS[dragDir * dx < 0 ? i + 1 : i - 1];
+    if (next) navigate(next);
+  };
+
+  const userLabel = app.user
+    ? app.user.displayName || app.user.email || app.state.profile.username || app.t.guestLabel
+    : app.t.guestLabel;
 
   // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
 
@@ -171,7 +232,7 @@ export default function App() {
 
         {/* Screens */}
         <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>
-        <main>
+        <main onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
           {screen === 'today' && (
             <TodayScreen
               state={app.state}
@@ -356,6 +417,7 @@ export default function App() {
             onNavigate={navigate}
             onQuickAdd={() => openQuickAdd(defaultQuickAddForScreen())}
             lang={app.lang}
+            swipeOffset={dragX}
           />
         )}
 
@@ -391,14 +453,14 @@ export default function App() {
                 <button
                   type="button"
                   onClick={app.dismissMergeGuest}
-                  className="tactile-btn rounded-[14px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[13px] font-extrabold text-on-surface min-h-[48px]"
+                  className="tactile-btn rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[13px] font-extrabold text-on-surface min-h-[48px]"
                 >
                   {app.t.skipMergeBtn}
                 </button>
                 <button
                   type="button"
                   onClick={app.confirmMergeGuest}
-                  className="tactile-btn rounded-[14px] bg-macaw-blue border-b-4 border-macaw-blue-edge py-3 text-[13px] font-extrabold text-white min-h-[48px]"
+                  className="tactile-btn rounded-[16px] bg-macaw-blue-fill border-b-4 border-macaw-blue-fill-edge py-3 text-[13px] font-extrabold text-white min-h-[48px]"
                 >
                   {app.t.mergeBtn}
                 </button>

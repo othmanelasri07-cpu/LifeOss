@@ -10,6 +10,14 @@ export default {
         'border-subtle': 'var(--life-border-subtle)',
         'on-surface': 'var(--life-on-surface)',
         'on-surface-muted': 'var(--life-on-surface-muted)',
+        'feather-green-fill': '#3A8400',
+        'feather-green-fill-edge': '#2E6B00',
+        'macaw-blue-fill': '#0B76A8',
+        'macaw-blue-fill-edge': '#09618B',
+        'beetle-purple-fill': '#A34AD8',
+        'beetle-purple-fill-edge': '#8A38B8',
+        'fox-orange-fill': '#B26200',
+        'fox-orange-fill-edge': '#965200',
         'feather-green': '#58CC02',
         'feather-green-edge': '#46A302',
         'feather-green-tint': '#ECFCE0',
@@ -46,6 +54,7 @@ export default {
       fontFamily: {
         sans: ['Nunito', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         arabic: ['Cairo', 'Nunito', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        heading: ['Baloo 2', 'Fredoka', 'Nunito', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['Source Code Pro', 'ui-monospace', 'monospace'],
       },
       keyframes: {

@@ -76,7 +76,7 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
 
       {/* Main Slide Content */}
       <div className="flex-1 flex flex-col items-center justify-center text-center px-2 space-y-5 animate-fade-in" key={idx}>
-        <div className={`w-32 h-32 rounded-[32px] border-[3px] border-b-[6px] flex items-center justify-center ${v.wrap}`}>
+        <div className={`w-32 h-32 rounded-[24px] border-[3px] border-b-[6px] flex items-center justify-center ${v.wrap}`}>
           {v.icon}
         </div>
 
