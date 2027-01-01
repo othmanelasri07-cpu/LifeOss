@@ -1,0 +1,157 @@
+import { useEffect, useMemo, useState } from 'react';
+import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound, Users } from 'lucide-react';
+import type { AuthUserInfo } from '../../types';
+import type { SocialProfile } from '../../lib/social';
+import { db } from '../../lib/firebase';
+
+type HubTab = 'activity' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
+type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
+type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
+type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
+
+const copy = {
+  en: { activity:'Activity', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'Your social activity', emptyActivity:'Your activity will appear here as you connect and join challenges.', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
+  fr: { activity:'Activité', challenges:'Défis', leaderboard:'Classement', profile:'Mon profil', privacy:'Confidentialité', recent:'Votre activité sociale', emptyActivity:'Votre activité apparaîtra ici lorsque vous vous connecterez et rejoindrez des défis.', create:'Créer un défi', title:'Nom du défi', description:'Description (facultatif)', target:'Objectif', unit:'Unité', endDate:'Date de fin', invite:'Inviter des amis', save:'Créer le défi', joined:'Participants', progress:'Progression', addProgress:'+1 progression', noChallenges:'Aucun défi. Créez-en un et invitez vos amis.', rank:'Rang', xp:'XP', noFriends:'Ajoutez des amis pour créer votre classement.', public:'Profil public', friendsOnly:'Amis uniquement', private:'Privé', allowRequests:'Autoriser les demandes', blocked:'Utilisateurs bloqués', noBlocked:'Aucun utilisateur bloqué.', unblock:'Débloquer', savePrivacy:'Enregistrer', profileSub:'Voici comment les autres membres de LifeOS vous voient.', yourHandle:'Votre nom d’utilisateur', currentXp:'XP total', challengeCreated:'Défi créé !', progressSaved:'Progression mise à jour.', privacySaved:'Confidentialité enregistrée.', blockedUser:'Utilisateur bloqué.', unblocked:'Utilisateur débloqué.', error:'Impossible de charger le hub social.', targetRequired:'Saisissez un nom et un objectif supérieur à zéro.' },
+  ar: { activity:'النشاط', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاطك الاجتماعي', emptyActivity:'سيظهر نشاطك هنا عند التواصل والانضمام إلى التحديات.', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
+};
+
+export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Props) {
+  const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  const t = copy[lang];
+  const [tab, setTab] = useState<HubTab>('activity');
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [blocked, setBlocked] = useState<BlockedUser[]>([]);
+  const [visibility, setVisibility] = useState<'public'|'friends'|'private'>('public');
+  const [allowRequests, setAllowRequests] = useState(true);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [target, setTarget] = useState('7');
+  const [unit, setUnit] = useState('days');
+  const [endDate, setEndDate] = useState('');
+  const [invited, setInvited] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!db) return;
+    const q = query(collection(db, 'socialChallenges'), where('members', 'array-contains', user.uid));
+    const unsub = onSnapshot(q, snap => setChallenges(snap.docs.map(d => ({ id:d.id, ...d.data() } as Challenge)).sort((a,b) => String(b.createdAt ?? '').localeCompare(String(a.createdAt ?? '')))), () => onShowToast(t.error, 'red'));
+    return unsub;
+  }, [user.uid]);
+
+  useEffect(() => {
+    if (!db) return;
+    void Promise.all([
+      getDocs(query(collection(db,'socialBlocks'), where('ownerUid','==',user.uid))),
+      getDocs(doc(db,'socialSettings',user.uid) ? query(collection(db,'socialSettings'), where('__name__','==',user.uid)) : query(collection(db,'socialSettings'), where('ownerUid','==',user.uid))),
+    ]).then(([blocks, settings]) => {
+      setBlocked(blocks.docs.map(d => ({id:d.id,...d.data()} as BlockedUser)));
+      const data=settings.docs[0]?.data();
+      if(data?.visibility==='friends'||data?.visibility==='private'||data?.visibility==='public') setVisibility(data.visibility);
+      if(typeof data?.allowRequests==='boolean') setAllowRequests(data.allowRequests);
+    }).catch(() => onShowToast(t.error,'red'));
+  }, [user.uid]);
+
+  useEffect(() => {
+    if (!db || !username) return;
+    void setDoc(doc(db,'publicProfiles',user.uid), { xp: Math.max(0, Math.floor(xp)), visibility, allowRequests, updatedAt: serverTimestamp() }, {merge:true}).catch(() => undefined);
+  }, [user.uid, username, xp]);
+
+  const leaderboard = useMemo(() => [{uid:user.uid,username,displayName:'You',xp}, ...friends.map(f=>({uid:f.uid,username:f.username,displayName:f.displayName,xp:Number((f as SocialProfile & {xp?:number}).xp)||0}))].sort((a,b)=>b.xp-a.xp),[friends,user.uid,username,xp]);
+
+  const createChallenge = async () => {
+    if (!db) return;
+    const amount=Number(target);
+    if(!title.trim() || !Number.isFinite(amount) || amount<=0) { onShowToast(t.targetRequired,'red'); return; }
+    setSaving(true);
+    try {
+      const members=[...new Set([user.uid,...invited])];
+      const progress=Object.fromEntries(members.map(uid=>[uid,0]));
+      await addDoc(collection(db,'socialChallenges'),{title:title.trim().slice(0,80),description:description.trim().slice(0,240),target:amount,unit:unit.trim().slice(0,20)||'days',endDate,createdBy:user.uid,createdByName:'@'+username,members,progress,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+      setTitle('');setDescription('');setTarget('7');setInvited([]);onShowToast(t.challengeCreated,'green');
+    } catch { onShowToast(t.error,'red'); } finally { setSaving(false); }
+  };
+
+  const updateProgress = async (challenge:Challenge) => {
+    if(!db) return;
+    const current=Number(challenge.progress?.[user.uid]||0);
+    try { await updateDoc(doc(db,'socialChallenges',challenge.id),{[`progress.${user.uid}`]:Math.min(challenge.target,current+1),updatedAt:serverTimestamp()}); onShowToast(t.progressSaved,'green'); }
+    catch { onShowToast(t.error,'red'); }
+  };
+
+  const savePrivacy = async () => {
+    if(!db) return;
+    setSaving(true);
+    try {
+      await setDoc(doc(db,'socialSettings',user.uid),{ownerUid:user.uid,visibility,allowRequests,updatedAt:serverTimestamp()},{merge:true});
+      await setDoc(doc(db,'publicProfiles',user.uid),{visibility,allowRequests,updatedAt:serverTimestamp()},{merge:true});
+      onShowToast(t.privacySaved,'green');
+    } catch { onShowToast(t.error,'red'); } finally {setSaving(false);}
+  };
+
+  const blockFriend = async (friend:SocialProfile) => {
+    if(!db) return;
+    try { await setDoc(doc(db,'socialBlocks',user.uid+'_'+friend.uid),{ownerUid:user.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName,createdAt:serverTimestamp()}); setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]); onShowToast(t.blockedUser,'blue'); }
+    catch { onShowToast(t.error,'red'); }
+  };
+  const unblock = async (item:BlockedUser) => {
+    if(!db) return;
+    try { await deleteDoc(doc(db,'socialBlocks',item.id)); setBlocked(old=>old.filter(x=>x.id!==item.id)); onShowToast(t.unblocked,'green'); }
+    catch { onShowToast(t.error,'red'); }
+  };
+
+  const card='lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm';
+  const button='min-h-10 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:opacity-50';
+  return <section className="lifeos-social-hub mt-1 space-y-4">
+    <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Social tools">
+      {(['activity','challenges','leaderboard','profile','privacy'] as HubTab[]).map((item)=>{
+        const Icon=item==='activity'?Activity:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:Shield;
+        return <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-xs font-extrabold ${tab===item?'border-feather-green bg-feather-green-tint text-feather-green-text':'border-border-subtle bg-surface text-on-surface-muted'}`}><Icon className="h-4 w-4"/>{t[item]}</button>;
+      })}
+    </nav>
+
+    {tab==='activity' && <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Activity className="h-5 w-5 text-feather-green"/>{t.recent}</h2>
+      {challenges.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">{challenges.slice(0,10).map(c=><article key={c.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{c.createdByName} · {c.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></article>)}</div>}
+      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-macaw-blue-tint p-3 text-xs font-bold text-macaw-blue-text"><Bell className="h-4 w-4"/>{t.challenges}: {challenges.length}</div>
+    </section>}
+
+    {tab==='challenges' && <>
+      <section className={card}>
+        <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Flag className="h-5 w-5 text-feather-green"/>{t.create}</h2>
+        <div className="mt-3 space-y-3">
+          <input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80} placeholder={t.title} className="min-h-12 w-full rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-sm font-bold text-on-surface"/>
+          <textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={240} placeholder={t.description} className="min-h-20 w-full rounded-2xl border-2 border-border-subtle bg-surface-subtle p-3 text-sm font-semibold text-on-surface"/>
+          <div className="grid grid-cols-2 gap-2"><label className="text-xs font-bold text-on-surface-muted">{t.target}<input type="number" min="1" value={target} onChange={e=>setTarget(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border-2 border-border-subtle bg-surface-subtle px-3 text-sm font-bold text-on-surface"/></label><label className="text-xs font-bold text-on-surface-muted">{t.unit}<input value={unit} onChange={e=>setUnit(e.target.value)} maxLength={20} className="mt-1 min-h-11 w-full rounded-xl border-2 border-border-subtle bg-surface-subtle px-3 text-sm font-bold text-on-surface"/></label></div>
+          <label className="block text-xs font-bold text-on-surface-muted">{t.endDate}<input type="date" value={endDate} onChange={e=>setEndDate(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border-2 border-border-subtle bg-surface-subtle px-3 text-sm font-bold text-on-surface"/></label>
+          {friends.length>0 && <div><p className="mb-2 text-xs font-extrabold text-on-surface-muted">{t.invite}</p><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{friends.map(friend=><label key={friend.uid} className="flex items-center gap-2 rounded-xl bg-surface-subtle p-2 text-sm font-bold text-on-surface"><input type="checkbox" checked={invited.includes(friend.uid)} onChange={e=>setInvited(old=>e.target.checked?[...old,friend.uid]:old.filter(id=>id!==friend.uid))}/><span className="truncate">@{friend.username}</span></label>)}</div></div>}
+          <button type="button" disabled={saving} onClick={()=>void createChallenge()} className="min-h-12 w-full rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white disabled:opacity-50">{saving?t.save+'…':t.save}</button>
+        </div>
+      </section>
+      <section className={card}><h2 className="text-base font-extrabold text-on-surface">{t.challenges}</h2>
+        {challenges.length===0?<p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noChallenges}</p>:<div className="mt-3 space-y-3">{challenges.map(c=>{const value=Number(c.progress?.[user.uid]||0);return <article key={c.id} className="rounded-2xl border border-border-subtle bg-surface-subtle p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-on-surface">{c.title}</h3><p className="mt-1 text-xs text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></div><span className="rounded-xl bg-bee-gold-tint px-2 py-1 text-xs font-extrabold text-bee-gold-text">{value}/{c.target}</span></div>{c.description&&<p className="mt-2 text-xs font-semibold text-on-surface-muted">{c.description}</p>}<div className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-feather-green" style={{width:`${Math.min(100,value/c.target*100)}%`}}/></div><button type="button" disabled={value>=c.target} onClick={()=>void updateProgress(c)} className={`${button} mt-3 bg-feather-green text-white`}>{t.addProgress}</button></article>})}</div>}
+      </section>
+    </>}
+
+    {tab==='leaderboard' && <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Trophy className="h-5 w-5 text-bee-gold"/>{t.leaderboard}</h2>
+      {leaderboard.length===1?<p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noFriends}</p>:<div className="mt-3 space-y-2">{leaderboard.map((person,i)=><div key={person.uid} className="flex items-center gap-3 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-bee-gold-tint text-sm font-extrabold text-bee-gold-text">{i+1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{person.displayName}</p><p className="text-xs text-on-surface-muted">@{person.username}</p></div><strong className="text-sm font-extrabold text-on-surface">{person.xp} {t.xp}</strong></div>)}</div>}
+    </section>}
+
+    {tab==='profile' && <section className={card}>
+      <div className="flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-feather-green-tint text-feather-green-text"><UserRound className="h-7 w-7"/></div><div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold text-on-surface">@{username||'user'}</h2><p className="text-xs font-semibold text-on-surface-muted">{t.profileSub}</p></div><Medal className="h-6 w-6 text-bee-gold"/></div>
+      <div className="mt-4 grid grid-cols-2 gap-2"><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.currentXp}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{xp}</p></div><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.joined}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{friends.length}</p></div></div>
+    </section>}
+
+    {tab==='privacy' && <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><LockKeyhole className="h-5 w-5 text-feather-green"/>{t.privacy}</h2>
+      <div className="mt-3 space-y-2">{(['public','friends','private'] as const).map(value=><label key={value} className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="radio" name="social-visibility" checked={visibility===value} onChange={()=>setVisibility(value)}/>{value==='public'?t.public:value==='friends'?t.friendsOnly:t.private}</label>)}</div>
+      <label className="mt-3 flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="checkbox" checked={allowRequests} onChange={e=>setAllowRequests(e.target.checked)}/>{t.allowRequests}</label>
+      <button type="button" disabled={saving} onClick={()=>void savePrivacy()} className="mt-3 min-h-12 w-full rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white">{t.savePrivacy}</button>
+      <div className="mt-5 border-t border-border-subtle pt-4"><h3 className="flex items-center gap-2 text-sm font-extrabold text-on-surface"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/>{t.blocked}</h3>
+        {blocked.length===0?<p className="mt-2 text-xs font-semibold text-on-surface-muted">{t.noBlocked}</p>:blocked.map(item=><div key={item.id} className="mt-2 flex items-center gap-2 rounded-xl bg-surface-subtle p-3"><span className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{item.username}</span><button type="button" onClick={()=>void unblock(item)} className={`${button} border border-border-subtle text-on-surface`}>{t.unblock}</button></div>)}
+        <div className="mt-3 space-y-2">{friends.filter(f=>!blocked.some(b=>b.blockedUid===f.uid)).map(friend=><button key={friend.uid} type="button" onClick={()=>void blockFriend(friend)} className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted"><ShieldOff className="h-4 w-4"/>{friend.username} · Block</button>)}</div>
+      </div>
+    </section>}
+  </section>;
+}
