@@ -21,6 +21,7 @@ import { getLocaleTranslations } from '../i18n/dictionaries';
 import type { Translations } from '../i18n/translations';
 import { exportDataToCsv, getTodayIso } from '../utils/format';
 import { recordLifeOSActivity } from '../lib/activity';
+import { claimUsername } from '../lib/social';
 
 const STORAGE_KEY = 'lifeos_app_state_v1';
 const REMINDERS_KEY = 'lifeos_reminders_v1';
@@ -691,6 +692,15 @@ export function useLifeOS() {
     }));
   }, []);
 
+  const updatePublicIdentity = useCallback(async (username: string, avatar: string) => {
+    if (!user || !auth?.currentUser) throw new Error('Sign in to set up your public identity.');
+    const normalized = username.trim().replace(/^@/, '').toLowerCase();
+    await claimUsername(user.uid, normalized, user.displayName || normalized, avatar);
+    await updateFirebaseProfile(auth.currentUser, { photoURL: avatar });
+    setUser((current) => current ? { ...current, photoURL: avatar } : current);
+    setState((prev) => ({ ...prev, profile: { ...prev.profile, username: normalized } }));
+  }, [user?.uid, user?.displayName]);
+
   const dismissGuestBanner = useCallback(() => {
     setState((prev) => ({ ...prev, stats: { ...prev.stats, guestBannerDismissed: true } }));
   }, []);
@@ -971,6 +981,7 @@ export function useLifeOS() {
     updateSettings,
     updateProfile,
     updateProfileInfo,
+    updatePublicIdentity,
     completeOnboarding,
     dismissGuestBanner,
     enterGuestSession,
