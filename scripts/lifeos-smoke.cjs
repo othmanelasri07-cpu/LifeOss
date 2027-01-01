@@ -219,6 +219,65 @@ async function waitForServer(url, timeoutMs = 30000) {
       }
       await page.evaluate(() => { window.location.hash = 'profile'; });
       await page.getByRole('heading', { name: 'الملف الشخصي' }).waitFor({ timeout: 5000 });
+
+      // Verify the complete top bar at every requested width in French and Arabic.
+      const topBarLocales = [
+        {
+          button: 'Français',
+          direction: 'ltr',
+          routes: [
+            { hash: 'today', heading: /bonjour|bonsoir|bonne matinée|salut/i },
+            { hash: 'finance', heading: /finances/i },
+            { hash: 'profile', heading: /profil/i },
+            { hash: 'settings', heading: /paramètres/i },
+          ],
+        },
+        {
+          button: 'العربية',
+          direction: 'rtl',
+          routes: [
+            { hash: 'today', heading: /[\\u0600-\\u06FF]/ },
+            { hash: 'finance', heading: /المالية/ },
+            { hash: 'profile', heading: /الملف الشخصي/ },
+            { hash: 'settings', heading: /الإعدادات/ },
+          ],
+        },
+      ];
+      for (const locale of topBarLocales) {
+        await page.evaluate(() => { window.location.hash = 'profile'; });
+        await page.getByRole('button', { name: locale.button }).click();
+        await page.waitForFunction((direction) => document.documentElement.dir === direction, locale.direction);
+        for (const width of [320, 360, 390]) {
+          await page.setViewportSize({ width, height: 844 });
+          for (const route of locale.routes) {
+            await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+            await page.getByRole('heading', { name: route.heading }).first().waitFor({ timeout: 10000 });
+            await page.waitForTimeout(80);
+            const layout = await page.evaluate(() => {
+              const header = document.querySelector('.lifeos-mobile-topbar');
+              const headerRect = header?.getBoundingClientRect();
+              const buttons = [...(header?.querySelectorAll('button') ?? [])];
+              return {
+                viewport: window.innerWidth,
+                document: document.documentElement.scrollWidth,
+                clippedChips: buttons.map((button) => {
+                  const rect = button.getBoundingClientRect();
+                  return button.getAttribute('aria-label') || button.textContent?.trim() || 'button';
+                }).filter((label, index) => {
+                  const rect = buttons[index].getBoundingClientRect();
+                  return !headerRect || rect.left < headerRect.left - 1 || rect.right > headerRect.right + 1;
+                }),
+              };
+            });
+            if (layout.document !== layout.viewport || layout.clippedChips.length) {
+              throw new Error(`Top bar layout failed in ${locale.button} on ${route.hash} at ${width}px: ${JSON.stringify(layout)}`);
+            }
+          }
+        }
+      }
+
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => { window.location.hash = 'profile'; });
       await page.getByRole('button', { name: 'English' }).click();
       await page.waitForFunction(() => document.documentElement.dir === 'ltr');
       await page.getByRole('heading', { name: 'Profile' }).waitFor({ timeout: 5000 });
@@ -249,8 +308,30 @@ async function waitForServer(url, timeoutMs = 30000) {
             viewport: window.innerWidth,
             document: document.documentElement.scrollWidth,
           }));
-          if (dimensions.document > dimensions.viewport + 1) {
+          if (dimensions.document !== dimensions.viewport) {
             throw new Error(`Horizontal overflow on ${route.hash} at ${width}px: ${JSON.stringify(dimensions)}`);
+          }
+          const topBarBounds = await page.evaluate(() => {
+            const header = document.querySelector('.lifeos-mobile-topbar');
+            if (!header) return { missing: true, offenders: [] };
+            const headerRect = header.getBoundingClientRect();
+            const buttons = [...header.querySelectorAll('button')];
+            return {
+              missing: false,
+              offenders: buttons.map((button) => {
+                const rect = button.getBoundingClientRect();
+                return {
+                  label: button.getAttribute('aria-label') || button.textContent?.trim() || 'button',
+                  left: Math.round(rect.left * 10) / 10,
+                  right: Math.round(rect.right * 10) / 10,
+                  headerLeft: Math.round(headerRect.left * 10) / 10,
+                  headerRight: Math.round(headerRect.right * 10) / 10,
+                };
+              }).filter((button) => button.left < headerRect.left - 1 || button.right > headerRect.right + 1),
+            };
+          });
+          if (topBarBounds.missing || topBarBounds.offenders.length) {
+            throw new Error(`Top bar chip is clipped on ${route.hash} at ${width}px: ${JSON.stringify(topBarBounds)}`);
           }
           const mobileControls = await page.evaluate(() => {
             const nav = document.querySelector('.lifeos-mobile-bottom-nav');

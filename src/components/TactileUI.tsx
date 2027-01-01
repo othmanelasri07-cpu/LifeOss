@@ -65,7 +65,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         aria-label="LifeOS"
       >
         <BrandLogo size={22} />
-        <span className="whitespace-nowrap text-[14px] font-extrabold tracking-tight">{t.brand}</span>
+        <span className="hidden min-[360px]:inline whitespace-nowrap text-[14px] font-extrabold tracking-tight">{t.brand}</span>
       </button>
 
       <div className="flex shrink-0 items-center gap-2">
