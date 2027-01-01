@@ -432,7 +432,7 @@ service cloud.firestore {
       );
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'xp'])
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'xp', 'streak', 'lastActive'])
         && request.resource.data.uid == uid
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
@@ -446,6 +446,8 @@ service cloud.firestore {
         && (!('showStats' in request.resource.data) || request.resource.data.showStats is bool)
         && (!('allowChallenges' in request.resource.data) || request.resource.data.allowChallenges is bool)
         && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000))
+        && (!('streak' in request.resource.data) || (request.resource.data.streak is int && request.resource.data.streak >= 0 && request.resource.data.streak <= 100000))
+        && (!('lastActive' in request.resource.data) || request.resource.data.lastActive is timestamp)
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isOwner(uid);
     }
