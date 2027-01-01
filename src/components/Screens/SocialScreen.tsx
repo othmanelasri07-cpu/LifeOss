@@ -20,6 +20,12 @@ import {
   type SocialProfile,
 } from '../../lib/social';
 
+function timestampMs(value: unknown) {
+  if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
+  if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
+  return typeof value === 'number' ? value : 0;
+}
+
 interface SocialScreenProps {
   user: AuthUserInfo | null;
   onNavigate: (screen: Screen) => void;
@@ -307,7 +313,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
         </div>
         {loading ? <div className="mt-4"><SocialState variant="loading" title={t.socialLoading}/></div> : activeTab === 'friends' ? (
           <div id="social-tab-panel" role="tabpanel" aria-labelledby="social-friends-tab" className="mt-3 space-y-2">
-            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.trim().slice(0,1) || friend.username?.slice(0,1) || '?').toUpperCase()}</div><button type="button" onClick={() => setProfileTarget(friend)} className="min-w-0 flex-1 text-start"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username}</p></button><button type="button" disabled={busy} onClick={(event) => { event.stopPropagation(); removeTriggerRef.current = event.currentTarget; setRemoveTarget(friend); }} aria-label={`${t.socialRemove} @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
+            {friends.map((friend) => <div key={friend.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-macaw-blue-tint text-sm font-extrabold text-macaw-blue-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.trim().slice(0,1) || friend.username?.slice(0,1) || '?').toUpperCase()}</div><button type="button" onClick={() => setProfileTarget(friend)} className="min-w-0 flex-1 text-start"><p className="truncate text-sm font-extrabold text-on-surface">{friend.displayName}</p><p dir="ltr" className="truncate text-xs font-semibold text-on-surface-muted">@{friend.username} · {timestampMs(friend.lastActive) && Date.now() - timestampMs(friend.lastActive) < 5 * 60 * 1000 ? t.socialOnline : t.socialOffline}</p><p className="mt-1 text-[10px] font-semibold text-on-surface-muted">{t.socialStreak(friend.streak || 0)}{timestampMs(friend.lastActive) ? ' · ' + t.socialLastActive(new Date(timestampMs(friend.lastActive)).toLocaleString(document.documentElement.lang || 'en', { dateStyle: 'short', timeStyle: 'short' })) : ''}</p></button><button type="button" disabled={busy} onClick={(event) => { event.stopPropagation(); removeTriggerRef.current = event.currentTarget; setRemoveTarget(friend); }} aria-label={`${t.socialRemove} @${friend.username}`} className="min-h-10 shrink-0 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted disabled:opacity-50" >{t.socialRemove}</button></div>)}
             {friends.length === 0 && <SocialState variant="empty" title={t.socialEmptyFriendsTitle} description={t.socialEmptyFriendsBody}/>}
           </div>
         ) : (
