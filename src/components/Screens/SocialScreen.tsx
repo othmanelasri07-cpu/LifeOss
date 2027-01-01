@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
@@ -252,7 +252,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
 
       {socialView === 'home' && <section className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {([{tab:'activity' as HubTab,label:document.documentElement.lang.startsWith('ar')?'النشاط':document.documentElement.lang.startsWith('fr')?'Activité':'Activity',icon:'✦'},{tab:'challenges' as HubTab,label:document.documentElement.lang.startsWith('ar')?'التحديات':document.documentElement.lang.startsWith('fr')?'Défis':'Challenges',icon:'◈'},{tab:'leaderboard' as HubTab,label:document.documentElement.lang.startsWith('ar')?'لوحة الصدارة':document.documentElement.lang.startsWith('fr')?'Classement':'Leaderboard',icon:'🏆'},{tab:'notifications' as HubTab,label:document.documentElement.lang.startsWith('ar')?'الإشعارات':document.documentElement.lang.startsWith('fr')?'Notifications':'Notifications',icon:'♧'},{tab:'privacy' as HubTab,label:document.documentElement.lang.startsWith('ar')?'الخصوصية':document.documentElement.lang.startsWith('fr')?'Confidentialité':'Privacy',icon:'⌑'}]).map(item=><button key={item.tab} type="button" onClick={()=>{setHubTab(item.tab);document.getElementById('social-hub')?.scrollIntoView({behavior:'smooth',block:'start'});}} className="flex min-h-14 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface p-3 text-start text-xs font-extrabold text-on-surface shadow-sm"><span className="text-lg text-feather-green">{item.icon}</span><span>{item.label}</span></button>)}
-      </section>
+      </section>}
 
       {socialView === 'add' && <section id="social-find-people" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <div className="flex items-center gap-3">
@@ -300,7 +300,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
             <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialOutgoing} · {outgoing.length}</h3>{outgoing.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><Clock3 className="h-4 w-4 shrink-0 text-on-surface-muted" /><span className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{request.toUsername}</span><button type="button" disabled={busy} onClick={() => void cancel(request)} className="min-h-10 shrink-0 rounded-xl px-2 text-xs font-extrabold text-cardinal-red-text disabled:opacity-50">{t.socialCancel}</button></div>)}{outgoing.length === 0 && <p className="rounded-xl bg-surface-subtle px-3 py-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoOutgoing}</p>}</div>
           </div>
         )}
-      </section>
+      </section>}
 
       {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} /></div>}
 
