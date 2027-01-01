@@ -28,7 +28,6 @@ interface SettingsScreenProps {
   onSignOut: () => void;
   reminders: ReminderItem[];
   cookieConsent: CookieConsentState;
-  requestNotificationPermission: () => Promise<PermissionState>;
   acceptAllCookies: () => void;
   rejectOptionalCookies: () => void;
   customizeCookies: (essential: boolean, functional: boolean, analytics: boolean, marketing: boolean) => void;
