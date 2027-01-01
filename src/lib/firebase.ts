@@ -52,6 +52,9 @@ if (isFirebaseConfigured) {
   app = getApps().find((candidate) => candidate.name === '[DEFAULT]') || initializeApp(activeFirebaseConfig);
   const recaptchaSiteKey = runtimeEnvironment?.VITE_RECAPTCHA_V3_SITE_KEY;
   const appCheckDebug = runtimeEnvironment?.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN === 'true';
+  if (!useFirebaseEmulators && !recaptchaSiteKey) {
+    console.warn('[LifeOS] App Check is not initialized. Set VITE_RECAPTCHA_V3_SITE_KEY and register the matching reCAPTCHA v3 secret in Firebase Console before enabling enforcement.');
+  }
   if (!useFirebaseEmulators && recaptchaSiteKey) {
     if (appCheckDebug && typeof window !== 'undefined') {
       (globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
