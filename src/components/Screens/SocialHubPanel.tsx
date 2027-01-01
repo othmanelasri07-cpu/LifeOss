@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound, Users } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { SocialProfile } from '../../lib/social';
@@ -43,10 +43,10 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Pro
     if (!db) return;
     void Promise.all([
       getDocs(query(collection(db,'socialBlocks'), where('ownerUid','==',user.uid))),
-      getDocs(doc(db,'socialSettings',user.uid) ? query(collection(db,'socialSettings'), where('__name__','==',user.uid)) : query(collection(db,'socialSettings'), where('ownerUid','==',user.uid))),
+      getDoc(doc(db,'socialSettings',user.uid)),
     ]).then(([blocks, settings]) => {
       setBlocked(blocks.docs.map(d => ({id:d.id,...d.data()} as BlockedUser)));
-      const data=settings.docs[0]?.data();
+      const data=settings.exists() ? settings.data() : undefined;
       if(data?.visibility==='friends'||data?.visibility==='private'||data?.visibility==='public') setVisibility(data.visibility);
       if(typeof data?.allowRequests==='boolean') setAllowRequests(data.allowRequests);
     }).catch(() => onShowToast(t.error,'red'));
