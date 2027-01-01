@@ -101,6 +101,7 @@ export function AuthScreen({
               type="button"
               onClick={onBack}
               aria-label={t.close}
+              data-can-go-back={canGoBack}
               className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
             >
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
