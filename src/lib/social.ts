@@ -1,7 +1,7 @@
 import {
   collection,
   doc,
-  documentId,
+  getDoc,
   getDocs,
   limit,
   query,
@@ -107,11 +107,12 @@ export function createSocialService(firestore: Firestore) {
       collection(firestore, 'publicProfiles'),
       where('username', '>=', username),
       where('username', '<=', username + '\uf8ff'),
+      where('visibility', '==', 'public'),
       limit(20),
     ));
     return snap.docs
       .map((item) => ({ ...(item.data() as DocumentData), uid: item.id }) as SocialProfile)
-      .filter((profile) => profile.uid !== currentUid && (profile.visibility === undefined || profile.visibility === 'public'));
+      .filter((profile) => profile.uid !== currentUid);
   }
 
   async function getFriendRequests(uid: string): Promise<FriendRequest[]> {
@@ -127,18 +128,12 @@ export function createSocialService(firestore: Firestore) {
     const friendUids = snap.docs
       .map((item) => (item.data().members as string[]).find((member) => member !== uid))
       .filter((value): value is string => Boolean(value));
-    const profiles: SocialProfile[] = [];
-    for (let offset = 0; offset < friendUids.length; offset += 30) {
-      const batch = friendUids.slice(offset, offset + 30);
-      if (batch.length === 0) continue;
-      const profileSnap = await getDocs(query(
-        collection(firestore, 'publicProfiles'),
-        where(documentId(), 'in', batch),
-        limit(30),
-      ));
-      profiles.push(...profileSnap.docs.map((item) => ({ ...item.data(), uid: item.id } as SocialProfile)));
-    }
-    return profiles;
+    const profileSnaps = await Promise.all(friendUids.map((friendUid) =>
+      getDoc(doc(firestore, 'publicProfiles', friendUid))
+    ));
+    return profileSnaps
+      .filter((snapshot) => snapshot.exists())
+      .map((snapshot) => ({ ...snapshot.data(), uid: snapshot.id } as SocialProfile));
   }
 
   async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
