@@ -149,7 +149,7 @@ export function OnboardingWalkthrough({
   const [step, setStep] = useState<number>(requiresIdentity ? -1 : 0);
   const [currency, setCurrency] = useState<Currency>(initialCurrency);
   const [budget, setBudget] = useState('');
-  const [username, setUsername] = useState(initialUsername);
+  const [username, setUsername] = useState(initialUsername.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20));
   const [avatar, setAvatar] = useState(initialAvatar || AVATAR_PRESETS[0]);
   const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [identityError, setIdentityError] = useState('');
