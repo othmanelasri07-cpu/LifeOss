@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { FriendRequest, SocialProfile } from '../../lib/social';
@@ -96,7 +96,14 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
   const blockFriend = async (friend:SocialProfile) => {
     if(!db) return;
-    try { await setDoc(doc(db,'socialBlocks',user.uid+'_'+friend.uid),{ownerUid:user.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName,createdAt:serverTimestamp()}); await deleteDoc(doc(db,'friendships',[user.uid,friend.uid].sort().join('_'))); setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]); onShowToast(t.blockedUser,'blue'); }
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(db,'socialBlocks',user.uid+'_'+friend.uid),{ownerUid:user.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName,createdAt:serverTimestamp()});
+      batch.delete(doc(db,'friendships',[user.uid,friend.uid].sort().join('_')));
+      await batch.commit();
+      setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]);
+      onShowToast(t.blockedUser,'blue');
+    }
     catch { onShowToast(t.error,'red'); }
   };
   const unblock = async (item:BlockedUser) => {
