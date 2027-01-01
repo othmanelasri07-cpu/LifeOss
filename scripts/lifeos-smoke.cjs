@@ -39,6 +39,9 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
   await comparison.frameLocator('iframe.design').locator('body').waitFor({ timeout: 20000 });
   await comparison.frameLocator('iframe.app').locator('#root > *').first().waitFor({ timeout: 20000 });
   const appFrame = comparison.frameLocator('iframe.app');
+  if (name === 'auth') {
+    await appFrame.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 15000 });
+  }
   if (credentials) {
     await appFrame.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 15000 });
     await appFrame.getByLabel(/email/i).fill(credentials.email);
