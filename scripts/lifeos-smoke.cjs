@@ -470,7 +470,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.locator('form').getByRole('button', { name: /sign in/i }).click();
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
       await page.evaluate(() => { window.location.hash = 'social'; });
-      await page.getByRole('heading', { name: /lifeos community/i }).waitFor({ timeout: 15000 });
+      await page.getByRole('heading', { name: /^social$/i }).waitFor({ timeout: 15000 });
       await page.getByRole('heading', { name: /online now/i }).waitFor({ timeout: 15000 });
       const socialText = await page.locator('#root').innerText();
       if (/could not load social hub|impossible de charger le hub social/i.test(socialText)) {
