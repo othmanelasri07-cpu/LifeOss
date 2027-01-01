@@ -58,8 +58,6 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
       displayName: user.displayName || 'LifeOS user',
       photoURL: user.photoURL || '',
       xp: Math.max(0, Math.floor(xp)),
-      visibility,
-      allowRequests,
       updatedAt: serverTimestamp(),
     }, {merge:true}).catch(() => undefined);
   }, [user.uid, user.displayName, user.photoURL, username, xp]);
