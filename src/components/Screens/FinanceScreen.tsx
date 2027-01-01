@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, Plus, Target, Trash2, X } from 'lucide-react';
+import { Eye, EyeOff, Laptop, Plane, Plus, Shield, Target, Trash2, X } from 'lucide-react';
 import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { formatMoney, formatMonthHeading, formatPlainNumber, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
@@ -140,10 +140,18 @@ export function FinanceScreen({
           <div className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-2">
             {state.goals.map((goal) => {
               const percent = Math.min(100, Math.round(goal.target > 0 ? goal.saved / goal.target * 100 : 0));
+              const GoalIconComponent = goal.icon === 'laptop' ? Laptop : goal.icon === 'shield' ? Shield : goal.icon === 'plane' ? Plane : Target;
+              const goalTone = goal.color === 'blue'
+                ? { icon: 'bg-macaw-blue-tint text-macaw-blue-text', bar: 'bg-macaw-blue' }
+                : goal.color === 'purple'
+                  ? { icon: 'bg-beetle-purple-tint text-beetle-purple-text', bar: 'bg-beetle-purple' }
+                  : goal.color === 'green'
+                    ? { icon: 'bg-feather-green-tint text-feather-green-text', bar: 'bg-feather-green' }
+                    : { icon: 'bg-bee-gold-tint text-bee-gold-text', bar: 'bg-bee-gold' };
               return (
                 <article key={goal.id} className="flex w-[220px] shrink-0 snap-start flex-col gap-3 rounded-[20px] border-2 border-b-4 border-border-subtle bg-white p-4 dark:bg-slate-900">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-bee-gold-tint text-bee-gold-text"><Target className="h-5 w-5" /></span>
+                    <span className={`flex h-10 w-10 items-center justify-center rounded-full ${goalTone.icon}`}><GoalIconComponent className="h-5 w-5" /></span>
                     <span className="rounded-full bg-bee-gold-tint px-2.5 py-1 text-xs font-extrabold tabular-nums text-bee-gold-text">{percent}%</span>
                   </div>
                   <div className="min-w-0">
@@ -151,7 +159,7 @@ export function FinanceScreen({
                     <p className="mt-1 text-xs font-semibold text-on-surface-muted tabular-nums" dir="ltr">{showBalance ? `${formatPlainNumber(goal.saved, currency)} / ${formatMoney(goal.target, currency)}` : '••••••'}</p>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-surface-subtle">
-                    <div className="h-full rounded-full bg-bee-gold" style={{ width: `${percent}%` }} />
+                    <div className={`h-full rounded-full ${goalTone.bar}`} style={{ width: `${percent}%` }} />
                   </div>
                   <button type="button" onClick={() => { setTopUpTarget(goal); setTopUpInput('200'); }} className="min-h-[40px] w-full rounded-full border-b-4 border-bee-gold-edge bg-bee-gold px-3 py-2 text-xs font-extrabold text-on-surface">+ {t.topUp.replace(/^\+\s*/, '')}</button>
                 </article>
