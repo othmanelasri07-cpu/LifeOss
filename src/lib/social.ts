@@ -189,8 +189,11 @@ export function createSocialService(firestore: Firestore) {
 
   async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
     if (fromUid === to.uid) throw new Error('You cannot add yourself.');
-    const senderUsername = validateUsername(fromUsername);
     const targetUsername = validateUsername(to.username);
+    // The sender's own handle is not a reason to block an invite: take it from the
+    // public profile when the local value is missing or malformed.
+    const givenHandle = normalizeUsername(fromUsername);
+    const givenSenderUsername = /^[a-z0-9_]{3,20}$/.test(givenHandle) ? givenHandle : '';
     if (to.allowRequests === false) throw new Error('This user is not accepting friend requests.');
     const pendingRequests = await getFriendRequests(fromUid);
     if (pendingRequests.some((item) =>
@@ -209,6 +212,12 @@ export function createSocialService(firestore: Firestore) {
         transaction.get(friendshipRef),
         transaction.get(rateLimitRef),
       ]);
+      let senderUsername = givenSenderUsername;
+      if (!senderUsername) {
+        const senderSnap = await transaction.get(doc(firestore, 'publicProfiles', fromUid));
+        const profileHandle = normalizeUsername(String(senderSnap.data()?.username || ''));
+        senderUsername = /^[a-z0-9_]{3,20}$/.test(profileHandle) ? profileHandle : '';
+      }
       if (friendshipSnap.exists()) throw new Error('You are already friends.');
       if (requestSnap.exists() && requestSnap.data().status === 'pending') {
         throw new Error('A friend request is already pending.');
