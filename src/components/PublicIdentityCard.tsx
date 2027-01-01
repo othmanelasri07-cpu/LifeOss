@@ -14,12 +14,13 @@ const AVATARS = [
 interface PublicIdentityCardProps {
   userId: string;
   username: string;
+  displayName: string;
   photoURL: string;
   t: Translations;
   onSave: (username: string, avatar: string) => Promise<void>;
 }
 
-export function PublicIdentityCard({ userId, username, photoURL, t, onSave }: PublicIdentityCardProps) {
+export function PublicIdentityCard({ userId, username, displayName, photoURL, t, onSave }: PublicIdentityCardProps) {
   const [handle, setHandle] = useState(username);
   const [avatar, setAvatar] = useState(photoURL || AVATARS[0]);
   const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
@@ -63,15 +64,22 @@ export function PublicIdentityCard({ userId, username, photoURL, t, onSave }: Pu
 
   return (
     <section className="rounded-[22px] border-2 border-b-[4px] border-border-subtle bg-surface p-4 space-y-3">
-      <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-feather-green-text"/><h2 className="text-base font-extrabold text-on-surface">{t.socialYourUsername}</h2></div>
-      <p className="text-xs font-semibold text-on-surface-muted">{t.socialUsernameHelp}</p>
+      <div className="flex items-center gap-3">
+        <img src={avatar} alt="" className="h-14 w-14 shrink-0 rounded-2xl border-2 border-feather-green bg-feather-green-tint object-cover" />
+        <div className="min-w-0 flex-1">
+          <h2 className="truncate text-base font-extrabold text-on-surface">{displayName || username}</h2>
+          <p dir="ltr" className="truncate text-xs font-bold text-on-surface-muted">@{username}</p>
+          <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">{lang.startsWith('ar') ? 'مرئي للأصدقاء وفي لوحات الصدارة' : lang.startsWith('fr') ? 'Visible par vos amis et dans les classements' : 'Visible to friends & on leaderboards'}</p>
+        </div>
+        <ShieldCheck className="h-5 w-5 shrink-0 text-feather-green-text" />
+      </div>
       <div>
-        <p className="mb-2 text-[11px] font-extrabold tracking-wider text-on-surface-muted">{avatarLabel}</p>
+        <p className="mb-2 text-[11px] font-extrabold tracking-wider text-on-surface-muted">{lang.startsWith('ar') ? 'تغيير الصورة الرمزية' : lang.startsWith('fr') ? 'Changer l’avatar' : 'Change Avatar'}</p>
         <div className="grid grid-cols-5 gap-2">
           {AVATARS.map((src, index) => <button key={src} type="button" onClick={() => setAvatar(src)} aria-pressed={avatar === src} aria-label={avatarLabel + ' ' + (index + 1)} className={`aspect-square overflow-hidden rounded-2xl border-2 p-1 ${avatar === src ? 'border-feather-green bg-feather-green-tint' : 'border-border-subtle bg-surface-subtle'}`}><img src={src} alt="" className="h-full w-full rounded-xl object-cover"/></button>)}
         </div>
       </div>
-      <label className="block text-[11px] font-extrabold tracking-wider text-on-surface-muted" htmlFor="public-identity-username">{t.socialUsernameLabel}</label>
+      <label className="block text-[11px] font-extrabold tracking-wider text-on-surface-muted" htmlFor="public-identity-username">{lang.startsWith('ar') ? 'تغيير اسم المستخدم' : lang.startsWith('fr') ? 'Changer le nom d’utilisateur' : 'Change Username'}</label>
       <div className="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
         <span dir="ltr" className="font-extrabold text-on-surface-muted">@</span>
         <input id="public-identity-username" dir="ltr" value={handle} onChange={(event) => { setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0,20)); setMessage(''); }} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-extrabold text-on-surface outline-none"/>

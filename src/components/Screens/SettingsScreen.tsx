@@ -147,7 +147,7 @@ export function SettingsScreen({
           </div>
         </section>
 
-        {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
+        {user && <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
         {/* General */}
         <section className="space-y-2">

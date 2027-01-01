@@ -87,7 +87,7 @@ export function ProfileScreen({
         </button>
       </div>
 
-      {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
+      {user && <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
             {/* Sync / Account Hero Card */}
       <div className="lifeos-profile-hero rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
