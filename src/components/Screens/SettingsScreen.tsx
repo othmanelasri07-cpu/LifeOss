@@ -6,6 +6,7 @@ import {
   Download,
   Flame,
   Globe,
+  Lock as LockIcon,
   RotateCcw,
   Timer,
   User,
@@ -145,7 +146,8 @@ export function SettingsScreen({
           </div>
         </section>
 
-        {user && <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
+
+        <h2 className="pt-1 text-[15px] font-extrabold text-on-surface text-start px-1">{t.appSettingsSection}</h2>
 
         {/* General */}
         <section className="space-y-2">
@@ -374,6 +376,26 @@ export function SettingsScreen({
         </section>
           </div>
         </details>
+        {/* Social settings, behind the sign-in gate */}
+        <h2 className="pt-2 text-[15px] font-extrabold text-on-surface text-start px-1">{t.socialSettingsSection}</h2>
+        {user ? (
+          <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />
+        ) : (
+          <section className="rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface-subtle p-4 text-center">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface-muted">
+              <LockIcon className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="mt-2 text-[14px] font-extrabold text-on-surface">{t.socialSettingsLockedTitle}</p>
+            <p className="mt-1 text-[12px] font-semibold text-on-surface-muted">{t.socialSettingsLockedBody}</p>
+            <button
+              type="button"
+              onClick={() => onNavigate('auth')}
+              className="tactile-btn mt-3 min-h-[44px] w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge px-4 text-[14px] font-extrabold text-white"
+            >
+              {t.signInBtn}
+            </button>
+          </section>
+        )}
       </div>
 
       {/* Confirm Reset Modal */}

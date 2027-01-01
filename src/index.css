@@ -1543,7 +1543,7 @@ html.dark .lifeos-nav-pill {
 }
 
 /* Collapsing chrome: once the page has moved the header gives its padding back
-   and the page title steps down a size, so the content keeps the space. */
+   so the content keeps the space. The page title itself never changes size. */
 .lifeos-mobile-topbar {
   transition:
     padding var(--life-dur-move) var(--life-ease),
@@ -1553,19 +1553,6 @@ html.dark .lifeos-nav-pill {
 html.lifeos-scrolled .lifeos-mobile-topbar {
   padding-top: 6px;
   padding-bottom: 6px;
-}
-
-/* The title must never be caught mid-morph under the bar: the size change is
-   instant, so by the time the block reaches the header it is already the
-   collapsed size and simply scrolls beneath it like any other content. */
-main h1 {
-  transition: none;
-}
-
-html.lifeos-scrolled main h1 {
-  font-size: 21px;
-  line-height: 25px;
-  letter-spacing: -0.01em;
 }
 
 @media (prefers-reduced-motion: reduce) {

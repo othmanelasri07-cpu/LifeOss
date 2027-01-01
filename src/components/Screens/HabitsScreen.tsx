@@ -113,7 +113,7 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
                       <Flame className="w-3.5 h-3.5 text-fox-orange fill-fox-orange" />
                       <span className="text-[12px] font-extrabold text-fox-orange-text tabular-nums">
                         {habit.streak}
-                        {t.dayUnit === 'j' ? ' j' : ` ${habit.streak === 1 ? t.dayUnit : t.daysUnit}`}
+                        {` ${habit.streak === 1 ? t.dayUnit : t.daysUnit}`}
                       </span>
                     </div>
                   </div>

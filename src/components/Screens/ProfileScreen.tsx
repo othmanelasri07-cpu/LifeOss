@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
   ChevronRight,
@@ -56,6 +56,31 @@ export function ProfileScreen({
   onShowToast,
   syncError,
 }: ProfileScreenProps) {
+  // The version shown is the one stamped into this build, and "up to date" means
+  // the served index.html points at the same bundle this page is running.
+  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'current' | 'stale' | 'unknown'>('idle');
+
+  const checkForUpdate = async () => {
+    setUpdateState('checking');
+    try {
+      const res = await fetch(`/index.html?ts=${Date.now()}`, { cache: 'no-store' });
+      const html = await res.text();
+      const served = (html.match(/assets\/index-[\w-]+\.js/) || [])[0] || '';
+      const running = [...document.querySelectorAll('script[type="module"]')]
+        .map((el) => (el as HTMLScriptElement).getAttribute('src') || '')
+        .map((src) => (src.match(/assets\/index-[\w-]+\.js/) || [])[0] || '')
+        .find(Boolean) || '';
+      if (!served || !running) setUpdateState('unknown');
+      else setUpdateState(served === running ? 'current' : 'stale');
+    } catch {
+      setUpdateState('unknown');
+    }
+  };
+
+  useEffect(() => {
+    void checkForUpdate();
+  }, []);
+
   const { currency, language, dailyReminderTime, pushNotifications } = state.settings;
   const totalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() =>
@@ -167,7 +192,7 @@ export function ProfileScreen({
         <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Flame className="w-5 h-5 text-fox-orange fill-fox-orange mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
-            {state.stats.streak} j
+            {state.stats.streak} {state.stats.streak === 1 ? t.dayUnit : t.daysUnit}
           </p>
           <p className="text-[11px] font-bold text-fox-orange-text">{t.activeStreak}</p>
         </div>
@@ -361,17 +386,32 @@ export function ProfileScreen({
             </div>
             <div className="text-start">
               <div className="flex items-center gap-2">
-                <span className="text-[14px] font-extrabold text-on-surface">LifeOS v1.2.0</span>
-                <span className="rounded-full bg-feather-green-tint px-2 py-0.5 text-[11px] font-extrabold text-feather-green-text">
-                  {t.versionLatest}
-                </span>
+                <span className="text-[14px] font-extrabold text-on-surface">LifeOS v{__APP_VERSION__}</span>
+                <span className="text-[11px] font-bold text-on-surface-muted tabular-nums">{__BUILD_ID__}</span>
+                {updateState === 'stale' ? (
+                  <span className="rounded-full bg-bee-gold-tint px-2 py-0.5 text-[11px] font-extrabold text-bee-gold-text">{t.updateAvailable}</span>
+                ) : updateState === 'current' ? (
+                  <span className="rounded-full bg-feather-green-tint px-2 py-0.5 text-[11px] font-extrabold text-feather-green-text">{t.versionLatest}</span>
+                ) : null}
               </div>
-              <p className="text-[12px] font-semibold text-on-surface-muted">{t.upToDate}</p>
+              <p className="text-[12px] font-semibold text-on-surface-muted">
+                {updateState === 'checking'
+                  ? t.updateChecking
+                  : updateState === 'current'
+                    ? t.upToDate
+                    : updateState === 'stale'
+                      ? t.updateAvailableBody
+                      : t.updateCheckFailed}
+              </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => onShowToast(t.upToDateToast, 'blue')}
+            onClick={() => {
+              void checkForUpdate().then(() => {
+                if (updateState === 'stale') window.location.reload();
+              });
+            }}
             className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue-fill border-b-[3px] border-macaw-blue-fill-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
           >
             {t.checkBtn}

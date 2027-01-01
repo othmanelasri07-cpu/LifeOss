@@ -299,6 +299,8 @@
   syncWithGoogle: string; tagBill: string; tagPersonal: string; tagPlan: string;
   tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
   totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
+  updateAvailable: string; updateAvailableBody: string; updateChecking: string; updateCheckFailed: string;
+  appSettingsSection: string; socialSettingsSection: string; socialSettingsLockedTitle: string; socialSettingsLockedBody: string;
   weeklyXpMomentum: string; welcomeBack: string;
 
 }
@@ -683,6 +685,14 @@ export const TRANSLATIONS: Translations = {
   upToDate: 'Up to date',
   upToDateToast: 'Your app is up to date.',
   versionLatest: 'Latest version',
+  updateAvailable: 'Update ready',
+  updateAvailableBody: 'A newer build is live. Check to load it.',
+  updateChecking: 'Checking for updates…',
+  updateCheckFailed: 'Could not check for updates.',
+  appSettingsSection: 'App settings',
+  socialSettingsSection: 'Social settings',
+  socialSettingsLockedTitle: 'Sign in to open social settings',
+  socialSettingsLockedBody: 'Your username, avatar, privacy and social notifications belong to your LifeOS account.',
   weeklyXpMomentum: 'Weekly XP momentum',
   welcomeBack: 'Welcome back!',
 

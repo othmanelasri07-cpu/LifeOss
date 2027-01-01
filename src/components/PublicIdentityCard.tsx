@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Check, ShieldCheck } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, ImagePlus, ShieldCheck } from 'lucide-react';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
 import type { Translations } from '../i18n/translations';
@@ -36,6 +36,37 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
   const [allowRequests, setAllowRequests] = useState(true);
   const [allowChallenges, setAllowChallenges] = useState(true);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const [photoError, setPhotoError] = useState('');
+
+  // A photo from the device is scaled down to 256px and stored as a JPEG data
+  // URL, so it fits comfortably in the profile document and loads instantly.
+  const useOwnPhoto = (file: File) => {
+    setPhotoError('');
+    if (!file.type.startsWith('image/')) {
+      setPhotoError(lang.startsWith('ar') ? 'اختر صورة.' : lang.startsWith('fr') ? 'Choisissez une image.' : 'Pick an image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        setAvatar(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => setPhotoError(lang.startsWith('ar') ? 'تعذر قراءة الصورة.' : lang.startsWith('fr') ? 'Impossible de lire cette image.' : 'Could not read that image.');
+      img.src = String(reader.result || '');
+    };
+    reader.onerror = () => setPhotoError(lang.startsWith('ar') ? 'تعذر قراءة الصورة.' : lang.startsWith('fr') ? 'Impossible de lire cette image.' : 'Could not read that image.');
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => setHandle(username), [username]);
 
@@ -153,6 +184,27 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
         <div className="grid grid-cols-5 gap-2">
           {AVATARS.map((src, index) => <button key={src} type="button" onClick={() => setAvatar(src)} aria-pressed={avatar === src} aria-label={avatarLabel + ' ' + (index + 1)} className={`aspect-square overflow-hidden rounded-2xl border-2 p-1 ${avatar === src ? 'border-feather-green bg-feather-green-tint' : 'border-border-subtle bg-surface-subtle'}`}><img src={src} alt="" className="h-full w-full rounded-xl object-cover"/></button>)}
         </div>
+        <input
+          ref={photoInputRef}
+          type="file"
+          accept="image/*"
+          className="sr-only"
+          aria-label={lang.startsWith('ar') ? 'اختر صورة من جهازك' : lang.startsWith('fr') ? 'Choisir une photo sur votre appareil' : 'Choose a photo from your device'}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) useOwnPhoto(file);
+            event.target.value = '';
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => photoInputRef.current?.click()}
+          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-border-subtle bg-surface px-4 text-sm font-extrabold text-on-surface"
+        >
+          <ImagePlus className="h-4 w-4 text-feather-green-text" aria-hidden="true" />
+          {lang.startsWith('ar') ? 'استخدم صورة من جهازك' : lang.startsWith('fr') ? 'Utiliser une photo de votre appareil' : 'Use a photo from your device'}
+        </button>
+        {photoError && <p role="alert" className="mt-1 text-xs font-bold text-cardinal-red-text">{photoError}</p>}
       </div>
       <div className="border-t border-border-subtle pt-3">
         <h3 className="text-sm font-extrabold text-on-surface">{t.socialYourUsername}</h3>
