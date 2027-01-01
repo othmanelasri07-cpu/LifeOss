@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  Bell,
   ChevronRight,
   Clock,
   Download,
