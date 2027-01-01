@@ -11,7 +11,15 @@ const testServer = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--p
   shell: process.platform === 'win32',
 });
 
-async function captureComparison(context, name, designPath, appHash, openQuickAdd = false) {
+async function captureComparison(browser, name, designPath, appHash, storage = [], openQuickAdd = false) {
+  const context = await browser.newContext();
+  if (storage.length > 0) {
+    await context.addInitScript((items) => {
+      if (location.origin === 'http://127.0.0.1:4173') {
+        for (const [key, value] of items) localStorage.setItem(key, value);
+      }
+    }, storage);
+  }
   const comparison = await context.newPage();
   await comparison.setViewportSize({ width: 820, height: 900 });
   await comparison.setContent(`<!doctype html>
@@ -32,7 +40,7 @@ async function captureComparison(context, name, designPath, appHash, openQuickAd
   }
   await comparison.waitForTimeout(1200);
   await comparison.screenshot({ path: `artifacts/compare-${name}.png`, fullPage: true });
-  await comparison.close();
+  await context.close();
 }
 
 async function waitForServer(url, timeoutMs = 30000) {
@@ -73,7 +81,7 @@ async function waitForServer(url, timeoutMs = 30000) {
 
     // Verify the signed-out visitor is actually shown the auth screen.
     await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 10000 });
-    await captureComparison(page.context(), 'auth', 'stitch/sign_in_sign_up_1/code.html', 'today');
+    await captureComparison(browser, 'auth', 'stitch/sign_in_sign_up_1/code.html', 'today');
 
     // Forgot-password with an empty email must explain the required email format.
     await page.getByRole('button', { name: /forgot password/i }).click();
@@ -185,11 +193,12 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => { window.location.hash = 'today'; });
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 10000 });
-      await captureComparison(page.context(), 'today', 'stitch/today_dashboard_1/code.html', 'today');
-      await captureComparison(page.context(), 'finance', 'stitch/finance_1/code.html', 'finance');
-      await captureComparison(page.context(), 'plans', 'stitch/plans_reminders_1/code.html', 'plans');
-      await captureComparison(page.context(), 'habits', 'stitch/habits_1/code.html', 'habits');
-      await captureComparison(page.context(), 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', true);
+      const guestStorage = await page.evaluate(() => Object.entries(localStorage));
+      await captureComparison(browser, 'today', 'stitch/today_dashboard_1/code.html', 'today', guestStorage);
+      await captureComparison(browser, 'finance', 'stitch/finance_1/code.html', 'finance', guestStorage);
+      await captureComparison(browser, 'plans', 'stitch/plans_reminders_1/code.html', 'plans', guestStorage);
+      await captureComparison(browser, 'habits', 'stitch/habits_1/code.html', 'habits', guestStorage);
+      await captureComparison(browser, 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', guestStorage, true);
     }
 
     // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
