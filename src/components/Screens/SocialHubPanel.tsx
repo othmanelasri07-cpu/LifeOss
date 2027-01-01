@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { SocialProfile } from '../../lib/social';
@@ -9,7 +9,8 @@ import { db } from '../../lib/firebase';
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
-type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; createdAt?: unknown };
+type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; cheers?: string[]; createdAt?: unknown };
+type ActivityComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
 type SocialNotification = { id: string; type: string; fromUid?: string; targetId?: string; read: boolean; createdAt?: unknown };
 const timestampMs = (value: unknown) => {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
@@ -48,6 +49,10 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
   const [commentDraft, setCommentDraft] = useState('');
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
+  const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
+  const [activityComments, setActivityComments] = useState<ActivityComment[]>([]);
+  const [activityCommentsLoading, setActivityCommentsLoading] = useState(false);
+  const [activityCommentDraft, setActivityCommentDraft] = useState('');
   const [notifications, setNotifications] = useState<SocialNotification[]>([]);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [notificationsError, setNotificationsError] = useState(false);
@@ -81,6 +86,37 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
       setNotificationsLoading(false);
     }, () => { setNotificationsError(true); setNotificationsLoading(false); onShowToast(t.error, 'red'); });
   }, [user.uid, onShowToast, t.error]);
+
+  useEffect(() => {
+    if (!db || !selectedActivity) { setActivityComments([]); return; }
+    setActivityCommentsLoading(true);
+    const commentsQuery = query(collection(db, 'users', selectedActivity.ownerUid, 'activityEvents', selectedActivity.id, 'comments'), orderBy('createdAt', 'asc'), limit(100));
+    return onSnapshot(commentsQuery, (snapshot) => {
+      setActivityComments(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as ActivityComment)));
+      setActivityCommentsLoading(false);
+    }, () => { setActivityCommentsLoading(false); onShowToast(t.error, 'red'); });
+  }, [selectedActivity?.ownerUid, selectedActivity?.id, onShowToast, t.error]);
+
+  const toggleCheer = async (item: ActivityItem) => {
+    if (!db || item.ownerUid === user.uid || (item.cheers || []).includes(user.uid)) return;
+    try {
+      await updateDoc(doc(db, 'users', item.ownerUid, 'activityEvents', item.id), { cheers: arrayUnion(user.uid) });
+    } catch { onShowToast(t.error, 'red'); }
+  };
+
+  const postActivityComment = async () => {
+    if (!db || !selectedActivity || !activityCommentDraft.trim()) return;
+    try {
+      await addDoc(collection(db, 'users', selectedActivity.ownerUid, 'activityEvents', selectedActivity.id, 'comments'), {
+        authorUid: user.uid,
+        authorName: '@' + username,
+        body: activityCommentDraft.trim().slice(0, 500),
+        createdAt: serverTimestamp(),
+      });
+      setActivityCommentDraft('');
+      onShowToast(t.commentSent, 'green');
+    } catch { onShowToast(t.error, 'red'); }
+  };
 
   const markNotificationRead = async (notification: SocialNotification) => {
     if (!db || notification.read) return;
@@ -236,12 +272,26 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
             habit_completed: lang==='ar'?'أكمل عادة':lang==='fr'?'a terminé une habitude':'completed a habit',
           };
           const date = timestampMs(item.createdAt) ? new Date(timestampMs(item.createdAt)).toLocaleString(lang==='ar'?'ar':lang==='fr'?'fr':'en',{dateStyle:'medium',timeStyle:'short'}) : '';
-          return <article key={item.ownerUid+'_'+item.id} className="flex items-start gap-3 rounded-2xl bg-surface-subtle p-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green"><Activity className="h-4 w-4"/></span>
-            <div className="min-w-0 flex-1"><p dir="ltr" className="text-sm font-extrabold text-on-surface">{item.actorName.startsWith('@') ? item.actorName : '@' + item.actorName}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{labels[item.type] || item.title}</p>{date&&<time className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{date}</time>}</div>
+          return <article key={item.ownerUid+'_'+item.id} className="rounded-2xl bg-surface-subtle p-3">
+            <div className="flex items-start gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green"><Activity className="h-4 w-4"/></span>
+              <div className="min-w-0 flex-1"><p dir="ltr" className="text-sm font-extrabold text-on-surface">{item.actorName.startsWith('@') ? item.actorName : '@' + item.actorName}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{labels[item.type] || item.title}</p>{date&&<time className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{date}</time>}</div>
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
+              <button type="button" disabled={item.ownerUid===user.uid || (item.cheers||[]).includes(user.uid)} onClick={()=>void toggleCheer(item)} className={`flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold ${(item.cheers||[]).includes(user.uid)?'bg-feather-green-tint text-feather-green-text':'border border-border-subtle text-on-surface'} disabled:opacity-70`}>👏 {lang==='ar'?'تشجيع':lang==='fr'?'Encourager':'Cheer'} <span className="tabular-nums">{item.cheers?.length||0}</span></button>
+              <button type="button" onClick={()=>setSelectedActivity(item)} className="flex min-h-9 items-center gap-1.5 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface"><MessageCircle className="h-3.5 w-3.5"/>{lang==='ar'?'التعليقات':lang==='fr'?'Commentaires':'Comments'}</button>
+            </div>
           </article>;
         })}
       </div>}
+    </section>}
+
+    {tab==='activity' && selectedActivity && <section className={card}>
+      <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><MessageCircle className="h-5 w-5 text-feather-green"/>{t.details}</h2><button type="button" onClick={()=>setSelectedActivity(null)} className={button+' border border-border-subtle text-on-surface'}>{t.close}</button></div>
+      <p dir="ltr" className="mt-2 text-sm font-extrabold text-on-surface">{selectedActivity.actorName.startsWith('@')?selectedActivity.actorName:'@'+selectedActivity.actorName}</p>
+      <p className="mt-1 text-xs font-semibold text-on-surface-muted">{selectedActivity.title}</p>
+      {activityCommentsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : activityComments.length===0 ? <div className="mt-3"><SocialState variant="empty" compact title={t.noComments}/></div> : <div className="mt-3 max-h-56 space-y-2 overflow-y-auto">{activityComments.map(comment=><article key={comment.id} className="rounded-xl bg-surface-subtle p-3"><p dir="ltr" className="text-xs font-extrabold text-on-surface">{comment.authorName}</p><p className="mt-1 break-words text-sm font-semibold text-on-surface-muted">{comment.body}</p></article>)}</div>}
+      <div className="mt-3 flex items-end gap-2"><textarea value={activityCommentDraft} onChange={event=>setActivityCommentDraft(event.target.value)} maxLength={500} rows={2} placeholder={t.writeComment} className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-border-subtle bg-surface-subtle p-3 text-sm font-semibold text-on-surface"/><button type="button" disabled={!activityCommentDraft.trim()} onClick={()=>void postActivityComment()} className={button+' bg-feather-green text-white'}>{t.sendComment}</button></div>
     </section>}
 
     {tab==='activity' && <section className={card}>
