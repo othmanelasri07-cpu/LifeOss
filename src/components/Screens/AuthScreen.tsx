@@ -35,7 +35,20 @@ export function AuthScreen({
   onEmailSignUp,
   onForgotPassword,
 }: AuthScreenProps) {
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin');
+  // 'landing' is the choice screen; the form is one step behind it.
+  const [mode, setMode] = useState<'landing' | 'signin' | 'signup'>('landing');
+  const [lastUsed, setLastUsed] = useState<'google' | 'email' | null>(() => {
+    try {
+      const v = window.localStorage.getItem('lifeos-auth-last');
+      return v === 'google' || v === 'email' ? v : null;
+    } catch {
+      return null;
+    }
+  });
+  const rememberMethod = (m: 'google' | 'email') => {
+    setLastUsed(m);
+    try { window.localStorage.setItem('lifeos-auth-last', m); } catch { /* private mode */ }
+  };
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -93,7 +106,7 @@ export function AuthScreen({
 
   return (
     <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-start md:justify-center pt-safe pb-safe">
-      <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
+      <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto flex-1 flex flex-col">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
           {(
@@ -124,44 +137,44 @@ export function AuthScreen({
             <BrandLogo size={34} />
           </div>
           <h1 className="text-[24px] sm:text-[28px] leading-[30px] sm:leading-[34px] font-extrabold text-on-surface tracking-tight pt-0.5">
-            {mode === 'signin' ? t.welcomeBack : t.createAccountTitle}
+            {mode === 'signup' ? t.createAccountTitle : t.welcomeBack}
           </h1>
           <p className="text-[13px] font-semibold text-on-surface-muted max-w-[300px] mx-auto leading-snug">
             {t.authSubtitle(streak)}
           </p>
         </div>
 
-        {/* Segmented tabs */}
-        <div className="grid grid-cols-2 rounded-full border-2 border-border-subtle bg-surface-subtle p-1 mb-3.5">
-          <button
-            type="button"
-            onClick={() => {
-              setMode('signin');
-              setLocalAuthMessage(null);
-              setLocalAuthIsSuccess(false);
-              onClearError();
-            }}
-            className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
-              mode === 'signin' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
-            }`}
-          >
-            {t.signInTab}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('signup');
-              setLocalAuthMessage(null);
-              setLocalAuthIsSuccess(false);
-              onClearError();
-            }}
-            className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
-              mode === 'signup' ? 'bg-feather-green-fill text-white' : 'text-on-surface-muted'
-            }`}
-          >
-            {t.signUpTab}
-          </button>
-        </div>
+        {mode === 'landing' && (
+          <div className="flex flex-1 flex-col">
+            <div className="flex flex-1 items-center justify-center py-2">
+              <img src="/art/auth-hero-light.svg" alt="" aria-hidden="true" className="w-full max-w-[320px] dark:hidden" />
+              <img src="/art/auth-hero-dark.svg" alt="" aria-hidden="true" className="hidden w-full max-w-[320px] dark:block" />
+            </div>
+            <div className="mt-auto space-y-2.5 pb-1">
+              <button
+                type="button"
+                onClick={() => { rememberMethod('google'); void handleGoogle(); }}
+                disabled={authLoading}
+                className="tactile-btn relative w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[15px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
+              >
+                {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <><GoogleGlyph /><span>{t.continueWithGoogle}</span></>}
+                {lastUsed === 'google' && (
+                  <span className="absolute end-2 top-2 rounded-full bg-feather-green-tint px-2 py-0.5 text-[10px] font-extrabold text-feather-green-text">Last used</span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => { rememberMethod('email'); setMode('signin'); }}
+                className="tactile-btn relative w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-surface-subtle py-3.5 text-[15px] font-extrabold text-on-surface flex items-center justify-center gap-2 min-h-[52px]"
+              >
+                <span>{t.emailLabel}</span>
+                {lastUsed === 'email' && (
+                  <span className="absolute end-2 top-2 rounded-full bg-feather-green-tint px-2 py-0.5 text-[10px] font-extrabold text-feather-green-text">Last used</span>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Notice if Firebase env vars aren't filled yet */}
         {!isFirebaseConfigured && (
@@ -187,6 +200,8 @@ export function AuthScreen({
           </div>
         )}
 
+        {mode !== 'landing' && (<>
+        <button type="button" onClick={() => { setMode('landing'); onClearError(); }} className="mb-2 self-start text-[13px] font-extrabold text-macaw-blue-text">← Back</button>
         <form onSubmit={handleSubmit} noValidate className="space-y-2.5 text-start">
           {mode === 'signup' && (
             <label className="block space-y-1">
@@ -256,6 +271,13 @@ export function AuthScreen({
           >
             {authLoading ? <LoaderCircle className="w-5 h-5 mx-auto animate-spin" aria-hidden="true" /> : (mode === 'signin' ? t.signInTab : t.signUpTab)}
           </button>
+          <button
+            type="button"
+            onClick={() => { setMode(mode === 'signin' ? 'signup' : 'signin'); setLocalAuthMessage(null); onClearError(); }}
+            className="w-full pt-1 text-center text-[13px] font-extrabold text-macaw-blue-text"
+          >
+            {mode === 'signin' ? t.createAccountTitle : t.signInTab}
+          </button>
         </form>
 
         {/* OR divider */}
@@ -273,6 +295,7 @@ export function AuthScreen({
         >
           {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <><GoogleGlyph /><span>{t.continueWithGoogle}</span></>}
         </button>
+        </>)}
       </div>
 
       <p className="pt-3 text-center text-[13px] font-semibold text-on-surface-muted">
