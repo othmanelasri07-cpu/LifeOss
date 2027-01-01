@@ -1,5 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from 'firebase/app-check';
 import {
   connectAuthEmulator,
   getAuth,
@@ -50,17 +50,17 @@ let googleProvider: GoogleAuthProvider | null = null;
 
 if (isFirebaseConfigured) {
   app = getApps().find((candidate) => candidate.name === '[DEFAULT]') || initializeApp(activeFirebaseConfig);
-  const recaptchaSiteKey = runtimeEnvironment?.VITE_RECAPTCHA_V3_SITE_KEY;
+  const recaptchaSiteKey = runtimeEnvironment?.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY;
   const appCheckDebug = runtimeEnvironment?.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN === 'true';
   if (!useFirebaseEmulators && !recaptchaSiteKey) {
-    console.warn('[LifeOS] App Check is not initialized. Set VITE_RECAPTCHA_V3_SITE_KEY and register the matching reCAPTCHA v3 secret in Firebase Console before enabling enforcement.');
+    console.warn('[LifeOS] App Check is not initialized. Set VITE_RECAPTCHA_ENTERPRISE_SITE_KEY and register the matching reCAPTCHA Enterprise site key in Firebase Console before enabling enforcement.');
   }
   if (!useFirebaseEmulators && recaptchaSiteKey) {
     if (appCheckDebug && typeof window !== 'undefined') {
       (globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     }
     appCheck = initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+      provider: new ReCaptchaEnterpriseProvider(recaptchaSiteKey),
       isTokenAutoRefreshEnabled: true,
     });
   }
