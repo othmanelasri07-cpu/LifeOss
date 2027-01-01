@@ -58,6 +58,7 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Add a reusable Public Identity editor to both Profile and Settings, including avatar selection and live username availability.
 - [x] Add a persisted streak-freeze count (new accounts start with one) and show its indicator on the Habits screen.
 - [x] Keep the guest onboarding skip path working while requiring identity setup for signed-in new accounts.
+- [x] Wire the actual four-step tutorial after new-account identity setup: Habits, Plans, Finance + Quick Add, and Social + Friends; persist tutorial completion separately.
 - [x] Create shared SocialState loading / empty / error UI and reuse it across social views.
 - [x] Add real-time cheers, live comment counts, and a dedicated activity detail/comments view for friends' activity events.
 - [x] Add Block User directly to the public profile view and remove an existing friendship when blocking.
