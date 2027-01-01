@@ -124,7 +124,7 @@ export function TodayScreen({
             type="button"
             onClick={onDismissGuestBanner}
             aria-label={t.close}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 dark:hover:bg-slate-700 shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 dark:hover:bg-slate-700 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -313,7 +313,7 @@ export function TodayScreen({
           <button
             type="button"
             onClick={() => onNavigate('habits')}
-            className="flex items-center gap-1 text-[13px] font-extrabold text-feather-green-text"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 px-2 text-[13px] font-extrabold text-feather-green-text"
           >
             <span>{t.allHabitsLink}</span>
             <ArrowIcon className="w-3.5 h-3.5" />
@@ -325,7 +325,7 @@ export function TodayScreen({
             <button
               type="button"
               onClick={() => onOpenQuickAdd('habit')}
-              className="text-[13px] font-extrabold text-beetle-purple-text"
+              className="min-h-[44px] min-w-[44px] rounded-full px-3 text-[13px] font-extrabold text-beetle-purple-text"
             >
               {t.createNewHabit}
             </button>

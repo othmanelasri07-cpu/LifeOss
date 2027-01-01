@@ -56,60 +56,60 @@ colors:
 
 ## Typography
 
-LifeOS uses **Inter** (closest Google Font match to Apple's SF Pro, which is unavailable on Google Fonts) in bold weights (600–800) across headings, button labels, and UI copy for a crisp iOS-native feel, paired with **Source Code Pro** for monospace figures when needed. All currency amounts, percentages, and timers use `tabular-nums`.
+LifeOS uses **Nunito** (closest Google Font match to Apple's SF Pro, which is unavailable on Google Fonts) in bold weights (600–800) across headings, button labels, and UI copy for a crisp iOS-native feel, paired with **Source Code Pro** for monospace figures when needed. All currency amounts, percentages, and timers use `tabular-nums`.
 
 ```yaml
 typography:
   display-lg:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 36px
     fontWeight: 800
     lineHeight: 42px
     letterSpacing: -0.6px
   display-lg-mobile:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 28px
     fontWeight: 800
     lineHeight: 34px
     letterSpacing: -0.4px
   headline-lg:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 24px
     fontWeight: 800
     lineHeight: 30px
     letterSpacing: -0.3px
   headline-md:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 20px
     fontWeight: 800
     lineHeight: 26px
     letterSpacing: -0.2px
   title-md:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 17px
     fontWeight: 700
     lineHeight: 22px
     letterSpacing: -0.1px
   body-lg:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 24px
     letterSpacing: 0px
   body-md:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 14px
     fontWeight: 600
     lineHeight: 20px
     letterSpacing: 0px
   label-lg:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 15px
     fontWeight: 800
     lineHeight: 20px
     letterSpacing: 0px
   label-sm:
-    fontFamily: "Inter"
+    fontFamily: "Nunito"
     fontSize: 12px
     fontWeight: 700
     lineHeight: 16px
@@ -160,7 +160,7 @@ rounded:
 
 ## Motion & Micro-interaction
 
-Interactions feel snappy and rewarding. Button presses compress down `2px` in `80ms`; checkboxes and habit check-ins pop with a quick scale bounce; bottom sheets slide up smoothly in `220ms`. Respect `prefers-reduced-motion`.
+Nunitoactions feel snappy and rewarding. Button presses compress down `2px` in `80ms`; checkboxes and habit check-ins pop with a quick scale bounce; bottom sheets slide up smoothly in `220ms`. Respect `prefers-reduced-motion`.
 
 ```yaml
 motion:

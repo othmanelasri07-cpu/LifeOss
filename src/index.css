@@ -5,7 +5,7 @@
 @layer base {
   :root {
     color-scheme: light;
-    --life-app-surface: #ffffff;
+    --life-app-surface: #f7f7f7;
     --life-surface: #ffffff;
     --life-surface-subtle: #f7f7f7;
     --life-border-subtle: #e5e5e5;
@@ -22,7 +22,7 @@
   html {
     font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    background-color: #f2f4f2;
+    background-color: var(--life-app-surface);
   }
 
   html[dir='rtl'] {
@@ -1382,4 +1382,9 @@ html.dark .border-gray-200 {
 html.dark .liquid-glass-bar {
   background: rgba(27, 42, 50, 0.86);
   border-color: rgba(43, 59, 69, 0.9);
+}
+
+/* Today screen controls meet the 44px minimum touch target without enlarging their icon artwork. */
+@media (max-width: 767.98px) {
+  .lifeos-today-screen button { min-height: 44px; min-width: 44px; }
 }

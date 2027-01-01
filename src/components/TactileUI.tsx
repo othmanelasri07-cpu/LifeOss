@@ -61,7 +61,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
       <button
         type="button"
         onClick={onBrandClick}
-        className="liquid-glass-interactive inline-flex items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
+        className="liquid-glass-interactive inline-flex items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
         aria-label="LifeOS"
       >
         <BrandLogo size={22} />
@@ -72,7 +72,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
+          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
           aria-label="Streak"
         >
           <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
@@ -82,7 +82,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
+          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
           aria-label="XP"
         >
           <Star className="w-4 h-4 text-bee-gold-edge fill-bee-gold" />
@@ -94,7 +94,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onSyncClick}
-          className={`liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 text-[12px] font-extrabold min-h-[36px] ${
+          className={`liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 text-[12px] font-extrabold min-h-[44px] ${
             isSynced
               ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text hover:bg-feather-green-tint/80'
               : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text hover:bg-macaw-blue-tint/80'

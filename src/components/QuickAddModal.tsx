@@ -203,7 +203,7 @@ export function QuickAddModal({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="w-10 h-10 rounded-full border-2 border-border-subtle bg-surface-subtle flex items-center justify-center text-on-surface-muted"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border-2 border-border-subtle bg-surface-subtle flex items-center justify-center text-on-surface-muted"
           >
             <X className="w-4 h-4" />
           </button>
@@ -217,7 +217,7 @@ export function QuickAddModal({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="tactile-btn w-9 h-9 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface-muted"
+            className="tactile-btn w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface-muted"
           >
             <X className="w-4 h-4" />
           </button>
