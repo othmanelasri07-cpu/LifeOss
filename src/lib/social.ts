@@ -39,6 +39,12 @@ function requireDb() {
   return db;
 }
 
+export async function isUsernameAvailable(value: string, currentUid: string) {
+  const username = validateUsername(value);
+  const snapshot = await getDoc(doc(requireDb(), 'usernames', username));
+  return !snapshot.exists() || snapshot.data().uid === currentUid;
+}
+
 export function normalizeUsername(value: string) {
   return value.trim().replace(/^@/, '').toLowerCase();
 }
