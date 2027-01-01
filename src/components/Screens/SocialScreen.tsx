@@ -77,15 +77,13 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
 
   useEffect(() => { void refresh(true); }, [refresh]);
 
-  // Keep the open Friends screen fresh when requests arrive elsewhere or the tab regains focus.
+  // Refresh on focus/visibility only; avoid background Firestore polling on the Spark plan.
   useEffect(() => {
     if (!user) return;
     const refreshOnFocus = () => { if (document.visibilityState === 'visible') void refresh(); };
-    const interval = window.setInterval(() => void refresh(), 20_000);
     window.addEventListener('focus', refreshOnFocus);
     document.addEventListener('visibilitychange', refreshOnFocus);
     return () => {
-      window.clearInterval(interval);
       window.removeEventListener('focus', refreshOnFocus);
       document.removeEventListener('visibilitychange', refreshOnFocus);
     };
