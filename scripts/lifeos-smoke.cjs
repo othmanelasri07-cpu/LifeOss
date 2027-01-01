@@ -11,7 +11,7 @@ const testServer = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--p
   shell: process.platform === 'win32',
 });
 
-async function captureComparison(browser, name, designPath, appHash, storage = [], openQuickAdd = false) {
+async function captureComparison(browser, name, designPath, appHash, storage = [], openQuickAdd = false, credentials = null) {
   const context = await browser.newContext();
   if (storage.length > 0) {
     await context.addInitScript((items) => {
@@ -21,6 +21,8 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
     }, storage);
   }
   const comparison = await context.newPage();
+  const comparisonConsoleErrors = [];
+  comparison.on('console', (message) => { if (message.type() === 'error') comparisonConsoleErrors.push(message.text()); });
   await comparison.setViewportSize({ width: 820, height: 900 });
   await comparison.setContent(`<!doctype html>
     <html><head><style>
@@ -34,9 +36,27 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
     </main></body></html>`);
   await comparison.frameLocator('iframe.design').locator('body').waitFor({ timeout: 20000 });
   await comparison.frameLocator('iframe.app').locator('#root > *').first().waitFor({ timeout: 20000 });
+  const appFrame = comparison.frameLocator('iframe.app');
+  if (credentials) {
+    await appFrame.getByLabel(/email/i).fill(credentials.email);
+    await appFrame.getByLabel('Password', { exact: true }).fill(credentials.password);
+    await appFrame.locator('form').getByRole('button', { name: /sign in/i }).click();
+    await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
+    await appFrame.locator('body').evaluate((hash) => { window.location.hash = hash; }, appHash);
+    const expectedHeading = appHash === 'social' ? /lifeos community/i : appHash === 'profile' ? /profile/i : /settings/i;
+    await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
+    if (appHash === 'social') {
+      const socialText = await appFrame.locator('body').innerText();
+      if (/could not load social hub|impossible de charger le hub social/i.test(socialText)) {
+        throw new Error('Signed-in social hub displayed a load-error toast in the comparison browser.');
+      }
+      const permissionErrors = comparisonConsoleErrors.filter((message) => /missing or insufficient permissions|permission-denied/i.test(message));
+      if (permissionErrors.length) throw new Error('Signed-in social hub console permission errors: ' + permissionErrors.join(' | '));
+    }
+  }
   if (openQuickAdd) {
-    await comparison.frameLocator('iframe.app').getByRole('button', { name: 'Quick Add' }).click();
-    await comparison.frameLocator('iframe.app').getByRole('dialog').waitFor({ timeout: 10000 });
+    await appFrame.getByRole('button', { name: 'Quick Add' }).click();
+    await appFrame.getByRole('dialog').waitFor({ timeout: 10000 });
   }
   await comparison.waitForTimeout(1200);
   await comparison.screenshot({ path: `artifacts/compare-${name}.png`, fullPage: true });
@@ -67,7 +87,9 @@ async function waitForServer(url, timeoutMs = 30000) {
     page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     fs.mkdirSync('artifacts', { recursive: true });
     const pageErrors = [];
+    const consoleErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => { if (message.type() === 'error') consoleErrors.push(message.text()); });
 
     await page.goto(url, { waitUntil: 'networkidle' });
     await page.waitForSelector('#root > *', { timeout: 15000 });
@@ -199,6 +221,12 @@ async function waitForServer(url, timeoutMs = 30000) {
       await captureComparison(browser, 'plans', 'stitch/plans_reminders_1/code.html', 'plans', guestStorage);
       await captureComparison(browser, 'habits', 'stitch/habits_1/code.html', 'habits', guestStorage);
       await captureComparison(browser, 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', guestStorage, true);
+      if (process.env.LIFEOS_USE_FIREBASE_EMULATORS === 'true') {
+        const emulatorAccount = { email: 'alice@lifeos.test', password: 'test-password-123' };
+        await captureComparison(browser, 'profile', 'stitch/profile_settings_1/code.html', 'profile', [], false, emulatorAccount);
+        await captureComparison(browser, 'settings', 'stitch/settings_1/code.html', 'settings', [], false, emulatorAccount);
+        await captureComparison(browser, 'social', 'stitch/social_home_1/code.html', 'social', [], false, emulatorAccount);
+      }
     }
 
     // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
@@ -417,6 +445,27 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: /^light$/i }).click();
     await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
 
+    // Verify the signed-in Social hub against Auth + Firestore emulators, not production.
+    if (process.env.LIFEOS_USE_FIREBASE_EMULATORS === 'true') {
+      await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+      await page.reload({ waitUntil: 'networkidle' });
+      await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 15000 });
+      await page.getByLabel(/email/i).fill('alice@lifeos.test');
+      await page.getByLabel('Password', { exact: true }).fill('test-password-123');
+      await page.locator('form').getByRole('button', { name: /sign in/i }).click();
+      await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
+      await page.evaluate(() => { window.location.hash = 'social'; });
+      await page.getByRole('heading', { name: /lifeos community/i }).waitFor({ timeout: 15000 });
+      await page.getByRole('heading', { name: /online now/i }).waitFor({ timeout: 15000 });
+      const socialText = await page.locator('#root').innerText();
+      if (/could not load social hub|impossible de charger le hub social/i.test(socialText)) {
+        throw new Error('Signed-in social hub displayed a load-error toast.');
+      }
+      const permissionErrors = consoleErrors.filter((message) => /missing or insufficient permissions|permission-denied/i.test(message));
+      if (permissionErrors.length) throw new Error('Signed-in social hub console permission errors: ' + permissionErrors.join(' | '));
+      await page.screenshot({ path: 'artifacts/social-signed-in-390.png', fullPage: true });
+    }
+
     // Force a real render-time exception and verify the production ErrorBoundary fallback.
     const boundaryPage = await browser.newPage();
     const boundaryErrors = [];
@@ -431,7 +480,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await boundaryPage.close();
 
     if (pageErrors.length) throw new Error('Browser runtime errors: ' + pageErrors.join(' | '));
-    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, desktop and mobile Quick Add, mobile 360px screen fit in English, Arabic RTL and dark theme, habit toast, task completion, and ErrorBoundary passed.\n');
+    process.stdout.write('LifeOS smoke test passed: auth routing and validation, guest onboarding, all screens, RTL, dark mode, mobile Quick Add, 320/360/390/414px screen fit and side-by-side Stitch comparisons in English, Arabic RTL and dark theme, habit toast, task completion, and ErrorBoundary passed.\n');
   } catch (error) {
     if (page) {
       const rootText = await page.locator('#root').innerText().catch(() => '<unavailable>');

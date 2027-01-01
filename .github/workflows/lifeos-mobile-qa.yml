@@ -59,7 +59,7 @@ jobs:
           }
           EOF
           trap 'rm -f firebase.emulators.json' EXIT
-          npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "LIFEOS_USE_FIREBASE_EMULATORS=true node --experimental-strip-types scripts/lifeos-social-emulator-test.mjs && npm test"
+          npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "export LIFEOS_USE_FIREBASE_EMULATORS=true; node --experimental-strip-types scripts/lifeos-social-emulator-test.mjs && npm test"
       - name: Upload mobile screen screenshots
         if: always()
         uses: actions/upload-artifact@v4
