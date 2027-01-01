@@ -52,6 +52,7 @@ async function run() {
     createPublicProfile(alice, 'alice_test'),
     createPublicProfile(bob, 'bob_test'),
     createPublicProfile(charlie, 'charlie_test'),
+    createPublicProfile(dave, 'dave_test'),
   ]);
 
   await assert.rejects(
@@ -397,7 +398,16 @@ async function run() {
     deleteDoc(doc(bob.db, 'socialChallenges', 'challenge-valid')),
     'A non-creator cannot delete a challenge',
   );
-  // Keep the valid challenge as a fixture for the signed-in Social home visual comparison.
+  // Seed realistic incoming requests and challenge progress for the signed-in Social home visual comparison.
+  await dave.social.sendFriendRequest(dave.uid, {
+    uid: alice.uid, username: 'alice_test', displayName: 'ALICE', photoURL: aliceAvatar,
+  }, 'dave_test');
+  await updateDoc(challengeRef, {
+    title: 'Morning Hydration Sprint',
+    description: 'Build a steady morning routine over seven days.',
+    progress: { [alice.uid]: 5, [bob.uid]: 6 },
+    updatedAt: serverTimestamp(),
+  });
 
   process.stdout.write('Social emulator tests passed: username claims, search, friend requests, cooldown, privacy settings, blocks, challenge membership/progress, and owner isolation.\\n');
 }
