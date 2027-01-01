@@ -82,7 +82,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await desktopSidebar.waitFor({ state: 'visible', timeout: 5000 });
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       const sidebarDarkBackground = await desktopSidebar.evaluate((element) => getComputedStyle(element).backgroundColor);
-      if (sidebarDarkBackground !== 'rgb(15, 25, 30)') {
+      if (sidebarDarkBackground !== 'rgb(27, 42, 50)') {
         throw new Error('Desktop sidebar did not adopt the dark app-shell surface: ' + sidebarDarkBackground);
       }
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
