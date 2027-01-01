@@ -180,7 +180,17 @@ export default function App() {
     ? app.user.displayName || app.user.email || app.state.profile.username || app.t.guestLabel
     : app.t.guestLabel;
 
-  // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
+  // A restored session must never flash the sign-in screen: hold the first paint
+  // until Firebase has answered whether there is a user, and until the profile is
+  // loaded. useLifeOS caps both waits with its own fallback timer.
+  if (app.authLoading || !app.profileReady) {
+    return (
+      <div className="flex h-[100dvh] min-h-[100dvh] w-full flex-col items-center justify-center gap-4 bg-white dark:bg-[#131F24]">
+        <img src="/logo.png" alt="" className="h-14 w-14 rounded-2xl" />
+        <div aria-label="Loading" role="status" className="h-9 w-9 animate-spin rounded-full border-[3px] border-feather-green-tint border-t-feather-green-fill" />
+      </div>
+    );
+  }
 
   return (
     <div className="h-[100dvh] min-h-[100dvh] overflow-hidden bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full md:h-auto md:overflow-visible">

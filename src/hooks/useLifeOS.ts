@@ -227,21 +227,24 @@ export function useLifeOS() {
       setProfileReady(false);
       try {
         const userRef = doc(firestore, 'users', firebaseUser.uid);
-        const userSnap = await getDoc(userRef);
         const currentState = stateRef.current;
         const guestHasData = guestSessionRef.current &&
           (currentState.transactions.length > 0 || currentState.goals.length > 0 || currentState.tasks.length > 0 || currentState.habits.length > 0);
+        // One round trip instead of two: the profile document and the four
+        // collections are requested together, which is where boot time was going.
+        const collectionsPromise = guestHasData ? null : Promise.all([
+          getDocs(collection(firestore, 'users', firebaseUser.uid, 'transactions')),
+          getDocs(collection(firestore, 'users', firebaseUser.uid, 'goals')),
+          getDocs(collection(firestore, 'users', firebaseUser.uid, 'tasks')),
+          getDocs(collection(firestore, 'users', firebaseUser.uid, 'habits')),
+        ]);
+        const userSnap = await getDoc(userRef);
         if (guestHasData) {
           cloudSyncEnabledRef.current = false;
           setShowMergePrompt(true);
         } else {
           cloudSyncEnabledRef.current = true;
-          const [txSnap, goalSnap, taskSnap, habitSnap] = await Promise.all([
-            getDocs(collection(firestore, 'users', firebaseUser.uid, 'transactions')),
-            getDocs(collection(firestore, 'users', firebaseUser.uid, 'goals')),
-            getDocs(collection(firestore, 'users', firebaseUser.uid, 'tasks')),
-            getDocs(collection(firestore, 'users', firebaseUser.uid, 'habits')),
-          ]);
+          const [txSnap, goalSnap, taskSnap, habitSnap] = await collectionsPromise!;
           const profile = userSnap.exists() ? userSnap.data() : {};
           setState({
             profile: {

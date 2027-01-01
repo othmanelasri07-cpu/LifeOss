@@ -149,12 +149,12 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                       }`}
                     >
                       <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
-                      <div className={`mt-0.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-on-surface-muted'}`}>
+                      <div className={`mt-0.5 flex items-center justify-end gap-1.5 ${mine ? 'text-white/85' : 'text-on-surface-muted'}`}>
                         <span className="text-[10px] font-bold leading-none">{stamp > 0 ? new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                         {mine && stamp > 0 && (
                           seen
-                            ? <CheckCheck aria-label={t.chatSeen} className="h-3.5 w-3.5 text-[#7CE0FF]" />
-                            : <Check aria-label={t.chatSent} className="h-3.5 w-3.5" />
+                            ? <CheckCheck aria-label={t.chatSeen} className="h-[15px] w-[15px] shrink-0 text-[#8FE3FF]" strokeWidth={3} />
+                            : <Check aria-label={t.chatSent} className="h-[15px] w-[15px] shrink-0 text-white/85" strokeWidth={3} />
                         )}
                       </div>
                     </div>
