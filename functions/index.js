@@ -81,3 +81,17 @@ exports.notifyChallengeProgress = onDocumentUpdated({ document: 'socialChallenge
     { type: 'challenge_progress', challengeId: event.params.challengeId },
   )));
 });
+
+
+exports.notifyFriendRequestResponse = onDocumentUpdated({ document: 'friendRequests/{requestId}', region: 'europe-west1' }, async (event) => {
+  const before = event.data.before.data();
+  const after = event.data.after.data();
+  if (!before || !after || before.status !== 'pending' || after.status !== 'accepted' || !after.fromUid) return;
+  await notifyUser(
+    after.fromUid,
+    'accepted_' + event.params.requestId,
+    'Friend request accepted',
+    '@' + String(after.toUsername || 'Your friend') + ' accepted your friend request.',
+    { type: 'friend_request_accepted', requestId: event.params.requestId },
+  );
+});
