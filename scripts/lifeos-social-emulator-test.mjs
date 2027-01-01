@@ -65,6 +65,8 @@ async function run() {
   assert.equal(alicePublicProfile?.photoURL, aliceAvatar, 'The selected avatar is saved to the public profile.');
   assert.equal(alicePublicProfile?.showStats, true, 'New public profiles share stats by default.');
   assert.equal(alicePublicProfile?.allowChallenges, true, 'New public profiles allow challenge invitations by default.');
+  assert.equal(alicePublicProfile?.streak, 0, 'New public profiles start with a zero-day streak.');
+  assert(alicePublicProfile?.lastActive?.seconds, 'New public profiles have a server timestamp for presence.');
 
   // The imported shared Firebase singleton must also target the demo emulator project.
   const { app: configuredFirebaseApp } = await import('../src/lib/firebase.ts');
