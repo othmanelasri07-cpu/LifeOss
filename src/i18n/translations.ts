@@ -261,7 +261,7 @@
   inlineAddPlaceholder: string; keepSafeSub: string; keepSafeTitle: string;
   languageLabel: string; lightTheme: string; mergeBtn: string;
   mergePromptBody: string; mergePromptTitle: string; noRemindersFound: string;
-  noTasksMatch: string; notifications: string; notificationsEnabled: string;
+  noTasksMatch: string; noTasksYet: string; notifications: string; notificationsEnabled: string;
   notificationsEnabledToast: string; notificationsHabitsSection: string;
   notificationsPermissionDenied: string; ofTodayDone: string;
   periodAfternoon: string; periodEvening: string; periodMorning: string;
@@ -571,7 +571,7 @@ export const TRANSLATIONS: Translations = {
   filterAll: 'All',
   filterBills: 'Bills',
   filterDone: 'Completed',
-  filterHigh: 'High priority',
+  filterHigh: 'High Priority',
   filterToday: 'Today',
   generalSection: 'General',
   guestLocalHint: 'Guest data is stored on this device.',
@@ -579,7 +579,7 @@ export const TRANSLATIONS: Translations = {
   guestSignInSub: 'Sign in to sync your data',
   habitsCompletedWeek: (n: number) => `${n} habits completed this week`,
   habitsTitle: 'Habits',
-  inlineAddPlaceholder: 'Add a task...',
+  inlineAddPlaceholder: 'Add a task or reminder...',
   keepSafeSub: 'Sign in to keep your progress synced across devices.',
   keepSafeTitle: 'Keep your progress safe',
   languageLabel: 'Language',
@@ -589,6 +589,7 @@ export const TRANSLATIONS: Translations = {
   mergePromptTitle: 'Sync your guest progress',
   noRemindersFound: 'No reminders found',
   noTasksMatch: 'No tasks match these filters',
+  noTasksYet: 'No tasks yet — add your first task or reminder.',
   notifications: 'Notifications',
   notificationsEnabled: 'Notifications enabled',
   notificationsEnabledToast: 'Notifications enabled',

@@ -204,7 +204,7 @@ export function PlansScreen({
       {/* Grouped Task Sections */}
       {sections.length === 0 ? (
         <div className="tactile-card p-6 text-center text-[14px] font-semibold text-on-surface-muted">
-          {t.noTasksMatch}
+          {state.tasks.length === 0 ? t.noTasksYet : (filter !== 'all' || searchQuery.trim() ? t.noTasksMatch : t.noTasksYet)}
         </div>
       ) : (
         <div className="lifeos-plans-sections space-y-4">
