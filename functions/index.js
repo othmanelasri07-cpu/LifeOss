@@ -24,9 +24,8 @@ async function notifyUser(uid, notificationId, title, body, data = {}) {
   if (!tokens.length) return;
   const response = await getMessaging().sendEachForMulticast({
     tokens,
-    notification: { title, body },
-    data: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, String(value)])),
-    webpush: { notification: { icon: '/icon-192.png', badge: '/icon-192.png', tag: notificationId, renotify: false } },
+    data: Object.fromEntries(Object.entries({ ...data, title, body, notificationId }).map(([key, value]) => [key, String(value)])),
+    webpush: { headers: { TTL: '86400' } },
   });
   const removals = [];
   response.responses.forEach((result, index) => {
@@ -37,7 +36,7 @@ async function notifyUser(uid, notificationId, title, body, data = {}) {
   if (removals.length) await Promise.all(removals);
 }
 
-exports.notifyFriendRequest = onDocumentCreated('friendRequests/{requestId}', async (event) => {
+exports.notifyFriendRequest = onDocumentCreated({ document: 'friendRequests/{requestId}', region: 'europe-west1' }, async (event) => {
   const request = event.data && event.data.data();
   if (!request || request.status !== 'pending' || !request.toUid || !request.fromUsername) return;
   await notifyUser(
@@ -49,7 +48,7 @@ exports.notifyFriendRequest = onDocumentCreated('friendRequests/{requestId}', as
   );
 });
 
-exports.notifyChallengeInvites = onDocumentCreated('socialChallenges/{challengeId}', async (event) => {
+exports.notifyChallengeInvites = onDocumentCreated({ document: 'socialChallenges/{challengeId}', region: 'europe-west1' }, async (event) => {
   const challenge = event.data && event.data.data();
   if (!challenge || !Array.isArray(challenge.members)) return;
   const recipients = challenge.members.filter((uid) => uid && uid !== challenge.createdBy);
@@ -62,7 +61,7 @@ exports.notifyChallengeInvites = onDocumentCreated('socialChallenges/{challengeI
   )));
 });
 
-exports.notifyChallengeProgress = onDocumentUpdated('socialChallenges/{challengeId}', async (event) => {
+exports.notifyChallengeProgress = onDocumentUpdated({ document: 'socialChallenges/{challengeId}', region: 'europe-west1' }, async (event) => {
   const before = event.data.before.data();
   const after = event.data.after.data();
   if (!before || !after || !after.progress || !Array.isArray(after.members)) return;
