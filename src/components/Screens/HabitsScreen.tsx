@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Flame, Plus, Trash2 } from 'lucide-react';
+import { Flame, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import type { AppState } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { getTodayIso, getWeekDates } from '../../utils/format';
@@ -36,11 +36,15 @@ export function HabitsScreen({ state, t, onToggleHabit, onOpenNewHabit, onDelete
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
           {t.habitsTitle}
         </h1>
-        <div className="rounded-full border-2 border-b-[3px] border-fox-orange bg-fox-orange-tint px-3 py-1.5 flex items-center gap-1.5 shrink-0">
-          <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
-          <span className="text-[12px] font-extrabold text-fox-orange-text tabular-nums">
-            {t.bestStreakBadge(state.stats.bestStreak)}
-          </span>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="rounded-full border-2 border-b-[3px] border-fox-orange bg-fox-orange-tint px-3 py-1.5 flex items-center gap-1.5 shrink-0">
+            <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
+            <span className="text-[12px] font-extrabold text-fox-orange-text tabular-nums">{t.bestStreakBadge(state.stats.bestStreak)}</span>
+          </div>
+          <div className="rounded-full border-2 border-b-[3px] border-macaw-blue bg-macaw-blue-tint px-3 py-1.5 flex items-center gap-1.5 shrink-0">
+            <ShieldCheck className="w-4 h-4 text-macaw-blue-text"/>
+            <span className="text-[11px] font-extrabold text-macaw-blue-text tabular-nums">{t.streakFreezeCount(state.stats.streakFreezes)}</span>
+          </div>
         </div>
       </div>
 
