@@ -62,10 +62,11 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Add social privacy toggles for sharing XP/streak stats and allowing challenge invitations; enforce them in the client and Firestore rules.
 - [x] Match Create Challenge fields to the Stitch design: Habits / XP / Streak category, goal, 7 / 14 / 30-day duration, and friend invitations.
 - [x] Add participant progress leaderboard and daily check-in action to Challenge Details.
+- [x] Show friend online/offline state, last-active time, and streak in Friends List; refresh public presence while an account is active.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
-- [ ] Finish emulator tests for activity cheers and nested comments, block-user flows, and the new privacy flags.
+- [ ] Finish emulator tests for activity cheers and nested comments, block-user flows, expanded privacy flags, and public presence/streak metadata.
 - [ ] Review and deploy the updated Firestore rules before enabling cheers/comments and privacy flags on production; no rules deployment has been performed in this pass.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
