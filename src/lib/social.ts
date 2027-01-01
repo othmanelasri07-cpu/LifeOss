@@ -24,6 +24,8 @@ export interface SocialProfile {
   allowRequests?: boolean;
   showStats?: boolean;
   allowChallenges?: boolean;
+  streak?: number;
+  lastActive?: unknown;
 }
 
 export interface FriendRequest {
@@ -128,6 +130,7 @@ export function createSocialService(firestore: Firestore) {
         allowRequests: typeof existingProfile.allowRequests === 'boolean' ? existingProfile.allowRequests : true,
         showStats: typeof existingProfile.showStats === 'boolean' ? existingProfile.showStats : true,
         allowChallenges: typeof existingProfile.allowChallenges === 'boolean' ? existingProfile.allowChallenges : true,
+        lastActive: serverTimestamp(),
         updatedAt: serverTimestamp(),
       }, { merge: true });
       transaction.set(privateRef, { username, updatedAt: new Date().toISOString() }, { merge: true });
