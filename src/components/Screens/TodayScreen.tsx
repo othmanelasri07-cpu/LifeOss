@@ -60,9 +60,7 @@ export function TodayScreen({
   const hour = new Date().getHours();
   const displayName = state.profile.username || userName || '';
   const greetingBase = (hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening) || 'Hello';
-  const greeting = displayName
-    ? `${greetingBase.replace(/[!！]$/, '')}, ${displayName}!`
-    : greetingBase;
+  const greeting = greetingBase;
 
   const todayTasks = state.tasks.filter((task) => task.dueDate === today);
   const completedTodayCount = todayTasks.filter((task) => task.completed).length;
@@ -98,7 +96,7 @@ export function TodayScreen({
           {greeting}
         </h1>
         <p className="text-[14px] font-semibold text-on-surface-muted mt-0.5">
-          {formatReadableDate(today, lang, true)} • {isSignedIn ? (userName || t.signedInAs) : t.guestMode}
+          {formatReadableDate(today, lang, true)} • {isSignedIn ? (displayName || t.signedInAs) : t.guestModeLabel}
         </p>
       </div>
 

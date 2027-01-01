@@ -62,6 +62,7 @@
   socialLoading: string;
   seeAll: string;
   today: string;
+  guestModeLabel: string;
   yesterday: string;
   daysShort: string[]; // Mon..Sun 1-letter
   weekdaysShort: string[]; // Mon..Sun 3-letter
@@ -347,8 +348,9 @@ export const TRANSLATIONS: Translations = {
   socialSearchAria: 'Search username',
   socialClearSearchAria: 'Clear search',
   socialLoading: 'Loading social data',
-  seeAll: 'See All',
+  seeAll: 'See all',
   today: 'Today',
+  guestModeLabel: 'Guest Mode',
   yesterday: 'Yesterday',
   daysShort: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
   weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -417,7 +419,7 @@ export const TRANSLATIONS: Translations = {
       : `${n} ${n === 1 ? 'jour' : 'jours'}`,
   streakFreezeCount: (n: number) => `Protection de série · ${n}`,
   tasksCount: (n: number) => `${n} ${n === 1 ? 'tâche' : 'tâches'}`,
-  upNextReminders: 'Upcoming reminders',
+  upNextReminders: 'Up Next Reminders',
   noRemindersToday: 'Everything is up to date!',
 
   // Finance
