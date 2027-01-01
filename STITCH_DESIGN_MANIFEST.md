@@ -1,0 +1,39 @@
+# Stitch design manifest — all canonical HTML variants
+
+This is the file-level inventory of the 144 canonical Stitch references. Each row lists the exact source HTML path for one unique screen in all six exported variants.
+
+| Screen key | EN light | EN dark | AR light (RTL) | AR dark (RTL) | FR light | FR dark |
+|---|---|---|---|---|---|---|
+| `activity_details_comments` | `stitch/activity_details_comments_1/code.html` | `stitch/activity_details_comments_dark_1/code.html` | `stitch/activity_details_comments_2/code.html` | `stitch/activity_details_comments_dark_2/code.html` | `stitch/activity_details_comments_fran_ais/code.html` | `stitch/activity_details_comments_fran_ais_dark/code.html` |
+| `add_friends` | `stitch/add_friends_1/code.html` | `stitch/add_friends_dark_1/code.html` | `stitch/add_friends_2/code.html` | `stitch/add_friends_dark_2/code.html` | `stitch/add_friends_fran_ais/code.html` | `stitch/add_friends_fran_ais_dark/code.html` |
+| `blocked_users` | `stitch/blocked_users_1/code.html` | `stitch/blocked_users_dark_1/code.html` | `stitch/blocked_users_2/code.html` | `stitch/blocked_users_dark_2/code.html` | `stitch/blocked_users_fran_ais/code.html` | `stitch/blocked_users_fran_ais_dark/code.html` |
+| `challenge_details` | `stitch/challenge_details_1/code.html` | `stitch/challenge_details_dark_1/code.html` | `stitch/challenge_details_2/code.html` | `stitch/challenge_details_dark_2/code.html` | `stitch/challenge_details_fran_ais/code.html` | `stitch/challenge_details_fran_ais_dark/code.html` |
+| `create_challenge` | `stitch/create_challenge_1/code.html` | `stitch/create_challenge_dark_1/code.html` | `stitch/create_challenge_2/code.html` | `stitch/create_challenge_dark_2/code.html` | `stitch/create_challenge_fran_ais/code.html` | `stitch/create_challenge_fran_ais_dark/code.html` |
+| `finance` | `stitch/finance_1/code.html` | `stitch/finance_dark_1/code.html` | `stitch/finance_2/code.html` | `stitch/finance_dark_2/code.html` | `stitch/finance_fran_ais/code.html` | `stitch/finance_fran_ais_dark/code.html` |
+| `friend_requests` | `stitch/friend_requests_1/code.html` | `stitch/friend_requests_dark_1/code.html` | `stitch/friend_requests_2/code.html` | `stitch/friend_requests_dark_2/code.html` | `stitch/friend_requests_fran_ais/code.html` | `stitch/friend_requests_fran_ais_dark/code.html` |
+| `friends_challenges` | `stitch/friends_challenges_1/code.html` | `stitch/friends_challenges_dark_1/code.html` | `stitch/friends_challenges_2/code.html` | `stitch/friends_challenges_dark_2/code.html` | `stitch/friends_challenges_fran_ais/code.html` | `stitch/friends_challenges_fran_ais_dark/code.html` |
+| `friends_leaderboard` | `stitch/friends_leaderboard_1/code.html` | `stitch/friends_leaderboard_dark_1/code.html` | `stitch/friends_leaderboard_2/code.html` | `stitch/friends_leaderboard_dark_2/code.html` | `stitch/friends_leaderboard_fran_ais/code.html` | `stitch/friends_leaderboard_fran_ais_dark/code.html` |
+| `friends_list` | `stitch/friends_list_1/code.html` | `stitch/friends_list_dark_1/code.html` | `stitch/friends_list_2/code.html` | `stitch/friends_list_dark_2/code.html` | `stitch/friends_list_fran_ais/code.html` | `stitch/friends_list_fran_ais_dark/code.html` |
+| `habits` | `stitch/habits_1/code.html` | `stitch/habits_dark_1/code.html` | `stitch/habits_2/code.html` | `stitch/habits_dark_2/code.html` | `stitch/habits_fran_ais/code.html` | `stitch/habits_fran_ais_dark/code.html` |
+| `my_social_profile` | `stitch/my_social_profile_1/code.html` | `stitch/my_social_profile_dark_1/code.html` | `stitch/my_social_profile_2/code.html` | `stitch/my_social_profile_dark_2/code.html` | `stitch/my_social_profile_fran_ais/code.html` | `stitch/my_social_profile_fran_ais_dark/code.html` |
+| `plans_reminders` | `stitch/plans_reminders_1/code.html` | `stitch/plans_reminders_dark_1/code.html` | `stitch/plans_reminders_2/code.html` | `stitch/plans_reminders_dark_2/code.html` | `stitch/plans_reminders_fran_ais/code.html` | `stitch/plans_reminders_fran_ais_dark/code.html` |
+| `profile_settings` | `stitch/profile_settings_1/code.html` | `stitch/profile_settings_dark_1/code.html` | `stitch/profile_settings_2/code.html` | `stitch/profile_settings_dark_2/code.html` | `stitch/profile_settings_fran_ais/code.html` | `stitch/profile_settings_fran_ais_dark/code.html` |
+| `public_user_profile` | `stitch/public_user_profile_1/code.html` | `stitch/public_user_profile_dark_1/code.html` | `stitch/public_user_profile_2/code.html` | `stitch/public_user_profile_dark_2/code.html` | `stitch/public_user_profile_fran_ais/code.html` | `stitch/public_user_profile_fran_ais_dark/code.html` |
+| `quick_add_modal` | `stitch/quick_add_modal_1/code.html` | `stitch/quick_add_modal_dark_1/code.html` | `stitch/quick_add_modal_2/code.html` | `stitch/quick_add_modal_dark_2/code.html` | `stitch/quick_add_modal_fran_ais/code.html` | `stitch/quick_add_modal_fran_ais_dark/code.html` |
+| `settings` | `stitch/settings_1/code.html` | `stitch/settings_dark_1/code.html` | `stitch/settings_2/code.html` | `stitch/settings_dark_2/code.html` | `stitch/settings_fran_ais/code.html` | `stitch/settings_fran_ais_dark/code.html` |
+| `sign_in_sign_up` | `stitch/sign_in_sign_up_1/code.html` | `stitch/sign_in_sign_up_dark_1/code.html` | `stitch/sign_in_sign_up_2/code.html` | `stitch/sign_in_sign_up_dark_2/code.html` | `stitch/sign_in_sign_up_fran_ais/code.html` | `stitch/sign_in_sign_up_fran_ais_dark/code.html` |
+| `social_activity_feed` | `stitch/social_activity_feed_1/code.html` | `stitch/social_activity_feed_dark_1/code.html` | `stitch/social_activity_feed_2/code.html` | `stitch/social_activity_feed_dark_2/code.html` | `stitch/social_activity_feed_fran_ais/code.html` | `stitch/social_activity_feed_fran_ais_dark/code.html` |
+| `social_empty_loading_error_states` | `stitch/social_empty_loading_error_states_1/code.html` | `stitch/social_empty_loading_error_states_dark_1/code.html` | `stitch/social_empty_loading_error_states_2/code.html` | `stitch/social_empty_loading_error_states_dark_2/code.html` | `stitch/social_empty_loading_error_states_fran_ais/code.html` | `stitch/social_empty_loading_error_states_fran_ais_dark/code.html` |
+| `social_home` | `stitch/social_home_1/code.html` | `stitch/social_home_dark_1/code.html` | `stitch/social_home_2/code.html` | `stitch/social_home_dark_2/code.html` | `stitch/social_home_fran_ais/code.html` | `stitch/social_home_fran_ais_dark/code.html` |
+| `social_notifications` | `stitch/social_notifications_1/code.html` | `stitch/social_notifications_dark_1/code.html` | `stitch/social_notifications_2/code.html` | `stitch/social_notifications_dark_2/code.html` | `stitch/social_notifications_fran_ais/code.html` | `stitch/social_notifications_fran_ais_dark/code.html` |
+| `social_privacy_settings` | `stitch/social_privacy_settings_1/code.html` | `stitch/social_privacy_settings_dark_1/code.html` | `stitch/social_privacy_settings_2/code.html` | `stitch/social_privacy_settings_dark_2/code.html` | `stitch/social_privacy_settings_fran_ais/code.html` | `stitch/social_privacy_settings_fran_ais_dark/code.html` |
+| `today_dashboard` | `stitch/today_dashboard_1/code.html` | `stitch/today_dashboard_dark_1/code.html` | `stitch/today_dashboard_2/code.html` | `stitch/today_dashboard_dark_2/code.html` | `stitch/today_dashboard_fran_ais/code.html` | `stitch/today_dashboard_fran_ais_dark/code.html` |
+
+## Verification
+
+- Unique canonical screens: **24**
+- Variants per screen: **6**
+- Canonical HTML source files: **144**
+- Missing canonical variant paths: **0**
+- Legacy extra exports under `stitch/stitch_lifeos_gamified_life_organizer/` are retained separately and are not substituted for these canonical six-variant sets.
+- Source files are references only; do not delete, rename, or rewrite the exported Stitch package during implementation.
