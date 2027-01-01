@@ -116,6 +116,21 @@ async function run() {
   const friends = await alice.social.getFriends(alice.uid);
   assert(friends.some((item) => item.uid === bob.uid), 'Real client getFriends resolves the other public profile.');
 
+  // Profile visibility is enforced by both search queries and direct document reads.
+  await updateDoc(doc(bob.db, 'publicProfiles', bob.uid), { visibility: 'friends', updatedAt: serverTimestamp() });
+  assert(!(await alice.social.searchProfiles('bob', alice.uid)).some((item) => item.uid === bob.uid),
+    'Friends-only profiles are not discoverable through public username search.');
+  assert((await alice.social.getFriends(alice.uid)).some((item) => item.uid === bob.uid),
+    'An existing friend can read a friends-only profile.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'publicProfiles', bob.uid)),
+    'A non-friend cannot read a friends-only profile',
+  );
+  await updateDoc(doc(bob.db, 'publicProfiles', bob.uid), { visibility: 'private', updatedAt: serverTimestamp() });
+  assert(!(await alice.social.getFriends(alice.uid)).some((item) => item.uid === bob.uid),
+    'A private profile is not visible even to an existing friend.');
+  await updateDoc(doc(bob.db, 'publicProfiles', bob.uid), { visibility: 'public', updatedAt: serverTimestamp() });
+
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'friendRequests', pairId)),
     'A third user cannot read a friend request',
