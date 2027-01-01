@@ -243,6 +243,48 @@ async function run() {
   await bob.social.respondToFriendRequest(reAddRequest, true);
   assert((await getDoc(friendshipRef)).exists(), 'The re-added friendship is recreated successfully.');
 
+  // Privacy-safe LifeOS activity is readable by a friend, but never by strangers.
+  const activityRef = doc(alice.db, 'users', alice.uid, 'activityEvents', 'activity-valid');
+  await setDoc(activityRef, {
+    ownerUid: alice.uid, actorName: 'alice_test', type: 'task_completed',
+    title: 'Completed a task', createdAt: serverTimestamp(),
+  });
+  assert((await getDoc(activityRef)).exists(), 'The activity owner can read their event.');
+  assert((await getDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid'))).exists(),
+    'A current friend can read privacy-safe activity.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'users', alice.uid, 'activityEvents', 'activity-valid')),
+    'A stranger cannot read another user activity',
+  );
+  await expectPermissionDenied(
+    setDoc(doc(alice.db, 'users', alice.uid, 'activityEvents', 'invalid-activity'), {
+      ownerUid: alice.uid, actorName: 'alice_test', type: 'private_finance_details',
+      title: 'Sensitive details', createdAt: serverTimestamp(),
+    }),
+    'Unsupported activity types are rejected',
+  );
+
+  // Device tokens are owner-only and cannot be read or overwritten by other users.
+  const pushTokenRef = doc(alice.db, 'users', alice.uid, 'pushTokens', 'test-device');
+  await setDoc(pushTokenRef, { token: 'fcm-test-token-value-123456789', platform: 'web', updatedAt: serverTimestamp() });
+  assert((await getDoc(pushTokenRef)).exists(), 'The device owner can save a push token.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'users', alice.uid, 'pushTokens', 'test-device')),
+    'Another user cannot read a device token',
+  );
+  await expectPermissionDenied(
+    setDoc(doc(charlie.db, 'users', alice.uid, 'pushTokens', 'intrusion'), {
+      token: 'fcm-test-token-value-123456789', platform: 'web', updatedAt: serverTimestamp(),
+    }),
+    'Another user cannot register a push token for the owner',
+  );
+  await expectPermissionDenied(
+    setDoc(doc(alice.db, 'users', alice.uid, 'notifications', 'client-forged'), {
+      title: 'Fake', body: 'Fake', read: false, createdAt: serverTimestamp(),
+    }),
+    'Clients cannot forge server notifications',
+  );
+
   // Social hub privacy settings are owner-scoped and validated.
   const settingsRef = doc(alice.db, 'socialSettings', alice.uid);
   await setDoc(settingsRef, { ownerUid: alice.uid, visibility: 'friends', allowRequests: false, updatedAt: serverTimestamp() });
