@@ -1,13 +1,17 @@
 import {
   addDoc,
   collection,
+  deleteDoc,
   doc,
+  getDocs,
   limit,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
+  Timestamp,
+  where,
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from './firebase.ts';
@@ -23,7 +27,12 @@ export interface ChatMessage {
   toUid: string;
   text: string;
   createdAt: unknown;
+  expiresAt?: unknown;
 }
+
+// Messages are not kept: every one carries an expiry three days out, and expired
+// ones are deleted from the database, not just hidden.
+export const MESSAGE_RETENTION_MS = 3 * 24 * 60 * 60 * 1000;
 
 // One deterministic conversation per friend pair, keyed like the friendship record
 // so the rules can prove the two writers are actually friends.
@@ -45,6 +54,7 @@ export async function sendFriendMessage(me: string, friendUid: string, raw: stri
     toUid: friendUid,
     text,
     createdAt: serverTimestamp(),
+    expiresAt: Timestamp.fromMillis(Date.now() + MESSAGE_RETENTION_MS),
   });
 }
 
@@ -65,4 +75,15 @@ export function subscribeFriendMessages(
     (snapshot) => onNext(snapshot.docs.map((item) => ({ id: item.id, ...(item.data() as Omit<ChatMessage, 'id'>) }))),
     (error) => onError?.(error),
   );
+}
+
+export async function purgeExpiredMessages(me: string, friendUid: string) {
+  const id = conversationId(me, friendUid);
+  const expired = query(
+    collection(requireDb(), 'conversations', id, 'messages'),
+    where('expiresAt', '<=', Timestamp.now()),
+    limit(100),
+  );
+  const snapshot = await getDocs(expired);
+  await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
 }

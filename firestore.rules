@@ -728,8 +728,11 @@ service cloud.firestore {
       match /messages/{messageId} {
         allow read: if isMember();
         allow create: if isMember()
-          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'text', 'createdAt'])
-          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'text', 'createdAt'])
+          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'text', 'createdAt', 'expiresAt'])
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'text', 'createdAt', 'expiresAt'])
+          && request.resource.data.expiresAt is timestamp
+          && request.resource.data.expiresAt > request.time
+          && request.resource.data.expiresAt <= request.time + duration.value(4, 'd')
           && request.resource.data.fromUid == request.auth.uid
           && request.resource.data.fromUid in friendship().members
           && request.resource.data.toUid in friendship().members
@@ -738,7 +741,11 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt == request.time;
-        allow update, delete: if false;
+        // Retention: a member may delete a message once its three days are up.
+        allow delete: if isMember()
+          && resource.data.expiresAt is timestamp
+          && resource.data.expiresAt <= request.time;
+        allow update: if false;
       }
     }
 

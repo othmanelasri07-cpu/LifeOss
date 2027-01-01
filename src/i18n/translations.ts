@@ -53,6 +53,7 @@
   chatEmpty: string;
   chatPlaceholder: string;
   chatSend: string;
+  chatRetention: string;
   socialEmptyFriendsTitle: string;
   socialEmptyFriendsBody: string;
   socialIncoming: string;
@@ -360,6 +361,7 @@ export const TRANSLATIONS: Translations = {
   socialLastActive: (time: string) => 'Last active ' + time,
   socialRequests: 'Requests',
   socialRemove: 'Remove',
+  chatRetention: 'Messages are deleted after 3 days.',
   socialAlreadyFriends: 'Already friends',
   socialMessage: 'Message',
   chatEmpty: 'No messages yet. Say hello!',

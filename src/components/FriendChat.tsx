@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowLeft, Send } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import { profileLabel, type SocialProfile } from '../lib/social';
-import { sendFriendMessage, subscribeFriendMessages, type ChatMessage } from '../lib/messages';
+import { purgeExpiredMessages, sendFriendMessage, subscribeFriendMessages, type ChatMessage } from '../lib/messages';
 
 function messageMs(value: unknown) {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof (value as { toMillis: () => number }).toMillis === 'function') return (value as { toMillis: () => number }).toMillis();
@@ -42,6 +42,8 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         onShowToast(t.socialActionError, 'red');
       },
     );
+    // Deleting is the retention, not just hiding: anything past three days goes.
+    purgeExpiredMessages(me, friend.uid).catch(() => {});
     return unsubscribe;
   }, [me, friend.uid]);
 
@@ -83,6 +85,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold text-on-surface">{name}</p>
           <p dir="ltr" className="truncate text-[11px] font-semibold text-on-surface-muted">@{friend.username || profileLabel(friend)} · {isOnline ? t.socialOnline : t.socialOffline}</p>
+          <p className="truncate text-[10px] font-bold text-on-surface-muted">{t.chatRetention}</p>
         </div>
       </header>
 
@@ -91,7 +94,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
           <p className="mx-auto mt-6 max-w-xs rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.chatEmpty}</p>
         ) : (
           <ul className="flex flex-col gap-2">
-            {messages.map((message) => {
+            {messages.filter((message) => messageMs(message.expiresAt) === 0 || messageMs(message.expiresAt) > Date.now()).map((message) => {
               const mine = message.fromUid === me;
               const stamp = messageMs(message.createdAt);
               return (
