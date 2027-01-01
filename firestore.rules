@@ -367,7 +367,7 @@ service cloud.firestore {
     }
 
     match /socialBlocks/{blockId} {
-      allow read: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+      allow read: if isAuthenticated() && (resource == null || resource.data.ownerUid == request.auth.uid);
       allow create: if isAuthenticated()
         && request.resource.data.keys().hasAll(['ownerUid', 'blockedUid', 'username', 'displayName', 'createdAt'])
         && request.resource.data.keys().hasOnly(['ownerUid', 'blockedUid', 'username', 'displayName', 'createdAt'])
