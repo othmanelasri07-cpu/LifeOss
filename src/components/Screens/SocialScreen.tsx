@@ -266,7 +266,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
           <button type="button" disabled={busy || !handle.trim()} onClick={() => void saveUsername()} className="min-h-12 shrink-0 rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialSaving : t.socialSave}</button>
         </div>
         <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
-      </section>
+      </section>}
 
       <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Search className="h-5 w-5 text-feather-green" /> {t.socialFindPeople}</h2>
