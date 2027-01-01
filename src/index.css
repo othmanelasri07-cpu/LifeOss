@@ -1394,3 +1394,19 @@ html.dark .liquid-glass-bar {
   .lifeos-settings-screen button,
   .lifeos-settings-screen input[type='time'] { min-height: 44px; }
 }
+
+
+/* Complete the mobile 44px touch-target floor on Finance, Profile, and Social headers. */
+@media (max-width: 767.98px) {
+  .lifeos-finance-screen button,
+  .lifeos-profile-screen button,
+  .lifeos-social-header button {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+
+  .lifeos-profile-screen input[type="time"] {
+    min-height: 44px;
+  }
+}
