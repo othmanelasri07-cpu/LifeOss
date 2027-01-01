@@ -118,6 +118,9 @@ async function run() {
 
   // Profile visibility is enforced by both search queries and direct document reads.
   await updateDoc(doc(bob.db, 'publicProfiles', bob.uid), { visibility: 'friends', updatedAt: serverTimestamp() });
+  await bob.social.claimUsername(bob.uid, 'bob_test', 'BOB', '');
+  assert.equal((await getDoc(doc(bob.db, 'publicProfiles', bob.uid))).data()?.visibility, 'friends',
+    'Saving the same username must preserve privacy preferences.');
   assert(!(await alice.social.searchProfiles('bob', alice.uid)).some((item) => item.uid === bob.uid),
     'Friends-only profiles are not discoverable through public username search.');
   assert((await alice.social.getFriends(alice.uid)).some((item) => item.uid === bob.uid),
