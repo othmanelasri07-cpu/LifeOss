@@ -109,14 +109,14 @@
 
   /* Stitch dark palette: deep blue-green canvas, raised slate cards and crisp text. */
   html.dark .bg-white,
-  html.dark .bg-white\\/50 {
+  html.dark .bg-white\/50 {
     background-color: #1b2b32;
   }
 
   html.dark .bg-gray-50,
   html.dark .bg-gray-100,
-  html.dark .hover\\:bg-gray-50:hover,
-  html.dark .hover\\:bg-gray-100:hover {
+  html.dark .hover\:bg-gray-50:hover,
+  html.dark .hover\:bg-gray-100:hover {
     background-color: #17262c;
   }
 
