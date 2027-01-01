@@ -407,6 +407,7 @@ export const TRANSLATIONS: Translations = {
     n === 0
       ? "Commence ta première série aujourd'hui"
       : `${n} ${n === 1 ? 'jour' : 'jours'}`,
+  streakFreezeCount: (n: number) => `Protection de série · ${n}`,
   tasksCount: (n: number) => `${n} ${n === 1 ? 'tâche' : 'tâches'}`,
   upNextReminders: 'Upcoming reminders',
   noRemindersToday: 'Everything is up to date!',
