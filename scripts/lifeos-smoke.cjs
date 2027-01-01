@@ -254,7 +254,7 @@ async function waitForServer(url, timeoutMs = 30000) {
           }
           const mobileControls = await page.evaluate(() => {
             const nav = document.querySelector('.lifeos-mobile-bottom-nav');
-            const labels = [...(nav?.querySelectorAll('button span') ?? [])].filter((span) =>
+            const labels = [...(nav?.querySelectorAll(':scope > div:first-child > button span') ?? [])].filter((span) =>
               span.textContent?.trim() && getComputedStyle(span).display !== 'none'
             );
             const wrappedLabels = labels.filter((span) => {
