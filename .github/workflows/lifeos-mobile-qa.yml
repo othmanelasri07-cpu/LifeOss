@@ -41,10 +41,25 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Production build
+        env:
+          VITE_USE_FIREBASE_EMULATORS: "true"
+          VITE_FIREBASE_EMULATOR_HOST: "127.0.0.1"
         run: npm run build
 
-      - name: Run LifeOS smoke suite
-        run: npm test
+      - name: Run LifeOS smoke suite with signed-in social emulator account
+        run: |
+          cat > firebase.emulators.json <<'EOF'
+          {
+            "firestore": { "rules": "firestore.rules" },
+            "emulators": {
+              "auth": { "port": 9099 },
+              "firestore": { "port": 8080 },
+              "ui": { "enabled": false }
+            }
+          }
+          EOF
+          trap 'rm -f firebase.emulators.json' EXIT
+          npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "LIFEOS_USE_FIREBASE_EMULATORS=true node --experimental-strip-types scripts/lifeos-social-emulator-test.mjs && npm test"
       - name: Upload mobile screen screenshots
         if: always()
         uses: actions/upload-artifact@v4

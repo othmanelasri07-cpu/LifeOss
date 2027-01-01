@@ -181,7 +181,15 @@ async function run() {
     'A cancelled pair request can be retried through the real client method.');
 
   // Private user documents remain inaccessible to other signed-in users.
-  await setDoc(doc(alice.db, 'users', alice.uid), { displayName: 'ALICE', username: 'alice_test', photoURL: aliceAvatar, tutorialCompleted: true, streakFreezes: 0, updatedAt: new Date().toISOString() });
+  await setDoc(doc(alice.db, 'users', alice.uid), {
+    displayName: 'ALICE', username: 'alice_test', photoURL: aliceAvatar,
+    onboardingCompleted: true, tutorialCompleted: true, email: 'alice@lifeos.test',
+    currency: 'MAD', language: 'en', timeFormat: '24h', theme: 'light',
+    dailyReminderTime: '09:00', pushNotifications: false, streakFreezeAlerts: true, soundHaptics: true,
+    xp: 140, dailyXp: 0, streak: 12, bestStreak: 12, streakFreezes: 0,
+    monthlyBudget: 6000, weeklyXp: [10, 20, 30, 40, 50, 20, 10],
+    guestBannerDismissed: true, updatedAt: new Date().toISOString(),
+  });
   await assert.doesNotReject(getDoc(doc(alice.db, 'users', alice.uid)));
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'users', alice.uid)),
