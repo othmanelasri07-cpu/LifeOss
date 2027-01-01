@@ -360,7 +360,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={() => onShowToast(t.upToDateToast, 'blue')}
-            className="tactile-btn rounded-full bg-macaw-blue border-b-[3px] border-macaw-blue-edge px-4 py-2 text-[13px] font-extrabold text-white min-h-[40px]"
+            className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue border-b-[3px] border-macaw-blue-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
           >
             {t.checkBtn}
           </button>

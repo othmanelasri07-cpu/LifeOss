@@ -246,7 +246,7 @@ const FR_BASE: Translations = {
   notificationsEnabled: 'Notifications activées', notificationsEnabledToast: 'Notifications activées',
   notificationsHabitsSection: 'Notifications et habitudes',
   notificationsPermissionDenied: 'Les notifications sont bloquées dans les paramètres de votre navigateur.',
-  ofTodayDone: 'de la journée terminé', periodAfternoon: 'Après-midi', periodEvening: 'Soir',
+  ofTodayDone: 'de la journée terminée', periodAfternoon: 'Après-midi', periodEvening: 'Soir',
   periodMorning: 'Matin', periodRecurringBills: 'Factures récurrentes', plansTitle: 'Plans',
   preferencesSection: 'Préférences', priorityHigh: 'Élevée', priorityLow: 'Basse', priorityMedium: 'Moyenne',
   privacyNote: 'Vos données restent associées à votre compte.', profileTitle: 'Profil',

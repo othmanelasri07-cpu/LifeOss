@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Eye, EyeOff, Laptop, Plane, Plus, Shield, Target, Trash2, X } from 'lucide-react';
 import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
-import { formatMoney, formatMonthHeading, formatPlainNumber, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
+import { formatMoney, formatMonthHeading, formatPlainNumber, formatReadableDate, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
 
 interface FinanceScreenProps {
   state: AppState;
@@ -78,6 +78,19 @@ export function FinanceScreen({
     health: t.catHealth,
     income: t.catIncome,
     other: t.catOther,
+  };
+  const legacyArabicCategoryKeys: Record<string, string> = {
+    'الطعام': 'food',
+    'النقل': 'transport',
+    'الفواتير': 'bills',
+    'التسوق': 'shopping',
+    'الصحة': 'health',
+    'الدخل': 'income',
+    'أخرى': 'other',
+  };
+  const categoryLabel = (category: string) => {
+    const stableKey = legacyArabicCategoryKeys[category.trim()] || category.trim();
+    return categoryLabels[stableKey] || category;
   };
 
   return (
@@ -175,7 +188,7 @@ export function FinanceScreen({
           
         </div>
         {Object.entries(categoryTotals).length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : Object.entries(categoryTotals).map(([category, total]) => (
-          <div key={category} className="flex items-center justify-between text-sm"><span className="font-semibold text-on-surface">{categoryLabels[category] || category}</span><span className="font-extrabold tabular-nums text-on-surface" dir="ltr">{showBalance ? formatMoney(total, currency) : '••••••'}</span></div>
+          <div key={category} className="flex items-center justify-between text-sm"><span className="font-semibold text-on-surface">{categoryLabel(category)}</span><span className="font-extrabold tabular-nums text-on-surface" dir="ltr">{showBalance ? formatMoney(total, currency) : '••••••'}</span></div>
         ))}
       </section>
 
@@ -183,7 +196,7 @@ export function FinanceScreen({
         <h2 className="text-[17px] font-extrabold text-on-surface">{t.recentSpending}</h2>
         {monthTransactions.length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : monthTransactions.map((tx) => (
           <div key={tx.id} className="flex items-center gap-3 border-b border-border-subtle py-2 last:border-0">
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.title}</p><p className="text-xs text-on-surface-muted">{categoryLabels[tx.category] || tx.category} · {tx.date}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.title}</p><p className="text-xs text-on-surface-muted">{categoryLabel(tx.category)} · {formatReadableDate(tx.date, lang, false)}</p></div>
             <span className={`text-sm font-extrabold tabular-nums ${tx.type === 'income' ? 'text-feather-green-text' : 'text-cardinal-red-text'}`} dir="ltr">{showBalance ? formatMoney(tx.type === 'income' ? tx.amount : -tx.amount, currency) : '••••••'}</span>
             <button type="button" onClick={() => onDeleteTransaction(tx.id)} aria-label="Delete transaction" className="p-2 text-cardinal-red-text"><Trash2 className="h-4 w-4" /></button>
           </div>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, ShieldCheck } from 'lucide-react';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { db } from '../lib/firebase';
 import type { Translations } from '../i18n/translations';
 import { isUsernameAvailable } from '../lib/social';
 
@@ -26,8 +28,47 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
   const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
+  const [visibility, setVisibility] = useState<'public' | 'friends' | 'private'>('public');
+  const [showStats, setShowStats] = useState(true);
+  const [allowRequests, setAllowRequests] = useState(true);
+  const [allowChallenges, setAllowChallenges] = useState(true);
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
 
   useEffect(() => setHandle(username), [username]);
+
+  useEffect(() => {
+    if (!db) return;
+    let active = true;
+    void getDoc(doc(db, 'socialSettings', userId)).then((snapshot) => {
+      if (!active || !snapshot.exists()) return;
+      const data = snapshot.data();
+      if (data.visibility === 'public' || data.visibility === 'friends' || data.visibility === 'private') setVisibility(data.visibility);
+      if (typeof data.showStats === 'boolean') setShowStats(data.showStats);
+      if (typeof data.allowRequests === 'boolean') setAllowRequests(data.allowRequests);
+      if (typeof data.allowChallenges === 'boolean') setAllowChallenges(data.allowChallenges);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [userId]);
+
+  const savePrivacy = async () => {
+    if (!db) return;
+    setSavingPrivacy(true);
+    setMessage('');
+    const payload = { ownerUid: userId, visibility, showStats, allowRequests, allowChallenges, updatedAt: serverTimestamp() };
+    try {
+      await Promise.all([
+        setDoc(doc(db, 'socialSettings', userId), payload, { merge: true }),
+        setDoc(doc(db, 'publicProfiles', userId), {
+          visibility, showStats, allowRequests, allowChallenges, updatedAt: serverTimestamp(),
+        }, { merge: true }),
+      ]);
+      setMessage(lang.startsWith('ar') ? 'تم حفظ إعدادات الخصوصية.' : lang.startsWith('fr') ? 'Confidentialité enregistrée.' : 'Privacy settings saved.');
+    } catch {
+      setMessage(lang.startsWith('ar') ? 'تعذر حفظ إعدادات الخصوصية.' : lang.startsWith('fr') ? 'Impossible d’enregistrer la confidentialité.' : 'Could not save privacy settings.');
+    } finally {
+      setSavingPrivacy(false);
+    }
+  };
   useEffect(() => {
     const candidate = handle.trim().replace(/^@/, '').toLowerCase();
     if (!/^[a-z0-9_]{3,20}$/.test(candidate)) { setStatus('invalid'); return; }
@@ -69,9 +110,25 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-extrabold text-on-surface">{displayName || username}</h2>
           <p dir="ltr" className="truncate text-xs font-bold text-on-surface-muted">@{username}</p>
-          <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">{lang.startsWith('ar') ? 'مرئي للأصدقاء وفي لوحات الصدارة' : lang.startsWith('fr') ? 'Visible par vos amis et dans les classements' : 'Visible to friends & on leaderboards'}</p>
+          <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">{visibility === 'private' ? (lang.startsWith('ar') ? 'ملفك خاص' : lang.startsWith('fr') ? 'Profil privé' : 'Private profile') : visibility === 'friends' ? (lang.startsWith('ar') ? 'مرئي للأصدقاء فقط' : lang.startsWith('fr') ? 'Visible par vos amis' : 'Visible to friends') : (lang.startsWith('ar') ? 'ملف عام' : lang.startsWith('fr') ? 'Profil public' : 'Public profile')}{showStats ? (lang.startsWith('ar') ? ' · يظهر في لوحة الصدارة' : lang.startsWith('fr') ? ' · Visible dans le classement' : ' · Shown on leaderboards') : (lang.startsWith('ar') ? ' · مخفي من لوحة الصدارة' : lang.startsWith('fr') ? ' · Masqué du classement' : ' · Hidden from leaderboards')}</p>
         </div>
         <ShieldCheck className="h-5 w-5 shrink-0 text-feather-green-text" />
+      </div>
+      <div className="space-y-2 border-t border-border-subtle pt-3">
+        <p className="text-[11px] font-extrabold tracking-wider text-on-surface-muted">{lang.startsWith('ar') ? 'خصوصية الملف الشخصي' : lang.startsWith('fr') ? 'Visibilité du profil' : 'Profile visibility'}</p>
+        {(['public', 'friends', 'private'] as const).map((value) => (
+          <label key={value} className="flex min-h-10 items-center gap-2 rounded-xl bg-surface-subtle px-3 text-xs font-bold text-on-surface">
+            <input type="radio" name="identity-visibility" checked={visibility === value} onChange={() => setVisibility(value)} />
+            {value === 'public' ? (lang.startsWith('ar') ? 'Public' : lang.startsWith('fr') ? 'Public' : 'Public') : value === 'friends' ? (lang.startsWith('ar') ? 'الأصدقاء فقط' : lang.startsWith('fr') ? 'Amis uniquement' : 'Friends only') : (lang.startsWith('ar') ? 'خاص' : lang.startsWith('fr') ? 'Privé' : 'Private')}
+          </label>
+        ))}
+        <label className="flex min-h-10 items-center gap-2 rounded-xl bg-surface-subtle px-3 text-xs font-bold text-on-surface">
+          <input type="checkbox" checked={showStats} onChange={(event) => setShowStats(event.target.checked)} />
+          {lang.startsWith('ar') ? 'إظهار ملفي في لوحة الصدارة' : lang.startsWith('fr') ? 'Afficher mon profil dans le classement' : 'Show my profile on leaderboards'}
+        </label>
+        <button type="button" disabled={savingPrivacy} onClick={() => void savePrivacy()} className="min-h-11 w-full rounded-xl bg-feather-green px-3 text-xs font-extrabold text-white disabled:opacity-50">
+          {savingPrivacy ? (lang.startsWith('ar') ? 'جارٍ الحفظ…' : lang.startsWith('fr') ? 'Enregistrement…' : 'Saving…') : (lang.startsWith('ar') ? 'حفظ الخصوصية' : lang.startsWith('fr') ? 'Enregistrer la confidentialité' : 'Save privacy')}
+        </button>
       </div>
       <div>
         <p className="mb-2 text-[11px] font-extrabold tracking-wider text-on-surface-muted">{lang.startsWith('ar') ? 'تغيير الصورة الرمزية' : lang.startsWith('fr') ? 'Changer l’avatar' : 'Change Avatar'}</p>
