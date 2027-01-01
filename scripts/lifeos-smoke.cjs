@@ -11,7 +11,7 @@ const testServer = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--p
   shell: process.platform === 'win32',
 });
 
-async function captureComparison(browser, name, designPath, appHash, storage = [], openQuickAdd = false, credentials = null) {
+async function captureComparison(browser, name, designPath, appHash, width = 390, storage = [], openQuickAdd = false, credentials = null) {
   const context = await browser.newContext();
   if (storage.length > 0) {
     await context.addInitScript((items) => {
@@ -23,13 +23,13 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
   const comparison = await context.newPage();
   const comparisonConsoleErrors = [];
   comparison.on('console', (message) => { if (message.type() === 'error') comparisonConsoleErrors.push(message.text()); });
-  await comparison.setViewportSize({ width: 820, height: 900 });
+  await comparison.setViewportSize({ width: width * 2 + 40, height: 900 });
   await comparison.setContent(`<!doctype html>
     <html><head><style>
       *{box-sizing:border-box}body{margin:0;padding:8px;background:#eef0ee;font:700 12px Arial,sans-serif}
-      main{display:grid;grid-template-columns:390px 390px;gap:12px;width:792px}
+      main{display:grid;grid-template-columns:${width}px ${width}px;gap:12px;width:${width * 2 + 12}px}
       section{min-width:0}h2{height:24px;margin:0 0 4px;color:#334155;font-size:11px;letter-spacing:.08em}
-      iframe{display:block;width:390px;height:844px;border:1px solid #cbd5e1;border-radius:12px;background:white}
+      iframe{display:block;width:${width}px;height:844px;border:1px solid #cbd5e1;border-radius:12px;background:white}
     </style></head><body><main>
       <section><h2>STITCH REFERENCE · ${name.toUpperCase()}</h2><iframe class="design" src="http://127.0.0.1:5174/${designPath}"></iframe></section>
       <section><h2>LIFEOS APP · ${name.toUpperCase()}</h2><iframe class="app" src="http://127.0.0.1:4173/#${appHash}"></iframe></section>
@@ -45,7 +45,7 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
     await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
     await appFrame.getByText(/guest mode/i).waitFor({ state: 'detached', timeout: 20000 });
     await appFrame.locator('body').evaluate((hash) => { window.location.hash = hash; }, appHash);
-    const expectedHeading = appHash === 'social' ? /lifeos community/i : appHash === 'profile' ? /profile/i : /settings/i;
+    const expectedHeading = appHash === 'social' ? /^social$/i : appHash === 'profile' ? /^profile$/i : /^settings$/i;
     await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
     if (appHash === 'social') {
       const socialText = await appFrame.locator('body').innerText();
@@ -60,8 +60,15 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
     await appFrame.getByRole('button', { name: 'Quick Add' }).click();
     await appFrame.getByRole('dialog').waitFor({ timeout: 10000 });
   }
-  await comparison.waitForTimeout(1200);
-  await comparison.screenshot({ path: `artifacts/compare-${name}.png`, fullPage: true });
+  const appDimensions = await appFrame.locator('html').evaluate((element) => ({
+    viewport: element.ownerDocument.defaultView?.innerWidth ?? 0,
+    document: element.scrollWidth,
+  }));
+  if (appDimensions.document > appDimensions.viewport + 1) {
+    throw new Error(`Horizontal overflow in ${name} at ${width}px: ${JSON.stringify(appDimensions)}`);
+  }
+  await comparison.waitForTimeout(500);
+  await comparison.screenshot({ path: `artifacts/compare-${name}-${width}.png`, fullPage: true });
   await context.close();
 }
 
@@ -105,7 +112,9 @@ async function waitForServer(url, timeoutMs = 30000) {
 
     // Verify the signed-out visitor is actually shown the auth screen.
     await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 10000 });
-    await captureComparison(browser, 'auth', 'stitch/sign_in_sign_up_1/code.html', 'today');
+    for (const width of [320, 360, 390, 414]) {
+      await captureComparison(browser, 'auth', 'stitch/sign_in_sign_up_1/code.html', 'today', width);
+    }
 
     // Forgot-password with an empty email must explain the required email format.
     await page.getByRole('button', { name: /forgot password/i }).click();
@@ -218,16 +227,20 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.evaluate(() => { window.location.hash = 'today'; });
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 10000 });
       const guestStorage = await page.evaluate(() => Object.entries(localStorage));
-      await captureComparison(browser, 'today', 'stitch/today_dashboard_1/code.html', 'today', guestStorage);
-      await captureComparison(browser, 'finance', 'stitch/finance_1/code.html', 'finance', guestStorage);
-      await captureComparison(browser, 'plans', 'stitch/plans_reminders_1/code.html', 'plans', guestStorage);
-      await captureComparison(browser, 'habits', 'stitch/habits_1/code.html', 'habits', guestStorage);
-      await captureComparison(browser, 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', guestStorage, true);
+      for (const width of [320, 360, 390, 414]) {
+        await captureComparison(browser, 'today', 'stitch/today_dashboard_1/code.html', 'today', width, guestStorage);
+        await captureComparison(browser, 'finance', 'stitch/finance_1/code.html', 'finance', width, guestStorage);
+        await captureComparison(browser, 'plans', 'stitch/plans_reminders_1/code.html', 'plans', width, guestStorage);
+        await captureComparison(browser, 'habits', 'stitch/habits_1/code.html', 'habits', width, guestStorage);
+        await captureComparison(browser, 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', width, guestStorage, true);
+      }
       if (process.env.LIFEOS_USE_FIREBASE_EMULATORS === 'true') {
         const emulatorAccount = { email: 'alice@lifeos.test', password: 'test-password-123' };
-        await captureComparison(browser, 'profile', 'stitch/profile_settings_1/code.html', 'profile', [], false, emulatorAccount);
-        await captureComparison(browser, 'settings', 'stitch/settings_1/code.html', 'settings', [], false, emulatorAccount);
-        await captureComparison(browser, 'social', 'stitch/social_home_1/code.html', 'social', [], false, emulatorAccount);
+        for (const width of [320, 360, 390, 414]) {
+          await captureComparison(browser, 'profile', 'stitch/profile_settings_1/code.html', 'profile', width, [], false, emulatorAccount);
+          await captureComparison(browser, 'settings', 'stitch/settings_1/code.html', 'settings', width, [], false, emulatorAccount);
+          await captureComparison(browser, 'social', 'stitch/social_home_1/code.html', 'social', width, [], false, emulatorAccount);
+        }
       }
     }
 
