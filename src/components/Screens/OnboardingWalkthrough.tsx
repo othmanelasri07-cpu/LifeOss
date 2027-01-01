@@ -202,7 +202,7 @@ export function OnboardingWalkthrough({
   ];
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-4 md:py-10 flex flex-col justify-between md:justify-center pt-safe pb-safe">
+    <div className="lifeos-onboarding-screen min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-4 md:py-10 flex flex-col justify-between md:justify-center pb-safe">
       <div className="flex-1 flex flex-col justify-between md:flex-none md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-7">
       {/* Top Progress Bar + Skip */}
       <div className="flex items-center justify-between gap-3">
@@ -226,7 +226,7 @@ export function OnboardingWalkthrough({
       </div>
 
       {/* Step Content */}
-      <div className="flex-1 flex flex-col justify-center py-6 space-y-6 animate-fade-in" key={step}>
+      <div className="onboarding-step flex-1 flex flex-col justify-center py-6 space-y-6 animate-fade-in" key={step}>
         {step === -1 && (
           <>
             <div className="text-center space-y-2">

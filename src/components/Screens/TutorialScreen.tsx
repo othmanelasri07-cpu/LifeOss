@@ -48,7 +48,8 @@ const SLIDES = {
 } as const;
 
 export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps) {
-  const c = SLIDES[lang];
+  // Never let the tour fall out of the app's language.
+  const c = SLIDES[lang] ?? SLIDES.en;
   const [idx, setIdx] = useState(0);
   const slide = c.slides[idx];
   const isLast = idx === c.slides.length - 1;
@@ -62,7 +63,7 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
   const v = visuals[idx];
 
   return (
-    <div className="min-h-[60vh] bg-surface px-5 py-6 flex flex-col justify-between pt-6 pb-safe md:max-w-md mx-auto dark:bg-[#131F24]">
+    <div className="lifeos-tour-screen min-h-[100dvh] bg-surface px-5 flex flex-col justify-between pb-safe md:max-w-md mx-auto dark:bg-[#131F24]">
       {/* Top Progress + Skip */}
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
@@ -75,8 +76,8 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
       </div>
 
       {/* Main Slide Content */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center px-2 space-y-5 animate-fade-in" key={idx}>
-        <div className={`w-32 h-32 rounded-[24px] border-[3px] border-b-[6px] flex items-center justify-center ${v.wrap}`}>
+      <div className="tour-slide flex-1 flex flex-col items-center justify-center text-center px-2 gap-4 py-2 animate-fade-in" key={idx}>
+        <div className={`tour-card w-28 h-28 rounded-[24px] border-[3px] border-b-[6px] flex items-center justify-center shrink-0 ${v.wrap}`}>
           {v.icon}
         </div>
 
@@ -101,7 +102,7 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
         </div>
 
         {/* Slide dots */}
-        <div className="flex items-center gap-2 pt-2">
+        <div className="flex items-center gap-2 pt-1 pb-2">
           {c.slides.map((_, i) => (
             <button
               key={i}
@@ -120,7 +121,7 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
       <button
         type="button"
         onClick={() => (isLast ? onFinish() : setIdx((i) => i + 1))}
-        className={`tactile-btn w-full rounded-[16px] border-b-4 py-4 text-[16px] font-extrabold text-white min-h-[54px] ${v.btn}`}
+        className={`tactile-btn mt-2 w-full rounded-[16px] border-b-4 py-4 text-[16px] font-extrabold text-white min-h-[54px] ${v.btn}`}
       >
         {isLast ? c.start : c.next}
       </button>
