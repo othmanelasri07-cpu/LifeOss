@@ -263,7 +263,7 @@
   inlineAddPlaceholder: string; keepSafeSub: string; keepSafeTitle: string;
   languageLabel: string; lightTheme: string; mergeBtn: string;
   mergePromptBody: string; mergePromptTitle: string; noRemindersFound: string;
-  noTasksMatch: string; noTasksYet: string; notifications: string; notificationsEnabled: string;
+  noTasksMatch: string; noTasksYet: string; noTasksForDay: string; notifications: string; notificationsEnabled: string;
   notificationsEnabledToast: string; notificationsHabitsSection: string;
   notificationsPermissionDenied: string; ofTodayDone: string;
   periodAfternoon: string; periodEvening: string; periodMorning: string;
@@ -591,6 +591,7 @@ export const TRANSLATIONS: Translations = {
   noRemindersFound: 'No reminders found',
   noTasksMatch: 'No tasks match these filters',
   noTasksYet: 'No tasks yet — add your first task or reminder.',
+  noTasksForDay: 'No tasks scheduled for this day.',
   notifications: 'Notifications',
   notificationsEnabled: 'Notifications enabled',
   notificationsEnabledToast: 'Notifications enabled',

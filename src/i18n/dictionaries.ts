@@ -205,7 +205,7 @@ const FR_BASE: Translations = {
   continueAsGuestFooter: 'Toutes vos données restent sur cet appareil', guestModeLabel: 'Mode invité', skipForNow: 'Passer pour le moment',
   filterHigh: 'Priorité élevée', inlineAddPlaceholder: 'Ajouter une tâche ou un rappel...',
   keepSafeTitle: 'Protégez votre LifeOS !', exportCsv: 'Exporter les données (CSV)',
-  bestStreakBadge: (n) => 'Meilleure série : ' + n + ' jours', noTasksYet: 'Aucune tâche pour le moment — ajoutez votre premier rappel.',
+  bestStreakBadge: (n) => 'Meilleure série : ' + n + ' jours', noTasksYet: 'Aucune tâche pour le moment — ajoutez votre premier rappel.', noTasksForDay: 'Aucune tâche prévue pour ce jour.',
   signInTab: 'Connexion', signUpTab: 'Inscription', fullNameLabel: 'Nom complet',
   fullNamePlaceholder: 'Votre nom', emailLabel: 'E-mail', emailPlaceholder: 'vous@exemple.com',
   passwordLabel: 'Mot de passe', forgotPassword: 'Mot de passe oublié ?', orDivider: 'OU',
