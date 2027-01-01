@@ -4,6 +4,8 @@ This tracker is the source-of-truth checklist for translating the canonical Stit
 
 ## Verified repository inventory
 
+See [`STITCH_DESIGN_MANIFEST.md`](./STITCH_DESIGN_MANIFEST.md) for the exact path of every one of the 144 canonical HTML variants.
+
 - Canonical export set: **24 unique screens × 6 variants = 144 HTML design files** (verified from the 144 canonical screen folders).
 - Canonical variant folders use: `*_1` (English light), `*_dark_1` (English dark), `*_2` (Arabic RTL light), `*_dark_2` (Arabic RTL dark), `*_fran_ais` (French light), `*_fran_ais_dark` (French dark).
 - There are also **24 additional HTML exports** inside `stitch/stitch_lifeos_gamified_life_organizer/` for the original 8 core screens (3 variants each). They are retained as extra references, not silently discarded.
