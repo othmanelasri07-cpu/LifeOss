@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, Sun, Moon } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
@@ -7,7 +7,6 @@ import { SocialState } from '../SocialState';
 import {
   blockSocialUser,
   cancelFriendRequest,
-  claimUsername,
   getFriendRequests,
   getFriends,
   normalizeUsername,
@@ -40,9 +39,7 @@ interface SocialScreenProps {
   t: Translations;
 }
 
-export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp, isDark, onToggleTheme, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
-  const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
-  const [handle, setHandle] = useState(initialUsername);
+export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp, isDark, onToggleTheme, onShowToast, t }: SocialScreenProps) {
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<SocialProfile[]>([]);
   const [friends, setFriends] = useState<SocialProfile[]>([]);
@@ -61,7 +58,6 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const friendsTabRef = useRef<HTMLButtonElement | null>(null);
   const requestsTabRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : ''), [username, user?.displayName]);
 
   const refresh = useCallback(async (showLoading = false) => {
     if (!user) { setLoading(false); return; }
@@ -110,18 +106,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
     return () => { active = false; window.clearTimeout(timer); };
   }, [search, user?.uid, onShowToast, t.socialSearchError]);
 
-  const saveUsername = async () => {
-    if (!user) return;
-    setBusy(true);
-    try {
-      const next = await claimUsername(user.uid, handle, user.displayName || 'LifeOS user', user.photoURL || '');
-      setHandle(next);
-      onUsernameUpdated(next);
-      onShowToast(t.socialUsernameSaved, 'green');
-    } catch (error) {
-      onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
-    } finally { setBusy(false); }
-  };
+
 
   const sendRequest = async (profile: SocialProfile) => {
     if (!user) return;
@@ -287,20 +272,6 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
       {socialView === 'home' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'متصل الآن' : document.documentElement.lang.startsWith('fr') ? 'En ligne' : 'Online Now'}</h2><span className="rounded-full bg-feather-green-tint px-2.5 py-1 text-xs font-extrabold text-feather-green-text tabular-nums">{onlineFriends.length}</span></div>
         {onlineFriends.length === 0 ? <p className="mt-2 text-xs font-semibold text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'لا يوجد أصدقاء متصلون الآن.' : document.documentElement.lang.startsWith('fr') ? 'Aucun ami en ligne pour le moment.' : 'No friends online right now.'}</p> : <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{onlineFriends.slice(0, 8).map((friend) => <button key={friend.uid} type="button" onClick={() => setProfileTarget(friend)} className="flex w-[64px] shrink-0 flex-col items-center gap-1.5"><span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-feather-green bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.slice(0, 1) || friend.username.slice(0, 1) || '?').toUpperCase()}<span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-surface bg-feather-green" /></span><span dir="ltr" className="max-w-full truncate text-[10px] font-bold text-on-surface-muted">@{friend.username}</span></button>)}</div>}
-      </section>}
-
-      {socialView === 'add' && <section id="social-find-people" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-feather-green-tint text-feather-green-text"><UserRound className="h-5 w-5" /></div>
-          <div className="min-w-0 flex-1"><h2 className="text-base font-extrabold text-on-surface">{t.socialYourUsername}</h2><p className="mt-0.5 text-xs font-semibold text-on-surface-muted">{t.socialUsernameHelp}</p></div>
-          <ShieldCheck className="h-5 w-5 shrink-0 text-feather-green-text" />
-        </div>
-        <label htmlFor="social-username" className="mt-4 block text-xs font-extrabold text-on-surface-muted">{t.socialUsernameLabel}</label>
-        <div className="mt-2 flex min-w-0 gap-2">
-          <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3"><span aria-hidden="true" className="font-bold text-on-surface-muted">@</span><input id="social-username" aria-label={t.socialUsernameAria} value={handle} onChange={(event) => setHandle(event.target.value)} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 w-full flex-1 bg-transparent px-2 text-sm font-bold text-on-surface outline-none" /></div>
-          <button type="button" disabled={busy || !handle.trim()} onClick={() => void saveUsername()} className="min-h-12 shrink-0 rounded-2xl bg-feather-green-fill px-4 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialSaving : t.socialSave}</button>
-        </div>
-        <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
       </section>}
 
       {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">

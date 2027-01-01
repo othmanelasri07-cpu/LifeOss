@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Info, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Info, LoaderCircle, Mail } from 'lucide-react';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo } from '../TactileUI';
 import { GoogleGlyph } from './ProfileScreen';
@@ -162,11 +162,13 @@ export function AuthScreen({
                   <span className="absolute end-2 top-2 rounded-full bg-feather-green-tint px-2 py-0.5 text-[10px] font-extrabold text-feather-green-text">Last used</span>
                 )}
               </button>
+              {/* Same geometry and weight as the Google row, one tone quieter. */}
               <button
                 type="button"
                 onClick={() => { rememberMethod('email'); setMode('signin'); }}
-                className="tactile-btn relative w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-surface-subtle py-3.5 text-[15px] font-extrabold text-on-surface flex items-center justify-center gap-2 min-h-[52px]"
+                className="tactile-btn relative flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[16px] border-2 border-b-4 border-border-subtle bg-surface px-4 text-[15px] font-extrabold text-on-surface shadow-[0_1px_2px_rgba(15,25,30,0.04)]"
               >
+                <Mail className="h-5 w-5 shrink-0 text-feather-green-text" aria-hidden="true" />
                 <span>{t.emailLabel}</span>
                 {lastUsed === 'email' && (
                   <span className="absolute end-2 top-2 rounded-full bg-feather-green-tint px-2 py-0.5 text-[10px] font-extrabold text-feather-green-text">Last used</span>

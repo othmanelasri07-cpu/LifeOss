@@ -27,7 +27,10 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
   const [avatar, setAvatar] = useState(photoURL || AVATARS[0]);
   const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [privacySaved, setPrivacySaved] = useState(false);
   const [message, setMessage] = useState('');
+  const [messageTone, setMessageTone] = useState<'ok' | 'error'>('ok');
   const [visibility, setVisibility] = useState<'public' | 'friends' | 'private'>('public');
   const [showStats, setShowStats] = useState(true);
   const [allowRequests, setAllowRequests] = useState(true);
@@ -51,9 +54,14 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
   }, [userId]);
 
   const savePrivacy = async () => {
-    if (!db) return;
+    if (!db) {
+      setMessageTone('error');
+      setMessage(lang.startsWith('ar') ? 'تعذر حفظ إعدادات الخصوصية.' : lang.startsWith('fr') ? 'Impossible d’enregistrer la confidentialité.' : 'Could not save privacy settings.');
+      return;
+    }
     setSavingPrivacy(true);
     setMessage('');
+    setPrivacySaved(false);
     const payload = { ownerUid: userId, visibility, showStats, allowRequests, allowChallenges, updatedAt: serverTimestamp() };
     try {
       await Promise.all([
@@ -62,8 +70,12 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
           visibility, showStats, allowRequests, allowChallenges, updatedAt: serverTimestamp(),
         }, { merge: true }),
       ]);
+      setMessageTone('ok');
       setMessage(lang.startsWith('ar') ? 'تم حفظ إعدادات الخصوصية.' : lang.startsWith('fr') ? 'Confidentialité enregistrée.' : 'Privacy settings saved.');
+      setPrivacySaved(true);
+      window.setTimeout(() => setPrivacySaved(false), 2600);
     } catch {
+      setMessageTone('error');
       setMessage(lang.startsWith('ar') ? 'تعذر حفظ إعدادات الخصوصية.' : lang.startsWith('fr') ? 'Impossible d’enregistrer la confidentialité.' : 'Could not save privacy settings.');
     } finally {
       setSavingPrivacy(false);
@@ -85,11 +97,17 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
     const candidate = handle.trim().replace(/^@/, '').toLowerCase();
     if (status !== 'available') return;
     setSaving(true);
+    setSaved(false);
     setMessage('');
     try {
+      // Only after the write resolves does the button claim a save.
       await onSave(candidate, avatar);
+      setMessageTone('ok');
       setMessage(t.socialUsernameSaved);
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 2600);
     } catch {
+      setMessageTone('error');
       setMessage(t.socialActionError);
     } finally {
       setSaving(false);
@@ -127,7 +145,7 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
           {lang.startsWith('ar') ? 'إظهار ملفي في لوحة الصدارة' : lang.startsWith('fr') ? 'Afficher mon profil dans le classement' : 'Show my profile on leaderboards'}
         </label>
         <button type="button" disabled={savingPrivacy} onClick={() => void savePrivacy()} className="min-h-11 w-full rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white disabled:opacity-50">
-          {savingPrivacy ? (lang.startsWith('ar') ? 'جارٍ الحفظ…' : lang.startsWith('fr') ? 'Enregistrement…' : 'Saving…') : (lang.startsWith('ar') ? 'حفظ الخصوصية' : lang.startsWith('fr') ? 'Enregistrer la confidentialité' : 'Save privacy')}
+          {savingPrivacy ? (lang.startsWith('ar') ? 'جارٍ الحفظ…' : lang.startsWith('fr') ? 'Enregistrement…' : 'Saving…') : privacySaved ? (<span className="inline-flex items-center justify-center gap-1.5"><Check className="h-4 w-4" />{lang.startsWith('ar') ? 'تم الحفظ' : lang.startsWith('fr') ? 'Enregistré' : 'Saved'}</span>) : (lang.startsWith('ar') ? 'حفظ الخصوصية' : lang.startsWith('fr') ? 'Enregistrer la confidentialité' : 'Save privacy')}
         </button>
       </div>
       <div>
@@ -136,6 +154,10 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
           {AVATARS.map((src, index) => <button key={src} type="button" onClick={() => setAvatar(src)} aria-pressed={avatar === src} aria-label={avatarLabel + ' ' + (index + 1)} className={`aspect-square overflow-hidden rounded-2xl border-2 p-1 ${avatar === src ? 'border-feather-green bg-feather-green-tint' : 'border-border-subtle bg-surface-subtle'}`}><img src={src} alt="" className="h-full w-full rounded-xl object-cover"/></button>)}
         </div>
       </div>
+      <div className="border-t border-border-subtle pt-3">
+        <h3 className="text-sm font-extrabold text-on-surface">{t.socialYourUsername}</h3>
+        <p className="mt-0.5 text-[11px] font-semibold text-on-surface-muted">{t.socialUsernameHelp}</p>
+      </div>
       <label className="block text-[11px] font-extrabold tracking-wider text-on-surface-muted" htmlFor="public-identity-username">{lang.startsWith('ar') ? 'تغيير اسم المستخدم' : lang.startsWith('fr') ? 'Changer le nom d’utilisateur' : 'Change Username'}</label>
       <div className="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
         <span dir="ltr" className="font-extrabold text-on-surface-muted">@</span>
@@ -143,8 +165,8 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
       </div>
       <p aria-live="polite" className={`text-xs font-bold ${status === 'available' ? 'text-feather-green-text' : status === 'taken' || status === 'invalid' ? 'text-cardinal-red-text' : 'text-on-surface-muted'}`}>{status === 'checking' ? checkingLabel : status === 'available' ? availableLabel : status === 'taken' ? takenLabel : status === 'invalid' ? invalidLabel : ''}</p>
       <p className="text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
-      <button type="button" disabled={saving || status !== 'available'} onClick={() => void save()} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-feather-green-fill px-4 text-sm font-extrabold text-white disabled:opacity-50">{saving ? t.socialSaving : <><Check className="h-4 w-4"/>{t.socialSave}</>}</button>
-      {message && <p role="status" className="text-xs font-bold text-feather-green-text">{message}</p>}
+      <button type="button" disabled={saving || status !== 'available'} onClick={() => void save()} className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl px-4 text-sm font-extrabold text-white transition-colors disabled:opacity-50 ${saved ? 'bg-feather-green-fill' : 'bg-feather-green-fill'}`}>{saving ? t.socialSaving : saved ? (<><Check className="h-4 w-4" />{lang.startsWith('ar') ? 'تم الحفظ' : lang.startsWith('fr') ? 'Enregistré' : 'Saved'}</>) : (<><Check className="h-4 w-4"/>{t.socialSave}</>)}</button>
+      {message && <p role="status" aria-live="polite" className={`text-xs font-bold ${messageTone === 'error' ? 'text-cardinal-red-text' : 'text-feather-green-text'}`}>{message}</p>}
     </section>
   );
 }
