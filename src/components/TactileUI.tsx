@@ -171,14 +171,14 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`liquid-glass-interactive flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full min-h-[48px] ${
+              className={`liquid-glass-interactive min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-0 rounded-full min-h-[48px] ${
                 isActive ? `${item.activeClass} scale-[1.03]` : 'text-on-surface-muted dark:text-slate-400 hover:bg-surface-subtle/60'
               }`}
             >
               <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
                 {item.icon}
               </span>
-              <span className={`text-[11px] leading-none whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`${isRtl ? 'text-[10px] tracking-[-0.02em]' : 'text-[11px]'} max-w-full leading-none whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
             </button>
