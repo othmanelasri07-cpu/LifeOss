@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
-import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound, Users } from 'lucide-react';
+import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { FriendRequest, SocialProfile } from '../../lib/social';
 import { db } from '../../lib/firebase';
