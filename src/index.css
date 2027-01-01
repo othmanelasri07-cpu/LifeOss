@@ -1402,11 +1402,25 @@ html.dark .liquid-glass-bar {
   .lifeos-profile-screen button,
   .lifeos-social-header button {
     min-height: 44px;
-    min-width: 44px;
     touch-action: manipulation;
+  }
+
+  .lifeos-finance-header button,
+  .lifeos-social-header button {
+    min-width: 44px;
   }
 
   .lifeos-profile-screen input[type="time"] {
     min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-finance-header {
+    flex-wrap: wrap;
+  }
+
+  .lifeos-finance-header > div:last-child {
+    margin-inline-start: auto;
   }
 }
