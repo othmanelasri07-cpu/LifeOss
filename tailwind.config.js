@@ -59,8 +59,8 @@ export default {
           '100%': { transform: 'scale(1)' },
         },
         'toast-in': {
-          '0%': { transform: 'translate(-50%, -14px) scale(0.94)', opacity: '0' },
-          '100%': { transform: 'translate(-50%, 0) scale(1)', opacity: '1' },
+          '0%': { transform: 'translateY(-14px) scale(0.94)', opacity: '0' },
+          '100%': { transform: 'translateY(0) scale(1)', opacity: '1' },
         },
         'fade-in': {
           '0%': { opacity: '0' },

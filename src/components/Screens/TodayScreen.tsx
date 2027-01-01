@@ -399,7 +399,7 @@ export function TodayScreen({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0 text-start">
-                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.title}</p>
+                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.note?.trim() || meta.label}</p>
                     <p className="text-[12px] font-semibold text-on-surface-muted truncate">
                       {meta.label} • {formatShortDateLabel(tx.date, lang, t.today, t.yesterday)}
                       {tx.time ? `, ${formatTime(tx.time, timeFormat)}` : ''}

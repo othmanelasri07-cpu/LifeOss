@@ -103,7 +103,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         >
           {isSynced ? <CloudCheck className="w-4 h-4 shrink-0" /> : <CloudUpload className="w-4 h-4 shrink-0" />}
           <span className="hidden min-[360px]:inline whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
-          <span className="inline min-[360px]:hidden whitespace-nowrap">Sync</span>
+          <span className="inline min-[360px]:hidden whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
         </button>
       </div>
     </header>
@@ -185,10 +185,10 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
                 {item.icon}
               </span>
-              <span className={`max-[379px]:hidden text-[9px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`max-[359px]:hidden text-[9px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
-              <span className={`min-[380px]:hidden text-[8px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`min-[360px]:hidden text-[8px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.shortLabel}
               </span>
             </button>
