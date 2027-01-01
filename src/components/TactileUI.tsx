@@ -61,18 +61,18 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
       <button
         type="button"
         onClick={onBrandClick}
-        className="liquid-glass-interactive inline-flex items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
+        className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
         aria-label="LifeOS"
       >
         <BrandLogo size={22} />
-        <span className="text-[14px] font-extrabold tracking-tight">{t.brand}</span>
+        <span className="whitespace-nowrap text-[14px] font-extrabold tracking-tight">{t.brand}</span>
       </button>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
+          className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
           aria-label="Streak"
         >
           <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
@@ -82,11 +82,11 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
+          className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
           aria-label="XP"
         >
           <Star className="w-4 h-4 text-bee-gold-edge fill-bee-gold" />
-          <span>
+          <span className="whitespace-nowrap">
             {dailyXp} {t.xpUnit}
           </span>
         </button>

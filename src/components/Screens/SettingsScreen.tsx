@@ -117,10 +117,10 @@ export function SettingsScreen({
                 <User className="w-6 h-6" />
               </div>
               <div className="text-start min-w-0">
-                <p className="text-[16px] font-extrabold text-on-surface truncate">
+                <p className="text-[16px] font-extrabold text-on-surface whitespace-normal break-words">
                   {user ? user.displayName || user.email : document.documentElement.lang.startsWith('ar') ? 'وضع الضيف' : document.documentElement.lang.startsWith('fr') ? 'Mode invité' : 'Guest Mode'}
                 </p>
-                <p className="text-[12px] font-semibold text-on-surface-muted truncate">
+                <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
                   {user ? user.email : document.documentElement.lang.startsWith('ar') ? 'سجّل الدخول للمزامنة عبر أجهزتك' : document.documentElement.lang.startsWith('fr') ? 'Connectez-vous pour synchroniser sur tous vos appareils' : 'Sign in to sync across devices'}
                 </p>
               </div>

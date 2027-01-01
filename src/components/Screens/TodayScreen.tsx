@@ -110,10 +110,10 @@ export function TodayScreen({
               <CloudUpload className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-extrabold text-macaw-blue-text truncate">
+              <p className="text-[14px] font-extrabold text-macaw-blue-text whitespace-normal break-words">
                 {t.syncWithGoogle}
               </p>
-              <p className="text-[12px] font-semibold text-on-surface-muted truncate">
+              <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
                 {t.syncBannerSub}
               </p>
             </div>

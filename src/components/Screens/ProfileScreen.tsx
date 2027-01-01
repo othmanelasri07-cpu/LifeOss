@@ -167,7 +167,7 @@ export function ProfileScreen({
         <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Flame className="w-5 h-5 text-fox-orange fill-fox-orange mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
-            {t.streakDays(state.stats.streak)}
+            {state.stats.streak} j
           </p>
           <p className="text-[11px] font-bold text-fox-orange-text">{t.activeStreak}</p>
         </div>
