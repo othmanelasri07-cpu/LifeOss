@@ -60,6 +60,8 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Add real-time cheers, live comment counts, and a dedicated activity detail/comments view for friends' activity events.
 - [x] Add Block User directly to the public profile view and remove an existing friendship when blocking.
 - [x] Add social privacy toggles for sharing XP/streak stats and allowing challenge invitations; enforce them in the client and Firestore rules.
+- [x] Match Create Challenge fields to the Stitch design: Habits / XP / Streak category, goal, 7 / 14 / 30-day duration, and friend invitations.
+- [x] Add participant progress leaderboard and daily check-in action to Challenge Details.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
