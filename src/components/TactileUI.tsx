@@ -95,14 +95,15 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
           type="button"
           onClick={onSyncClick}
           aria-label={isSynced ? t.synced : t.sync}
-          className={`hidden min-[360px]:inline-flex liquid-glass-interactive items-center gap-1 px-1.5 py-1 rounded-full border-2 text-[10px] font-extrabold min-h-[44px] ${
+          className={`inline-flex shrink-0 liquid-glass-interactive items-center gap-1 px-1.5 py-1 rounded-full border-2 text-[10px] font-extrabold min-h-[44px] ${
             isSynced
               ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text hover:bg-feather-green-tint/80'
               : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text hover:bg-macaw-blue-tint/80'
           }`}
         >
           {isSynced ? <CloudCheck className="w-4 h-4 shrink-0" /> : <CloudUpload className="w-4 h-4 shrink-0" />}
-          <span className="inline whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
+          <span className="hidden min-[360px]:inline whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
+          <span className="inline min-[360px]:hidden whitespace-nowrap">Sync</span>
         </button>
       </div>
     </header>
@@ -120,10 +121,11 @@ interface BottomNavProps {
 
 export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: BottomNavProps) {
   const isRtl = lang === 'ar';
-  const items: { id: Screen; label: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
+  const items: { id: Screen; label: string; shortLabel: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
     {
       id: 'today',
       label: t.navToday,
+      shortLabel: lang === 'fr' ? 'Jour' : lang === 'ar' ? 'اليوم' : 'Today',
       icon: <Home className="w-5 h-5" />,
       activeClass: 'bg-feather-green-tint/90 text-feather-green-text',
       iconColor: 'text-feather-green',
@@ -131,6 +133,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'finance',
       label: t.navFinance,
+      shortLabel: lang === 'fr' ? 'Fin.' : lang === 'ar' ? 'مال' : 'Money',
       icon: <Wallet className="w-5 h-5" />,
       activeClass: 'bg-feather-green-tint/90 text-feather-green-text',
       iconColor: 'text-feather-green',
@@ -138,6 +141,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'plans',
       label: t.navPlans,
+      shortLabel: lang === 'fr' ? 'Plans' : lang === 'ar' ? 'مهام' : 'Plans',
       icon: <CalendarDays className="w-5 h-5" />,
       activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
       iconColor: 'text-macaw-blue',
@@ -145,6 +149,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'habits',
       label: t.navHabits,
+      shortLabel: lang === 'fr' ? 'Hab.' : lang === 'ar' ? 'عادات' : 'Habits',
       icon: <Flame className="w-5 h-5" />,
       activeClass: 'bg-beetle-purple-tint/90 text-beetle-purple-text',
       iconColor: 'text-beetle-purple',
@@ -152,6 +157,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'social',
       label: t.navFriends,
+      shortLabel: lang === 'fr' ? 'Amis' : lang === 'ar' ? 'أصدقاء' : 'Friends',
       icon: <UserPlus className="w-5 h-5" />,
       activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
       iconColor: 'text-macaw-blue',
@@ -179,8 +185,11 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
                 {item.icon}
               </span>
-              <span className={`text-[8px] min-[390px]:text-[9px] leading-[10px] text-center max-w-full whitespace-normal break-words [overflow-wrap:anywhere] [text-overflow:clip] px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`max-[379px]:hidden text-[9px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
+              </span>
+              <span className={`min-[380px]:hidden text-[8px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+                {item.shortLabel}
               </span>
             </button>
           );

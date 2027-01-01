@@ -94,7 +94,7 @@ export function FinanceScreen({
   };
 
   return (
-    <div className="lifeos-finance-screen px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5 dark:bg-slate-950">
+    <div className="lifeos-finance-screen px-4 md:px-8 pt-5 pb-40 md:pb-10 space-y-5 dark:bg-slate-950">
       <header className="lifeos-finance-header flex items-start justify-between gap-3">
         <div className="text-start">
           <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">{t.financeTitle}</h1>
@@ -196,7 +196,7 @@ export function FinanceScreen({
         <h2 className="text-[17px] font-extrabold text-on-surface">{t.recentSpending}</h2>
         {monthTransactions.length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : monthTransactions.map((tx) => (
           <div key={tx.id} className="flex items-center gap-3 border-b border-border-subtle py-2 last:border-0">
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.title}</p><p className="text-xs text-on-surface-muted">{categoryLabel(tx.category)} · {formatReadableDate(tx.date, lang, false)}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-on-surface">{tx.note?.trim() || categoryLabel(tx.category)}</p><p className="text-xs text-on-surface-muted">{categoryLabel(tx.category)} · {formatReadableDate(tx.date, lang, false)}</p></div>
             <span className={`text-sm font-extrabold tabular-nums ${tx.type === 'income' ? 'text-feather-green-text' : 'text-cardinal-red-text'}`} dir="ltr">{showBalance ? formatMoney(tx.type === 'income' ? tx.amount : -tx.amount, currency) : '••••••'}</span>
             <button type="button" onClick={() => onDeleteTransaction(tx.id)} aria-label="Delete transaction" className="p-2 text-cardinal-red-text"><Trash2 className="h-4 w-4" /></button>
           </div>

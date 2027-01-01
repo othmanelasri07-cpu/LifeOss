@@ -135,17 +135,6 @@ export default function App() {
   return (
     <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full">
       <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
-        {/* XP / Feedback Toast */}
-        {app.toast && (
-          <div
-            key={app.toast.id}
-            role="status"
-            className={`fixed top-24 left-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}
-          >
-            {app.toast.text}
-          </div>
-        )}
-
         {/* Desktop Sidebar (Left in LTR, Right in Arabic RTL) */}
         {showChrome && (
           <DesktopSidebar
@@ -170,6 +159,14 @@ export default function App() {
             onProfileClick={() => navigate('profile')}
             onSyncClick={() => navigate(app.user ? 'profile' : 'auth')}
           />
+        )}
+
+        {app.toast && (
+          <div className="w-full px-4 pt-3" aria-live="polite">
+            <div key={app.toast.id} role="status" className={`mx-auto w-fit max-w-full rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}>
+              {app.toast.text}
+            </div>
+          </div>
         )}
 
         {/* Screens */}

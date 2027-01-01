@@ -242,7 +242,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   }
 
   return (
-    <section className="lifeos-social-screen mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pb-28 pt-5 md:px-8">
+    <section className="lifeos-social-screen mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pb-40 pt-5 md:px-8" style={{ paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
       <header className="lifeos-social-header flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           {socialView !== 'home' && <button type="button" onClick={() => setSocialView('home')} aria-label={t.close} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface"><ArrowLeft className="h-4 w-4 rtl:rotate-180" /></button>}
@@ -305,7 +305,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
 
       {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Search className="h-5 w-5 text-feather-green" /> {t.socialFindPeople}</h2>
-        <div className="mt-3 flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 transition-shadow focus-within:border-feather-green focus-within:ring-2 focus-within:ring-feather-green focus-within:ring-offset-1">
+        <div className="mt-3 flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 transition-colors focus-within:border-feather-green">
           <Search className="h-4 w-4 shrink-0 text-on-surface-muted" />
           <input aria-label={t.socialSearchAria} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.socialSearchPlaceholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold text-on-surface outline-none placeholder:text-on-surface-muted focus:outline-none focus:ring-0" />
           {search && <button type="button" aria-label={t.socialClearSearchAria} onClick={() => setSearch('')} className="rounded-lg p-1 text-on-surface-muted"><X className="h-4 w-4" /></button>}
@@ -315,7 +315,6 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           {searching && <SocialState variant="loading" compact title={t.socialSearching}/>}
           {!searching && results.map((profile) => { const isFriend = friends.some((friend) => friend.uid === profile.uid); const pending = outgoing.some((request) => request.toUid === profile.uid); const incomingRequest = incoming.find((request) => request.fromUid === profile.uid); return <div key={profile.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{profile.photoURL ? <img src={profile.photoURL} alt="" className="h-full w-full object-cover" /> : (profile.displayName?.trim().slice(0,1) || profile.username?.slice(0,1) || '?').toUpperCase()}</div><button type="button" onClick={() => setProfileTarget(profile)} className="min-w-0 flex-1 text-start"><p className="truncate text-sm font-extrabold text-on-surface">{profile.displayName}</p><p dir="ltr" className="truncate text-xs font-semibold text-on-surface-muted">@{profile.username}</p></button>{isFriend ? <span aria-label={t.socialFriends} className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green-text"><Check className="h-4 w-4"/></span> : incomingRequest ? <button type="button" disabled={busy} onClick={()=>void respond(incomingRequest,true)} aria-label={t.socialAccept} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-feather-green px-3 text-white disabled:opacity-50"><Check className="h-4 w-4"/></button> : <button type="button" disabled={busy || pending} onClick={(event) => { event.stopPropagation(); void sendRequest(profile); }} aria-label={pending ? t.socialRequests : t.socialAdd + ' @' + profile.username} className={`flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-extrabold text-white disabled:opacity-50 ${pending ? 'bg-bee-gold' : 'bg-feather-green'}`}>{pending ? <Clock3 className="h-4 w-4"/> : <UserPlus className="h-4 w-4" />}</button>}</div>})}
           {!searching && searchTerm.length >= 3 && results.length === 0 && <SocialState variant="empty" compact title={t.socialNoResults}/>}
-          {searchTerm.length < 3 && <div className="flex items-center gap-2 rounded-2xl bg-surface-subtle px-3 py-3 text-xs font-semibold text-on-surface-muted"><UserPlus className="h-4 w-4 shrink-0" /> {t.socialSearchPrompt}</div>}
         </div>
       </section>}
 

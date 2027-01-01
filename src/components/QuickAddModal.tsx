@@ -112,12 +112,11 @@ export function QuickAddModal({
     if (!numeric || numeric <= 0) return;
     const madAmount = fromDisplayAmount(numeric, currency);
     const finalCat: TransactionCategory = txType === 'income' ? 'income' : txCategory;
-    const catMeta = getCategoryMeta(finalCat, t);
     onAddTransaction({
       type: txType,
       category: finalCat,
       amount: madAmount,
-      title: txNote.trim() || catMeta.label,
+      title: finalCat,
       note: txNote.trim(),
       date: txDate || getTodayIso(),
       time: new Date().toTimeString().slice(0, 5),
