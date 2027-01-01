@@ -58,11 +58,13 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Keep the guest onboarding skip path working while requiring identity setup for signed-in new accounts.
 - [x] Create shared SocialState loading / empty / error UI and reuse it across social views.
 - [x] Add real-time cheers, live comment counts, and a dedicated activity detail/comments view for friends' activity events.
+- [x] Add Block User directly to the public profile view and remove an existing friendship when blocking.
+- [x] Add social privacy toggles for sharing XP/streak stats and allowing challenge invitations; enforce them in the client and Firestore rules.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
-- [ ] Finish emulator tests for activity cheers and nested comments.
-- [ ] Review and deploy the updated Firestore rules before enabling cheers/comments on production; no rules deployment has been performed in this pass.
+- [ ] Finish emulator tests for activity cheers and nested comments, block-user flows, and the new privacy flags.
+- [ ] Review and deploy the updated Firestore rules before enabling cheers/comments and privacy flags on production; no rules deployment has been performed in this pass.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
 - [ ] Verify responsive layouts, localization, theme persistence, and Firestore behavior.
