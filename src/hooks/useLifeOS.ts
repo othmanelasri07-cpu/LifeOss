@@ -168,6 +168,9 @@ export function useLifeOS() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
+  // The account whose data is currently on screen. A change means a different
+  // person signed in, and nothing from the previous account may stay visible.
+  const signedInUidRef = useRef<string | null>(null);
   // Keep deliberate local theme/language choices until Firestore confirms those exact values.
   const localThemeOverrideRef = useRef<ThemeMode | null>(null);
   const localLanguageOverrideRef = useRef<Language | null>(null);
@@ -217,6 +220,19 @@ export function useLifeOS() {
         return;
       }
 
+      // A different account must not inherit the previous one's screen: drop the
+      // in-memory state and the local copy before any read for the new uid starts,
+      // so a slow or failed read leaves an empty app, never someone else's data.
+      if (signedInUidRef.current !== firebaseUser.uid) {
+        signedInUidRef.current = firebaseUser.uid;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          localStorage.removeItem('lifeos_state_v4');
+        } catch { /* storage is optional */ }
+        setState(DEFAULT_STATE);
+        setReminders([]);
+        setShowMergePrompt(false);
+      }
       setUser({
         uid: firebaseUser.uid,
         email: firebaseUser.email,
@@ -246,6 +262,16 @@ export function useLifeOS() {
           cloudSyncEnabledRef.current = true;
           const [txSnap, goalSnap, taskSnap, habitSnap] = await collectionsPromise!;
           const profile = userSnap.exists() ? userSnap.data() : {};
+          // The account document is the name he set inside the app; the auth
+          // display name can lag behind it (or be empty for older accounts).
+          const accountName = typeof profile.username === 'string' && profile.username.trim()
+            ? profile.username.trim()
+            : typeof profile.displayName === 'string' && profile.displayName.trim()
+              ? profile.displayName.trim()
+              : firebaseUser.displayName || '';
+          if (accountName && accountName !== firebaseUser.displayName) {
+            setUser((previous) => (previous ? { ...previous, displayName: accountName } : previous));
+          }
           setState({
             profile: {
               ...DEFAULT_STATE.profile,
