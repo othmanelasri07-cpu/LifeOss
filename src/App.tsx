@@ -305,10 +305,15 @@ export default function App() {
             <OnboardingWalkthrough
               lang={app.lang}
               initialCurrency={app.state.settings.currency}
+              requiresIdentity={Boolean(app.user)}
+              userId={app.user?.uid}
+              initialUsername={app.state.profile.username}
+              initialAvatar={app.user?.photoURL || ''}
               onChangeLanguage={(language) => void app.updateSettings({ language })}
               onChangeCurrency={(currency) => void app.updateSettings({ currency })}
-              onComplete={(monthlyBudgetMad) => {
-                void app.updateProfileInfo({
+              onComplete={async (monthlyBudgetMad, identity) => {
+                if (identity) await app.updatePublicIdentity(identity.username, identity.avatar);
+                app.updateProfileInfo({
                   monthlyBudget: monthlyBudgetMad,
                   onboardingCompleted: true,
                 });
