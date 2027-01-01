@@ -3,6 +3,7 @@ import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, Sun, Moon }
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
+import { NotificationsList, useSocialNotifications, type PanelNotification } from '../SocialNotificationsPanel';
 import { SocialState } from '../SocialState';
 import {
   blockSocialUser,
@@ -50,6 +51,21 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
   const [hubTab, setHubTab] = useState<HubTab>('activity');
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const { items: notifications, loading: notificationsLoading, error: notificationsError, markAllRead, markRead } = useSocialNotifications(user?.uid, setUnreadNotificationCount);
+  const notifLang = ((document.documentElement.lang || 'en').slice(0, 2) as 'en' | 'fr' | 'ar');
+  const notifLabels = notifLang === 'fr'
+    ? { title: 'Notifications', markAll: 'Tout marquer comme lu', empty: 'Vous êtes à jour.', loading: 'Chargement…', failed: 'Impossible de charger les notifications.', read: 'Lu', unread: 'Non lu' }
+    : notifLang === 'ar'
+      ? { title: 'الإشعارات', markAll: 'تحديد الكل كمقروء', empty: 'لا توجد إشعارات جديدة.', loading: 'جارٍ التحميل…', failed: 'تعذر تحميل الإشعارات.', read: 'مقروء', unread: 'غير مقروء' }
+      : { title: 'Notifications', markAll: 'Mark all as read', empty: 'You are all caught up.', loading: 'Loading…', failed: 'Could not load notifications.', read: 'Read', unread: 'Unread' };
+  const openNotification = (n: PanelNotification) => {
+    setNotificationsOpen(false);
+    if (n.type === 'friend_request') { setSocialView('requests'); return; }
+    if (n.type === 'friend_accepted') { setSocialView('friends'); return; }
+    if (n.type === 'challenge_invite') { setHubTab('challenges'); return; }
+    setHubTab('activity');
+  };
   const [socialView, setSocialView] = useState<'home' | 'friends' | 'requests' | 'add'>('home');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
   const [profileTarget, setProfileTarget] = useState<SocialProfile | null>(null);
@@ -237,9 +253,25 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
             {socialView === 'home' && <p className="mt-1 max-w-lg text-sm font-semibold leading-6 text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'حافظ على تواصلك مع أصدقائك وواصل التقدم معاً.' : document.documentElement.lang.startsWith('fr') ? 'Restez connectés et progressez ensemble.' : 'Stay connected and make progress together.'}</p>}
           </div>
         </div>
+        {notificationsOpen && (
+          <>
+            <div className="fixed inset-0 z-[60]" onClick={() => setNotificationsOpen(false)} aria-hidden="true" />
+            <div className="fixed z-[61] end-3 top-[76px] md:end-8" role="dialog" aria-label={notifLabels.title}>
+              <NotificationsList
+                items={notifications}
+                loading={notificationsLoading}
+                error={notificationsError}
+                labels={notifLabels}
+                lang={notifLang}
+                onMarkAllRead={() => void markAllRead()}
+                onItemClick={(n) => { void markRead(n); openNotification(n); }}
+              />
+            </div>
+          </>
+        )}
         <div className="flex shrink-0 gap-2">
           {socialView === 'home' && <button type="button" onClick={onToggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm">{isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>}
-          {socialView === 'home' && <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
+          {socialView === 'home' && <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
           {socialView === 'home' && <button type="button" onClick={() => setSocialView('add')} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue-fill text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>}
         </div>
       </header>
@@ -307,7 +339,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
         )}
       </section>}
 
-      {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} streak={streak} weeklyXp={weeklyXp} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} onOpenRequests={()=>setSocialView('requests')} onOpenFriends={()=>setSocialView('friends')} onUnreadCountChange={setUnreadNotificationCount} /></div>}
+      {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} streak={streak} weeklyXp={weeklyXp} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} onOpenRequests={()=>setSocialView('requests')} onOpenFriends={()=>setSocialView('friends')} /></div>}
 
       {profileTarget && <div className="lifeos-social-confirm fixed inset-0 z-[79] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setProfileTarget(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="social-public-profile-title" className="w-full max-w-sm rounded-[24px] border border-border-subtle bg-surface p-5 shadow-2xl">

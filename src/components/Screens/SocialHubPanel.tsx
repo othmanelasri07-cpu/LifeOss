@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, arrayUnion, collection,  doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { addDoc, arrayUnion, collection,  doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import {  type SocialProfile } from '../../lib/social';
@@ -10,7 +10,6 @@ type Challenge = { id: string; title: string; description: string; target: numbe
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
 type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; cheers?: string[]; createdAt?: unknown };
 type ActivityComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
-type SocialNotification = { id: string; type: string; fromUid?: string; targetId?: string; read: boolean; createdAt?: unknown };
 const timestampMs = (value: unknown) => {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
@@ -25,7 +24,7 @@ const copy = {
   ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاط LifeOS', emptyActivity:'سيظهر نشاطك في LifeOS وتحديثات أصدقائك هنا.', markRead:'تحديد كمقروء', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', category:'الفئة', duration:'المدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', you:'أنت', friendRequest:'طلب صداقة', pending:'قيد الانتظار', challenge:'تحدٍ', block:'حظر', close:'إغلاق', socialLoading:'جارٍ التحميل…', details:'التفاصيل والتعليقات', comments:'التعليقات', writeComment:'اكتب تعليقاً…', sendComment:'نشر التعليق', noComments:'لا توجد تعليقات بعد.', commentSent:'تم نشر التعليق.', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', showStats:'إظهار سلسلة الإنجاز والنقاط', allowChallenges:'السماح بدعوات التحديات', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', markAllRead:'تحديد الكل كمقروء', unread:'غير مقروء', notificationEmpty:'لا توجد إشعارات جديدة.', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
 };
 
-export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, onShowToast, activeTab, onTabChange, onOpenRequests, onOpenFriends, onUnreadCountChange }: Props) {
+export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, onShowToast, activeTab, onTabChange, }: Props) {
   const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   const t = copy[lang];
   const [internalTab, setInternalTab] = useState<HubTab>('activity');
@@ -55,9 +54,6 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   const [activityCommentCounts, setActivityCommentCounts] = useState<Record<string, number>>({});
   const [activityCommentsLoading, setActivityCommentsLoading] = useState(false);
   const [activityCommentDraft, setActivityCommentDraft] = useState('');
-  const [notifications, setNotifications] = useState<SocialNotification[]>([]);
-  const [notificationsLoading, setNotificationsLoading] = useState(true);
-  const [notificationsError, setNotificationsError] = useState(false);
 
   useEffect(() => {
     if (!db) return;
@@ -80,19 +76,6 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   }, [user.uid]);
 
   useEffect(() => {
-    if (!db) { setNotificationsLoading(false); return; }
-    const notificationsQuery = query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(40));
-    return onSnapshot(notificationsQuery, (snapshot) => {
-      const nextNotifications = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as SocialNotification));
-      setNotifications(nextNotifications);
-      onUnreadCountChange?.(nextNotifications.filter((item) => !item.read).length);
-      setNotificationsError(false);
-      setNotificationsLoading(false);
-    }, () => { onUnreadCountChange?.(0); setNotificationsError(true); setNotificationsLoading(false); onShowToast(t.error, 'red'); });
-  }, [user.uid, onShowToast, onUnreadCountChange, t.error]);
-
-  useEffect(() => {
-    if (!db || activityEvents.length === 0) { setActivityCommentCounts({}); return; }
     const unsubscribers = activityEvents.map((item) => {
       const key = item.ownerUid + '_' + item.id;
       return onSnapshot(collection(db!, 'users', item.ownerUid, 'activityEvents', item.id, 'comments'), (snapshot) => {
@@ -133,41 +116,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
     } catch { onShowToast(t.error, 'red'); }
   };
 
-  const markNotificationRead = async (notification: SocialNotification) => {
-    if (!db || notification.read) return;
-    try { await updateDoc(doc(db, 'users', user.uid, 'notifications', notification.id), { read: true }); }
-    catch { onShowToast(t.error, 'red'); }
-  };
 
-  const openNotification = async (notification: SocialNotification) => {
-    await markNotificationRead(notification);
-    if (notification.type === 'friend_request') { onOpenRequests?.(); return; }
-    if (notification.type === 'friend_accepted') { onOpenFriends?.(); return; }
-    if (notification.type === 'challenge_invite') {
-      const challenge = challenges.find((item) => item.id === notification.targetId);
-      setTab('challenges');
-      if (challenge) setSelectedChallengeId(challenge.id);
-      return;
-    }
-    if (notification.type === 'comment' || notification.type === 'cheer') {
-      const activity = activityEvents.find((item) => item.id === notification.targetId);
-      setTab('activity');
-      if (activity) setSelectedActivity(activity);
-    }
-  };
-
-  const markAllNotificationsRead = async () => {
-    if (!db) return;
-    const unread = notifications.filter((item) => !item.read);
-    if (!unread.length) return;
-    setSaving(true);
-    try {
-      const batch = writeBatch(db);
-      unread.forEach((item) => batch.update(doc(db!, 'users', user.uid, 'notifications', item.id), { read: true }));
-      await batch.commit();
-    } catch { onShowToast(t.error, 'red'); }
-    finally { setSaving(false); }
-  };
 
   // Subscribe to this user's and their friends' privacy-safe LifeOS activity.
   useEffect(() => {
@@ -339,10 +288,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
       <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Trophy className="h-5 w-5 text-bee-gold"/>{t.leaderboard}</h2><button type="button" onClick={()=>setTab('leaderboard')} className="text-xs font-extrabold text-feather-green-text">{t.details}</button></div>
       {leaderboard.length===1 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.noFriends}</p> : <div className="mt-3 space-y-2">{leaderboard.slice(0,3).map((person,index)=><div key={person.uid} className="flex items-center gap-3 rounded-2xl bg-surface-subtle p-3"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${index===0?'bg-bee-gold text-bee-gold-text':index===1?'bg-slate-300 text-slate-700':'bg-fox-orange-tint text-fox-orange-text'}`}>{index+1}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-extrabold text-on-surface">{person.displayName}</p><p dir="ltr" className="truncate text-[10px] font-semibold text-on-surface-muted">@{person.username}</p></div><strong className="text-xs font-extrabold text-on-surface tabular-nums">{person.xp} {t.xp}</strong></div>)}</div>}
     </section>}
-    {tab==='notifications' && <section className={card}>
-      <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2><button type="button" disabled={saving || notifications.every((item) => item.read)} onClick={() => void markAllNotificationsRead()} className="text-xs font-extrabold text-feather-green-text disabled:opacity-40">{t.markAllRead}</button></div>
-      {notificationsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : notificationsError ? <div className="mt-3"><SocialState variant="error" title={t.error}/></div> : notifications.length===0 ? <div className="mt-4"><SocialState variant="empty" title={t.notificationEmpty}/></div> : <div className="mt-3 space-y-2">{notifications.map((item)=>{const labels:Record<string,[string,string,string]>={friend_request:['Friend request','Demande d’ami','طلب صداقة'],friend_accepted:['Friend request accepted','Demande acceptée','تم قبول طلب الصداقة'],cheer:['Someone cheered you','Un ami vous encourage','أرسل لك صديق تشجيعاً'],comment:['New comment','Nouveau commentaire','تعليق جديد'],challenge_invite:['Challenge invitation','Invitation à un défi','دعوة إلى تحدٍ'],streak_nudge:['Streak reminder','Rappel de série','تذكير بسلسلة الإنجاز']};const label=labels[item.type]?.[lang==='en'?0:lang==='fr'?1:2]||item.type.replaceAll('_',' ');return <button key={item.id} type="button" onClick={()=>void openNotification(item)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-start ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint/40'}`}><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" /><span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-on-surface">{label}</span>{item.fromUid&&<span className="mt-1 block text-xs font-semibold text-on-surface-muted">{lang==='ar'?'من أحد أصدقائك':lang==='fr'?'De la part d’un ami':'From a friend'}</span>}<span className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{item.read?'':t.unread}</span></span></button>})}</div>}
-    </section>}
+
 
     {tab==='challenges' && <>
       {creatingChallenge && <section className={card}>
