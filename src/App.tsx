@@ -128,23 +128,6 @@ export default function App() {
   const showTopBar = !isFlowScreen && screen !== 'settings';
   const showFab = showChrome && !(screen === 'plans' && plansQuickFocused);
 
-  // Collapsing header: one class on <html> drives the top bar and the page title.
-  useEffect(() => {
-    if (!showChrome) return;
-    const apply = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      document.documentElement.classList.toggle('lifeos-scrolled', y > 4);
-    };
-    apply();
-    window.addEventListener('scroll', apply, { passive: true });
-    document.addEventListener('scroll', apply, { capture: true, passive: true });
-    return () => {
-      window.removeEventListener('scroll', apply);
-      document.removeEventListener('scroll', apply, true);
-      document.documentElement.classList.remove('lifeos-scrolled');
-    };
-  }, [showChrome]);
-
   // Swipe between the five primary tabs. The nav pill follows the finger.
   const PRIMARY_TABS: Screen[] = ['today', 'finance', 'plans', 'habits', 'social'];
   const [dragX, setDragX] = useState(0);

@@ -1542,17 +1542,9 @@ html.dark .lifeos-nav-pill {
     color var(--life-dur-move) var(--life-ease);
 }
 
-/* Collapsing chrome: once the page has moved the header gives its padding back
-   so the content keeps the space. The page title itself never changes size. */
+/* The header never moves: no padding change, no size change on scroll. */
 .lifeos-mobile-topbar {
-  transition:
-    padding var(--life-dur-move) var(--life-ease),
-    background-color 300ms var(--life-ease);
-}
-
-html.lifeos-scrolled .lifeos-mobile-topbar {
-  padding-top: 6px;
-  padding-bottom: 6px;
+  transition: background-color 300ms var(--life-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

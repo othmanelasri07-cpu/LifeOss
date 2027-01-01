@@ -188,7 +188,7 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
           ref={photoInputRef}
           type="file"
           accept="image/*"
-          className="sr-only"
+          className="hidden"
           aria-label={lang.startsWith('ar') ? 'اختر صورة من جهازك' : lang.startsWith('fr') ? 'Choisir une photo sur votre appareil' : 'Choose a photo from your device'}
           onChange={(event) => {
             const file = event.target.files?.[0];

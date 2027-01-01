@@ -106,7 +106,7 @@ export function SettingsScreen({
         </div>
       </header>
 
-      <div className="px-4 md:px-8 pt-5 space-y-5">
+      <div className="px-4 md:px-8 pt-5 pb-[176px] md:pb-10 space-y-5">
         {/* Account */}
         <section className="space-y-2">
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">

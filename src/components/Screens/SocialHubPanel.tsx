@@ -294,7 +294,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   const button='min-h-10 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:opacity-50';
   return <section className="lifeos-social-hub mt-1 space-y-4">
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Social tools">
-      {(['activity','notifications','challenges','leaderboard','profile','privacy','blocked'] as HubTab[]).map((item)=>{
+      {(['activity','challenges','leaderboard','blocked'] as HubTab[]).map((item)=>{
         const Icon=item==='activity'?Activity:item==='notifications'?Bell:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:item==='blocked'?ShieldOff:Shield;
         return <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-xs font-extrabold ${tab===item?'border-feather-green bg-feather-green-tint text-feather-green-text':'border-border-subtle bg-surface text-on-surface-muted'}`}><Icon className="h-4 w-4"/>{t[item]}</button>;
       })}

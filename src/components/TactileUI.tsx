@@ -201,11 +201,9 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, sw
               <span className={`lifeos-nav-icon inline-flex transition-transform duration-200 ease-out ${isActive ? `${item.iconColor} -translate-y-0.5 scale-110` : 'text-on-surface-muted dark:text-slate-400'}`}>
                 {item.icon}
               </span>
-              <span className={`max-[359px]:hidden text-[9px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              {/* One name per tab at every width: no short/long swap. */}
+              <span className={`text-[9px] leading-[10px] max-[359px]:text-[8px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
-              </span>
-              <span className={`min-[360px]:hidden text-[8px] leading-[10px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
-                {item.shortLabel}
               </span>
             </button>
           );
