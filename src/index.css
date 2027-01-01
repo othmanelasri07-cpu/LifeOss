@@ -1265,7 +1265,7 @@ html.dark .bg-fox-orange-tint { background-color: rgb(255 150 0 / 16%) !importan
 html.dark .text-fox-orange-text { color: #ffb45e !important; }
 html.dark input::placeholder,
 html.dark textarea::placeholder { color: #91a5ae !important; opacity: 1; }
-html.dark .lifeos-social-screen > section,
+html.dark .lifeos-social-screen > section:not(.lifeos-social-hub),
 html.dark .lifeos-social-card {
   background: #131f24;
   border-color: #2b3b45;
@@ -1281,3 +1281,20 @@ html.dark .lifeos-social-screen .lifeos-social-person {
 html.dark .lifeos-social-screen input {
   color: #f5f8f9;
 }
+html.dark .lifeos-social-hub input,
+html.dark .lifeos-social-hub textarea,
+html.dark .lifeos-social-hub select {
+  color: #f5f8f9;
+  border-color: #2b3b45;
+}
+html.dark .lifeos-social-hub button[aria-pressed="false"] {
+  background-color: #131f24;
+  border-color: #2b3b45;
+  color: #9cb0bd;
+}
+html.dark .lifeos-social-hub button[aria-pressed="true"] {
+  background-color: rgb(88 204 2 / 16%);
+  border-color: #58cc02;
+  color: #7fe828;
+}
+
