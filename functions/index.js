@@ -1,7 +1,7 @@
 const { initializeApp } = require('firebase-admin/app');
 const { getFirestore, FieldValue } = require('firebase-admin/firestore');
 const { getMessaging } = require('firebase-admin/messaging');
-const { onDocumentCreated, onDocumentUpdated } = require('firebase-functions/v2/firestore');
+const { onDocumentCreated, onDocumentUpdated, onDocumentWritten } = require('firebase-functions/v2/firestore');
 
 initializeApp();
 const db = getFirestore();
@@ -19,8 +19,11 @@ async function notifyUser(uid, notificationId, title, body, data = {}) {
 
   const tokenSnapshot = await db.collection('users').doc(uid).collection('pushTokens').get();
   if (tokenSnapshot.empty) return;
-  const docs = tokenSnapshot.docs;
-  const tokens = docs.map((item) => item.get('token')).filter((token) => typeof token === 'string' && token.length > 20);
+  const tokenDocs = tokenSnapshot.docs.filter((item) => {
+    const token = item.get('token');
+    return typeof token === 'string' && token.length > 20;
+  });
+  const tokens = tokenDocs.map((item) => item.get('token'));
   if (!tokens.length) return;
   const response = await getMessaging().sendEachForMulticast({
     tokens,
@@ -30,14 +33,15 @@ async function notifyUser(uid, notificationId, title, body, data = {}) {
   const removals = [];
   response.responses.forEach((result, index) => {
     if (!result.success && ['messaging/invalid-registration-token', 'messaging/registration-token-not-registered'].includes(result.error && result.error.code)) {
-      removals.push(docs[index].ref.delete());
+      removals.push(tokenDocs[index].ref.delete());
     }
   });
   if (removals.length) await Promise.all(removals);
 }
 
-exports.notifyFriendRequest = onDocumentCreated({ document: 'friendRequests/{requestId}', region: 'europe-west1' }, async (event) => {
-  const request = event.data && event.data.data();
+exports.notifyFriendRequest = onDocumentWritten({ document: 'friendRequests/{requestId}', region: 'europe-west1' }, async (event) => {
+  const after = event.data && event.data.after;
+  const request = after && after.exists ? after.data() : null;
   if (!request || request.status !== 'pending' || !request.toUid || !request.fromUsername) return;
   await notifyUser(
     request.toUid,
