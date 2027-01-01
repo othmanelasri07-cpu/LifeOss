@@ -347,7 +347,11 @@
 
   .lifeos-bubble-theirs::after {
     inset-inline-start: -7px;
-    background: var(--life-surface-subtle);
+    background: #ffffff;
+  }
+
+  html.dark .lifeos-bubble-theirs::after {
+    background: #1f2c33;
   }
 
   [dir='rtl'] .lifeos-bubble-mine::after,

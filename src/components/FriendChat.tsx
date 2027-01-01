@@ -117,7 +117,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         </div>
       </header>
 
-      <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-[18px] py-3">
+      <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain bg-[#EDF1EA] px-[18px] py-3 dark:bg-[#0F191E]">
         {!loaded ? null : visible.length === 0 ? (
           <p className="mx-auto mt-6 max-w-xs rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.chatEmpty}</p>
         ) : (
@@ -137,7 +137,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                 <li key={message.id} className="flex flex-col">
                   {newDay && stamp > 0 && (
                     <div className="my-3 flex justify-center">
-                      <span className="rounded-full bg-surface-subtle px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-on-surface-muted">{dayLabel}</span>
+                      <span className="rounded-full border border-[#E1E7DE] bg-white px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-on-surface-muted dark:border-slate-700 dark:bg-[#1F2C33]">{dayLabel}</span>
                     </div>
                   )}
                   <div className={`flex ${mine ? 'justify-end' : 'justify-start'} ${grouped ? 'mt-0.5' : 'mt-2'}`}>
@@ -145,7 +145,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                       className={`relative max-w-[80%] px-2.5 py-1.5 text-sm font-semibold leading-5 shadow-sm ${
                         mine
                           ? 'lifeos-bubble-mine bg-feather-green-fill text-white rounded-2xl rounded-br-none'
-                          : 'lifeos-bubble-theirs bg-surface-subtle text-on-surface rounded-2xl rounded-bl-none'
+                          : 'lifeos-bubble-theirs border border-[#E1E7DE] bg-white text-on-surface rounded-2xl rounded-bl-none dark:border-slate-700 dark:bg-[#1F2C33]'
                       }`}
                     >
                       <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
