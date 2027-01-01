@@ -27,5 +27,13 @@ requires a separate review and explicit approval:
 firebase deploy --only firestore:rules,firestore:indexes --project lifeos-76407
 ```
 
+**Pending production review:** the current `lifeos-repair` branch adds Firestore
+rules for friend cheers and nested activity comments, and allows the new
+`showStats` / `allowChallenges` privacy fields. These rules have only been
+validated against the local emulator. Production rules have **not** been
+deployed; activity cheers/comments and the expanded privacy controls must not
+be considered production-ready until the rules are reviewed and explicitly
+deployed.
+
 The commands above are documentation only; no deploy script is provided, and
 no deployment is run by the build or test scripts.
