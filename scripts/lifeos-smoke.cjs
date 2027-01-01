@@ -38,10 +38,12 @@ async function captureComparison(browser, name, designPath, appHash, storage = [
   await comparison.frameLocator('iframe.app').locator('#root > *').first().waitFor({ timeout: 20000 });
   const appFrame = comparison.frameLocator('iframe.app');
   if (credentials) {
+    await appFrame.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 15000 });
     await appFrame.getByLabel(/email/i).fill(credentials.email);
     await appFrame.getByLabel('Password', { exact: true }).fill(credentials.password);
     await appFrame.locator('form').getByRole('button', { name: /sign in/i }).click();
     await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
+    await appFrame.getByText(/guest mode/i).waitFor({ state: 'detached', timeout: 20000 });
     await appFrame.locator('body').evaluate((hash) => { window.location.hash = hash; }, appHash);
     const expectedHeading = appHash === 'social' ? /lifeos community/i : appHash === 'profile' ? /profile/i : /settings/i;
     await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
