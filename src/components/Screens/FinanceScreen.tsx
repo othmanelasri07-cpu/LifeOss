@@ -10,6 +10,7 @@ interface FinanceScreenProps {
   lang: Language;
   onChangeCurrency: (currency: Currency) => void;
   onOpenAddTransaction: () => void;
+  onOpenAddGoal: () => void;
   onTopUpGoal: (goalId: string, amountMad: number) => void;
   onDeleteTransaction: (transactionId: string) => void;
 }
@@ -22,6 +23,7 @@ export function FinanceScreen({
   lang,
   onChangeCurrency,
   onOpenAddTransaction,
+  onOpenAddGoal,
   onTopUpGoal,
   onDeleteTransaction,
 }: FinanceScreenProps) {
@@ -86,7 +88,7 @@ export function FinanceScreen({
           <div className="mt-1 flex items-center gap-2">
             <button type="button" onClick={() => cycleMonth(-1)} aria-label="Previous month" className="p-1 rounded-full hover:bg-surface-subtle"><ChevronLeft className="w-4 h-4" /></button>
             <span className="text-[14px] font-semibold text-on-surface-muted">{formatMonthHeading(selectedMonth, lang)}</span>
-            <button type="button" onClick={() => cycleMonth(1)} aria-label="Next month" disabled={selectedMonth >= currentMonth} className="p-1 rounded-full hover:bg-surface-subtle disabled:opacity-30"><ChevronRight className="w-4 h-4" /></button>
+            <button type="button" onClick={() => cycleMonth(1)} aria-label="Next month" className="p-1 rounded-full hover:bg-surface-subtle"><ChevronRight className="w-4 h-4" /></button>
           </div>
         </div>
         <div className="flex items-center gap-1 rounded-full border-2 border-border-subtle bg-white p-1 dark:bg-slate-800">
@@ -119,9 +121,12 @@ export function FinanceScreen({
       </section>
 
       <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[17px] font-extrabold text-on-surface">{t.savingsGoals}</h2>
-          <span className="text-xs font-bold text-on-surface-muted">{state.goals.length}</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <h2 className="text-[17px] font-extrabold text-on-surface">{t.savingsGoals}</h2>
+            <span className="text-xs font-bold text-on-surface-muted">{state.goals.length}</span>
+          </div>
+          <button type="button" onClick={onOpenAddGoal} className="inline-flex shrink-0 items-center gap-1 rounded-full bg-feather-green px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addGoal}</button>
         </div>
         {state.goals.length === 0 ? (
           <p className="text-sm font-medium text-on-surface-muted">{t.emptyStateDescription}</p>
