@@ -51,6 +51,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
   const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
   const [activityComments, setActivityComments] = useState<ActivityComment[]>([]);
+  const [activityCommentCounts, setActivityCommentCounts] = useState<Record<string, number>>({});
   const [activityCommentsLoading, setActivityCommentsLoading] = useState(false);
   const [activityCommentDraft, setActivityCommentDraft] = useState('');
   const [notifications, setNotifications] = useState<SocialNotification[]>([]);
@@ -86,6 +87,17 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
       setNotificationsLoading(false);
     }, () => { setNotificationsError(true); setNotificationsLoading(false); onShowToast(t.error, 'red'); });
   }, [user.uid, onShowToast, t.error]);
+
+  useEffect(() => {
+    if (!db || activityEvents.length === 0) { setActivityCommentCounts({}); return; }
+    const unsubscribers = activityEvents.map((item) => {
+      const key = item.ownerUid + '_' + item.id;
+      return onSnapshot(collection(db!, 'users', item.ownerUid, 'activityEvents', item.id, 'comments'), (snapshot) => {
+        setActivityCommentCounts((previous) => ({ ...previous, [key]: snapshot.size }));
+      }, () => undefined);
+    });
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, [activityEvents]);
 
   useEffect(() => {
     if (!db || !selectedActivity) { setActivityComments([]); return; }
@@ -279,7 +291,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-2">
               <button type="button" disabled={item.ownerUid===user.uid || (item.cheers||[]).includes(user.uid)} onClick={()=>void toggleCheer(item)} className={`flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-extrabold ${(item.cheers||[]).includes(user.uid)?'bg-feather-green-tint text-feather-green-text':'border border-border-subtle text-on-surface'} disabled:opacity-70`}>👏 {lang==='ar'?'تشجيع':lang==='fr'?'Encourager':'Cheer'} <span className="tabular-nums">{item.cheers?.length||0}</span></button>
-              <button type="button" onClick={()=>setSelectedActivity(item)} className="flex min-h-9 items-center gap-1.5 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface"><MessageCircle className="h-3.5 w-3.5"/>{lang==='ar'?'التعليقات':lang==='fr'?'Commentaires':'Comments'}</button>
+              <button type="button" onClick={()=>setSelectedActivity(item)} className="flex min-h-9 items-center gap-1.5 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface"><MessageCircle className="h-3.5 w-3.5"/>{lang==='ar'?'التعليقات':lang==='fr'?'Commentaires':'Comments'} <span className="tabular-nums">{activityCommentCounts[item.ownerUid+'_'+item.id] ?? 0}</span></button>
             </div>
           </article>;
         })}
