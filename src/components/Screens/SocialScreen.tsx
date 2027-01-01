@@ -269,7 +269,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
         <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialLettersOnly}</p>
       </section>}
 
-      <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
+      {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Search className="h-5 w-5 text-feather-green" /> {t.socialFindPeople}</h2>
         <div className="mt-3 flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
           <Search className="h-4 w-4 shrink-0 text-on-surface-muted" />
