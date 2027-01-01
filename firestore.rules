@@ -107,7 +107,11 @@ service cloud.firestore {
           || exists(/databases/$(database)/documents/friendships/$(uid + '_' + request.auth.uid))
         )
         && !exists(/databases/$(database)/documents/socialBlocks/$(request.auth.uid + '_' + uid))
-        && !exists(/databases/$(database)/documents/socialBlocks/$(uid + '_' + request.auth.uid));
+        && !exists(/databases/$(database)/documents/socialBlocks/$(uid + '_' + request.auth.uid))
+        && (
+          !exists(/databases/$(database)/documents/socialSettings/$(uid))
+          || get(/databases/$(database)/documents/socialSettings/$(uid)).data.visibility != 'private'
+        );
     }
 
     function isReservedUsername(username) {
