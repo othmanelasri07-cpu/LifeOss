@@ -241,36 +241,15 @@ export function SettingsScreen({
             {t.notificationsHabitsSection}
           </h2>
           <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <div className="p-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center shrink-0">
-                  <Bell className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</p>
-                  <p className="text-[11px] font-semibold text-on-surface-muted">
-                    {permissions.notifications === 'granted'
-                      ? t.notificationsEnabled
-                      : permissions.notifications === 'denied'
-                        ? t.notificationsPermissionDenied
-                        : permissions.notifications === 'unsupported'
-                          ? t.notifications
-                          : t.enableNotifications}
-                  </p>
-                </div>
-              </div>
-              <ToggleSwitch
-                checked={s.pushNotifications && permissions.notifications === 'granted'}
-                onChange={async (enabled) => {
-                  if (!enabled) {
-                    onUpdateSettings({ pushNotifications: false });
-                    return;
-                  }
-                  const status = await requestNotificationPermission();
-                  onUpdateSettings({ pushNotifications: status === 'granted' });
-                }}
-                label={t.pushNotifications}
-              />
+            <div className="p-3.5">
+              <p className="text-[13px] font-extrabold text-on-surface">{t.pushNotifications}</p>
+              <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">
+                {document.documentElement.lang.startsWith('ar')
+                  ? 'الإشعارات داخل LifeOS متاحة. إشعارات Push خارج التطبيق غير مفعّلة في النسخة المجانية.'
+                  : document.documentElement.lang.startsWith('fr')
+                    ? 'Les notifications dans LifeOS restent disponibles. Les notifications push hors application sont désactivées sur la configuration gratuite.'
+                    : 'In-app notifications remain available. Push notifications outside the app are disabled in the free setup.'}
+              </p>
             </div>
             <div className="p-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
