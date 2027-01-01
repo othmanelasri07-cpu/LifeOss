@@ -85,6 +85,13 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (sidebarDarkBackground !== 'rgb(27, 42, 50)') {
         throw new Error('Desktop sidebar did not adopt the dark app-shell surface: ' + sidebarDarkBackground);
       }
+      const tactileCard = page.locator('.tactile-card').first();
+      if (await tactileCard.count()) {
+        const cardDarkBackground = await tactileCard.evaluate((element) => getComputedStyle(element).backgroundColor);
+        if (cardDarkBackground !== 'rgb(19, 31, 36)') {
+          throw new Error('Legacy tactile card did not adopt the Stitch dark surface: ' + cardDarkBackground);
+        }
+      }
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
 
       for (const route of [
