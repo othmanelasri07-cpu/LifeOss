@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CalendarDays,
   Check,
@@ -13,17 +13,41 @@ import {
 import type { Currency, Language } from '../../types';
 import { fromDisplayAmount } from '../../utils/format';
 import { BrandLogo } from '../TactileUI';
+import { isUsernameAvailable } from '../../lib/social';
 
 interface OnboardingWalkthroughProps {
   lang: Language;
   initialCurrency: Currency;
+  requiresIdentity: boolean;
+  userId?: string;
+  initialUsername?: string;
+  initialAvatar?: string;
   onChangeLanguage: (lang: Language) => void;
   onChangeCurrency: (currency: Currency) => void;
-  onComplete: (monthlyBudgetMad: number) => void;
+  onComplete: (monthlyBudgetMad: number, identity?: { username: string; avatar: string }) => void | Promise<void>;
 }
+
+const AVATAR_PRESETS = [
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-A',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-B',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-C',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-D',
+  'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-E',
+];
 
 const COPY = {
   en: {
+    identityTitle: 'Create your public identity',
+    identitySub: 'Choose an avatar and a unique username so friends can find you.',
+    avatarLabel: 'CHOOSE YOUR AVATAR',
+    usernameLabel: 'PUBLIC USERNAME',
+    usernamePlaceholder: 'e.g. othman_01',
+    usernameChecking: 'Checking availability…',
+    usernameAvailable: 'Username is available',
+    usernameTaken: 'Username is already taken',
+    usernameInvalid: 'Use 3–20 lowercase letters, numbers or underscores.',
+    identityRequired: 'Choose an available username to continue.',
+    identityError: 'Could not save your identity. Please try again.',
     skip: 'Skip',
     next: 'Next',
     start: 'Go to Today Dashboard',
@@ -45,6 +69,17 @@ const COPY = {
     orbTip: 'Tap the floating green + button to add an Expense, Task, or Habit.',
   },
   fr: {
+    identityTitle: 'Créez votre identité publique',
+    identitySub: 'Choisissez un avatar et un nom unique pour que vos amis vous trouvent.',
+    avatarLabel: 'CHOISIR UN AVATAR',
+    usernameLabel: 'NOM PUBLIC',
+    usernamePlaceholder: 'ex. othman_01',
+    usernameChecking: 'Vérification…',
+    usernameAvailable: 'Nom disponible',
+    usernameTaken: 'Ce nom est déjà utilisé',
+    usernameInvalid: 'Utilisez 3 à 20 lettres minuscules, chiffres ou tirets bas.',
+    identityRequired: 'Choisissez un nom disponible pour continuer.',
+    identityError: 'Impossible d’enregistrer votre identité. Réessayez.',
     skip: 'Passer',
     next: 'Suivant',
     start: "Aller à Aujourd'hui",
@@ -66,6 +101,17 @@ const COPY = {
     orbTip: 'Appuyez sur le bouton flottant vert + pour ajouter Dépense, Tâche ou Habitude.',
   },
   ar: {
+    identityTitle: 'أنشئ هويتك العامة',
+    identitySub: 'اختر صورة رمزية واسماً فريداً ليتمكن أصدقاؤك من العثور عليك.',
+    avatarLabel: 'اختر صورتك الرمزية',
+    usernameLabel: 'اسم المستخدم العام',
+    usernamePlaceholder: 'مثال: othman_01',
+    usernameChecking: 'جارٍ التحقق…',
+    usernameAvailable: 'اسم المستخدم متاح',
+    usernameTaken: 'اسم المستخدم مستخدم بالفعل',
+    usernameInvalid: 'استخدم 3 إلى 20 حرفاً صغيراً أو رقماً أو شرطة سفلية.',
+    identityRequired: 'اختر اسماً متاحاً للمتابعة.',
+    identityError: 'تعذر حفظ هويتك. حاول مرة أخرى.',
     skip: 'تخطي',
     next: 'التالي',
     start: 'الذهاب إلى اليوم',
@@ -91,19 +137,61 @@ const COPY = {
 export function OnboardingWalkthrough({
   lang,
   initialCurrency,
+  requiresIdentity,
+  userId,
+  initialUsername = '',
+  initialAvatar = '',
   onChangeLanguage,
   onChangeCurrency,
   onComplete,
 }: OnboardingWalkthroughProps) {
   const c = COPY[lang];
-  const [step, setStep] = useState<0 | 1 | 2>(0);
+  const [step, setStep] = useState<number>(requiresIdentity ? -1 : 0);
   const [currency, setCurrency] = useState<Currency>(initialCurrency);
   const [budget, setBudget] = useState('');
+  const [username, setUsername] = useState(initialUsername);
+  const [avatar, setAvatar] = useState(initialAvatar || AVATAR_PRESETS[0]);
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
+  const [identityError, setIdentityError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const progressStep = step + (requiresIdentity ? 1 : 0);
+  const progressCount = requiresIdentity ? 4 : 3;
 
-  const finish = (skipBudget = false) => {
+  useEffect(() => {
+    if (!requiresIdentity) return;
+    const candidate = username.trim().replace(/^@/, '').toLowerCase();
+    if (!/^[a-z0-9_]{3,20}$/.test(candidate)) {
+      setUsernameStatus('invalid');
+      return;
+    }
+    setUsernameStatus('checking');
+    const timer = window.setTimeout(() => {
+      void isUsernameAvailable(candidate, userId || '')
+        .then((available) => setUsernameStatus(available ? 'available' : 'taken'))
+        .catch(() => setUsernameStatus('invalid'));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [username, userId, requiresIdentity]);
+
+  const finish = async (skipBudget = false) => {
     const val = skipBudget ? 0 : Number(budget);
     const mad = val > 0 ? fromDisplayAmount(val, currency) : 0;
-    onComplete(mad);
+    const identity = requiresIdentity ? { username: username.trim().replace(/^@/, '').toLowerCase(), avatar } : undefined;
+    if (requiresIdentity && usernameStatus !== 'available') {
+      setIdentityError(c.identityRequired);
+      setStep(-1);
+      return;
+    }
+    setSaving(true);
+    setIdentityError('');
+    try {
+      await onComplete(mad, identity);
+    } catch {
+      setIdentityError(c.identityError);
+      setStep(requiresIdentity ? -1 : 2);
+    } finally {
+      setSaving(false);
+    }
   };
 
   const tabIcons = [
@@ -119,26 +207,48 @@ export function OnboardingWalkthrough({
       {/* Top Progress Bar + Skip */}
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-1">
-          {[0, 1, 2].map((i) => (
+          {Array.from({ length: progressCount }, (_, i) => i).map((i) => (
             <div
               key={i}
               className={`h-2.5 flex-1 rounded-full transition-colors duration-200 ${
-                i <= step ? 'bg-feather-green' : 'bg-border-subtle dark:bg-slate-700'
+                i <= progressStep ? 'bg-feather-green' : 'bg-border-subtle dark:bg-slate-700'
               }`}
             />
           ))}
         </div>
-        <button
+        {step !== -1 && step < 2 && <button
           type="button"
-          onClick={() => finish(step < 2)}
+          onClick={() => setStep(2)}
           className="rounded-full border-2 border-border-subtle dark:border-slate-700 bg-surface-subtle dark:bg-slate-800 px-3.5 py-1.5 text-[12px] font-extrabold text-on-surface-muted shrink-0"
         >
           {c.skip}
-        </button>
+        </button>}
       </div>
 
       {/* Step Content */}
       <div className="flex-1 flex flex-col justify-center py-6 space-y-6 animate-fade-in" key={step}>
+        {step === -1 && (
+          <>
+            <div className="text-center space-y-2">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] border-2 border-b-4 border-feather-green bg-feather-green-tint text-2xl">✦</div>
+              <h1 className="text-[25px] leading-[31px] font-extrabold text-on-surface dark:text-slate-100">{c.identityTitle}</h1>
+              <p className="mx-auto max-w-[310px] text-[13px] font-semibold leading-5 text-on-surface-muted">{c.identitySub}</p>
+            </div>
+            <div className="tactile-card space-y-3 p-4">
+              <p className="text-[11px] font-extrabold tracking-wider text-on-surface-muted">{c.avatarLabel}</p>
+              <div className="grid grid-cols-5 gap-2">
+                {AVATAR_PRESETS.map((src, index) => <button key={src} type="button" onClick={() => setAvatar(src)} aria-pressed={avatar === src} className={`aspect-square overflow-hidden rounded-2xl border-2 p-1 transition-transform ${avatar === src ? 'border-feather-green bg-feather-green-tint ring-2 ring-feather-green/20' : 'border-border-subtle bg-surface-subtle'}`}><img src={src} alt={`Avatar ${index + 1}`} className="h-full w-full rounded-xl object-cover"/></button>)}
+              </div>
+              <label className="block text-[11px] font-extrabold tracking-wider text-on-surface-muted">{c.usernameLabel}</label>
+              <div className="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
+                <span dir="ltr" className="font-extrabold text-on-surface-muted">@</span>
+                <input dir="ltr" value={username} onChange={(event) => { setUsername(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0,20)); setIdentityError(''); }} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder={c.usernamePlaceholder} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-extrabold text-on-surface outline-none"/>
+              </div>
+              <p aria-live="polite" className={`text-xs font-bold ${usernameStatus === 'available' ? 'text-feather-green-text' : usernameStatus === 'taken' || usernameStatus === 'invalid' ? 'text-cardinal-red-text' : 'text-on-surface-muted'}`}>{usernameStatus === 'checking' ? c.usernameChecking : usernameStatus === 'available' ? c.usernameAvailable : usernameStatus === 'taken' ? c.usernameTaken : usernameStatus === 'invalid' ? c.usernameInvalid : ''}</p>
+              {identityError && <p role="alert" className="text-xs font-bold text-cardinal-red-text">{identityError}</p>}
+            </div>
+          </>
+        )}
         {step === 0 && (
           <>
             <div className="text-center space-y-2">
@@ -293,15 +403,14 @@ export function OnboardingWalkthrough({
       <button
         type="button"
         onClick={() => {
-          if (step < 2) {
-            setStep((s) => (s + 1) as 0 | 1 | 2);
-          } else {
-            finish(false);
-          }
+          if (step === -1) setStep(0);
+          else if (step < 2) setStep((current) => current + 1);
+          else void finish(false);
         }}
-        className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-4 text-[16px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[54px]"
+        disabled={saving || (step === -1 && usernameStatus !== 'available')}
+        className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-4 text-[16px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[54px] disabled:opacity-50"
       >
-        {step === 2 && <Check className="w-5 h-5 stroke-[3]" />}
+        {saving ? <span className="animate-pulse">{c.usernameChecking}</span> : step === 2 ? <Check className="w-5 h-5 stroke-[3]" /> : null}
         <span>{step === 2 ? c.start : c.next}</span>
       </button>
       </div>
