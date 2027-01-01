@@ -252,6 +252,42 @@ async function waitForServer(url, timeoutMs = 30000) {
           if (dimensions.document > dimensions.viewport + 1) {
             throw new Error(`Horizontal overflow on ${route.hash} at ${width}px: ${JSON.stringify(dimensions)}`);
           }
+          const mobileControls = await page.evaluate(() => {
+            const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+            const labels = [...(nav?.querySelectorAll('button span') ?? [])].filter((span) =>
+              span.textContent?.trim() && getComputedStyle(span).display !== 'none'
+            );
+            const wrappedLabels = labels.filter((span) => {
+              const button = span.closest('button');
+              const labelRect = span.getBoundingClientRect();
+              const buttonRect = button?.getBoundingClientRect();
+              return getComputedStyle(span).whiteSpace !== 'nowrap'
+                || !buttonRect
+                || labelRect.left < buttonRect.left - 1
+                || labelRect.right > buttonRect.right + 1
+                || labelRect.height > 12;
+            });
+            const compactSync = [...document.querySelectorAll('header button span')].some((span) =>
+              span.textContent?.trim() === 'Sync' && getComputedStyle(span).display !== 'none'
+            );
+            const screen = document.querySelector(
+              '.lifeos-today-screen, .lifeos-finance-screen, .lifeos-plans-screen, .lifeos-habits-screen, .lifeos-social-screen'
+            );
+            return {
+              wrappedLabels: wrappedLabels.map((span) => span.textContent?.trim()),
+              compactSync,
+              bottomPadding: screen ? Number.parseFloat(getComputedStyle(screen).paddingBottom) : 0,
+            };
+          });
+          if (mobileControls.wrappedLabels.length) {
+            throw new Error(`Navigation label wraps or escapes its button at ${width}px: ${mobileControls.wrappedLabels.join(', ')}`);
+          }
+          if (width === 320 && route.hash === 'today' && !mobileControls.compactSync) {
+            throw new Error('Compact Sync label is not visible at 320px.');
+          }
+          if (['today', 'finance', 'plans', 'habits', 'social'].includes(route.hash) && mobileControls.bottomPadding < 150) {
+            throw new Error(`Insufficient bottom clearance on ${route.hash} at ${width}px: ${mobileControls.bottomPadding}px`);
+          }
           if (width === 390) {
             await page.screenshot({ path: `artifacts/${route.hash}-390.png`, fullPage: true });
           }

@@ -232,7 +232,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
 
   if (!user) {
     return (
-      <section className="lifeos-social-screen lifeos-social-guest mx-auto w-full max-w-2xl px-4 py-8 text-center">
+      <section className="lifeos-social-screen lifeos-social-guest mx-auto w-full max-w-2xl px-4 py-8 pb-40 text-center" style={{ paddingBottom: 'calc(160px + env(safe-area-inset-bottom))' }}>
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-[22px] bg-feather-green-tint text-feather-green-text"><Users className="h-8 w-8" /></div>
         <h1 className="mt-4 text-2xl font-extrabold text-on-surface">{t.socialCommunity}</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-6 text-on-surface-muted">{t.socialSignInPrompt}</p>
