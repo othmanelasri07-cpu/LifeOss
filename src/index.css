@@ -1100,7 +1100,6 @@
     box-shadow: 0 10px 28px rgba(20, 40, 48, 0.055);
   }
 
-  .lifeos-social-screen input:focus-visible,
   .lifeos-social-screen button:focus-visible {
     outline: 3px solid rgba(28, 176, 110, 0.35);
     outline-offset: 2px;
@@ -1250,8 +1249,7 @@
     touch-action: manipulation;
   }
 
-  .lifeos-social-screen button:focus-visible,
-  .lifeos-social-screen input:focus-visible {
+  .lifeos-social-screen button:focus-visible {
     outline: 3px solid rgba(28, 176, 110, 0.38);
     outline-offset: 2px;
   }
@@ -1674,4 +1672,15 @@ select[class*="border"]:focus-visible {
 .field-shell textarea:focus {
   box-shadow: none !important;
   border-color: transparent !important;
+}
+
+/* The Find people search is a plain filter, not a form field: no ring, no outline,
+   no green anything when it is focused. */
+.search-bare:focus,
+.search-bare:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  background: transparent !important;
+  -webkit-tap-highlight-color: transparent;
 }

@@ -595,9 +595,13 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid))
         && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.requestId == requestId
         && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.lastRequestAt == request.time
-        && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
         && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
-        && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
+        // A sender who never claimed a public profile can still invite; when they have
+        // one, the handle in the request must be theirs (no impersonation).
+        && (
+          !exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)) ||
+          get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
+        )
         && get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.username == request.resource.data.toUsername
         && (!('allowRequests' in get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data) || get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.allowRequests == true)
         && !exists(/databases/$(database)/documents/socialBlocks/$(request.auth.uid + '_' + request.resource.data.toUid))
