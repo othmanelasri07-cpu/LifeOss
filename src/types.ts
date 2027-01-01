@@ -79,6 +79,7 @@ export interface UserStats {
   dailyXp: number; // today's XP
   streak: number;
   bestStreak: number;
+  streakFreezes: number;
   monthlyBudget: number; // in MAD base
   weeklyXp: number[]; // Mon..Sun (7 entries)
   guestBannerDismissed?: boolean;
