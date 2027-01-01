@@ -1298,3 +1298,46 @@ html.dark .lifeos-social-hub button[aria-pressed="true"] {
   color: #7fe828;
 }
 
+
+
+/* Global Stitch dark-mode finishing pass for legacy utility-based screens. */
+html.dark .tactile-card {
+  background-color: #131f24 !important;
+  border-color: #2b3b45 !important;
+}
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 {
+  color: #f5f8f9 !important;
+}
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #9cb0bd !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #1b2a32 !important;
+}
+html.dark .bg-slate-200,
+html.dark .bg-gray-200 {
+  background-color: #2b3b45 !important;
+}
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+  border-color: #2b3b45 !important;
+}
+html.dark .liquid-glass-bar {
+  background: rgba(27, 42, 50, 0.86);
+  border-color: rgba(43, 59, 69, 0.9);
+}
