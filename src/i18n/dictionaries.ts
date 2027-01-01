@@ -59,7 +59,7 @@ const EN: Translations = {
   habitName: 'Habit name', targetCount: 'Target count', currentCount: 'Current count',
   resetHabit: 'Reset habit', fullName: 'Full name', email: 'Email', password: 'Password',
   confirmPassword: 'Confirm password', saveProfile: 'Save profile', deleteAccount: 'Delete account',
-  authSubtitle: () => 'Sync your budget, reminders, and 12-day streak across all devices',
+  authSubtitle: () => 'Sync your budget, reminders, and 12-day streak across all your devices',
   signInTab: 'Sign in', signUpTab: 'Sign up', fullNameLabel: 'Full name',
   fullNamePlaceholder: 'Your name', emailLabel: 'Email', emailPlaceholder: 'you@example.com',
   passwordLabel: 'Password', forgotPassword: 'Forgot password?', orDivider: 'OR',
