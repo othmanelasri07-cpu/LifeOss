@@ -52,6 +52,13 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const [hubTab, setHubTab] = useState<HubTab>('activity');
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const bellRef = useRef<HTMLButtonElement | null>(null);
+  const [bellAnchor, setBellAnchor] = useState<{ top: number; right: number } | null>(null);
+  const openNotifications = () => {
+    const rect = bellRef.current?.getBoundingClientRect();
+    if (rect) setBellAnchor({ top: Math.round(rect.bottom + 8), right: Math.round(window.innerWidth - rect.right) });
+    setNotificationsOpen((v) => !v);
+  };
   const { items: notifications, loading: notificationsLoading, error: notificationsError, markAllRead, markRead } = useSocialNotifications(user?.uid, setUnreadNotificationCount);
   const notifLang = ((document.documentElement.lang || 'en').slice(0, 2) as 'en' | 'fr' | 'ar');
   const notifLabels = notifLang === 'fr'
@@ -256,7 +263,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
         {notificationsOpen && (
           <>
             <div className="fixed inset-0 z-[60]" onClick={() => setNotificationsOpen(false)} aria-hidden="true" />
-            <div className="fixed z-[61] end-3 top-[76px] md:end-8" role="dialog" aria-label={notifLabels.title}>
+            <div className="fixed z-[61]" style={{ top: bellAnchor?.top ?? 76, right: bellAnchor?.right ?? 12 }} role="dialog" aria-label={notifLabels.title}>
               <NotificationsList
                 items={notifications}
                 loading={notificationsLoading}
@@ -271,7 +278,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
         )}
         <div className="flex shrink-0 gap-2">
           {socialView === 'home' && <button type="button" onClick={onToggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm">{isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>}
-          {socialView === 'home' && <button type="button" onClick={() => setNotificationsOpen((v) => !v)} aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
+          {socialView === 'home' && <button type="button" ref={bellRef} onClick={openNotifications} aria-expanded={notificationsOpen} aria-haspopup="dialog" aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
           {socialView === 'home' && <button type="button" onClick={() => setSocialView('add')} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue-fill text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>}
         </div>
       </header>
