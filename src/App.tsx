@@ -163,6 +163,7 @@ export default function App() {
         {showTopBar && (
           <TopBar
             streak={app.state.stats.streak}
+              weeklyXp={app.state.stats.weeklyXp}
             dailyXp={app.state.stats.dailyXp}
             isSynced={Boolean(app.user)}
             t={app.t}
