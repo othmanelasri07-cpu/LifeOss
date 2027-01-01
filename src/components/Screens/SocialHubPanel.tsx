@@ -15,7 +15,8 @@ const timestampMs = (value: unknown) => {
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
   return typeof value === 'number' ? value : 0;
 };
-type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; requests: FriendRequest[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
+export type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
+type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; requests: FriendRequest[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void; activeTab?: HubTab; onTabChange?: (tab: HubTab) => void };
 
 const copy = {
   en: { activity:'Activity', notifications:'Notifications', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'LifeOS activity', emptyActivity:'Your LifeOS activity and your friends’ updates will appear here.', markRead:'Mark read', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', you:'You', friendRequest:'Friend request', pending:'Pending', challenge:'Challenge', block:'Block', close:'Close', socialLoading:'Loading…', details:'Details & comments', comments:'Comments', writeComment:'Write a comment…', sendComment:'Post comment', noComments:'No comments yet.', commentSent:'Comment posted.', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
@@ -23,10 +24,12 @@ const copy = {
   ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاط LifeOS', emptyActivity:'سيظهر نشاطك في LifeOS وتحديثات أصدقائك هنا.', markRead:'تحديد كمقروء', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', you:'أنت', friendRequest:'طلب صداقة', pending:'قيد الانتظار', challenge:'تحدٍ', block:'حظر', close:'إغلاق', socialLoading:'جارٍ التحميل…', details:'التفاصيل والتعليقات', comments:'التعليقات', writeComment:'اكتب تعليقاً…', sendComment:'نشر التعليق', noComments:'لا توجد تعليقات بعد.', commentSent:'تم نشر التعليق.', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
 };
 
-export function SocialHubPanel({ user, username, xp, friends, requests, onShowToast }: Props) {
+export function SocialHubPanel({ user, username, xp, friends, requests, onShowToast, activeTab, onTabChange }: Props) {
   const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   const t = copy[lang];
-  const [tab, setTab] = useState<HubTab>('activity');
+  const [internalTab, setInternalTab] = useState<HubTab>('activity');
+  const tab = activeTab ?? internalTab;
+  const setTab = (next: HubTab) => { setInternalTab(next); onTabChange?.(next); };
   const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [blocked, setBlocked] = useState<BlockedUser[]>([]);
   const [visibility, setVisibility] = useState<'public'|'friends'|'private'>('public');
