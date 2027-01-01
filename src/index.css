@@ -319,6 +319,14 @@
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* 10px leading clipped the labels, and Arabic needs more room than Latin. */
+    line-height: 13px;
+    padding-bottom: 1px;
+  }
+
+  /* Arabic glyphs sit deeper than Latin ones and still clipped at 13px. */
+  [dir="rtl"] .lifeos-mobile-bottom-nav > div > button span:last-child {
+    line-height: 15px;
   }
 
   .lifeos-mobile-bottom-nav > button[aria-label="Quick Add"] {

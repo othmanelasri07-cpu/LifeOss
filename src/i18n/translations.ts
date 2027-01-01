@@ -302,7 +302,7 @@
   totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
   updateAvailable: string; updateAvailableBody: string; updateChecking: string; updateCheckFailed: string;
   updateCheckNoBuild: string;
-  pwWeak: string; pwMedium: string; pwStrong: string; pwRuleLength: string; pwRuleUpper: string; pwRuleNumber: string; pwRuleSymbol: string; pwNeeds: string; authSignInIncomplete: string; authPopupBlocked: string; updateCheckOffline: string; updateCheckFailedReason: (reason: string) => string;
+  pwWeak: string; pwMedium: string; pwStrong: string; pwRuleLength: string; pwRuleUpper: string; pwRuleNumber: string; pwRuleSymbol: string; pwNeeds: string; authSignInIncomplete: string; authPopupBlocked: string; socialUsernameFirst: string; updateCheckOffline: string; updateCheckFailedReason: (reason: string) => string;
   blocked: string; noBlocked: string; unblock: string; socialLoadError: string;
   appSettingsSection: string; socialSettingsSection: string; socialSettingsLockedTitle: string; socialSettingsLockedBody: string;
   weeklyXpMomentum: string; welcomeBack: string;
@@ -699,6 +699,7 @@ export const TRANSLATIONS: Translations = {
   pwWeak: 'Faible', pwMedium: 'Moyen', pwStrong: 'Fort',
   pwRuleLength: '8 caractères ou plus', pwRuleUpper: 'une majuscule', pwRuleNumber: 'un chiffre', pwRuleSymbol: 'un symbole',
   pwNeeds: 'Ajoutez : ',
+  socialUsernameFirst: 'Choisissez d’abord votre nom d’utilisateur, puis invitez.',
   authSignInIncomplete: 'La connexion n’a pas abouti. Réessayez.', authPopupBlocked: 'La fenêtre de connexion a été bloquée. Autorisez les pop-ups puis réessayez.',
   updateCheckOffline: 'the request failed',
   updateCheckFailedReason: (reason) => `Could not check for updates (${reason}).`,

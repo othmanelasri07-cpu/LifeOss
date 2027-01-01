@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, UserRound, X, Sun, Moon } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
@@ -8,6 +8,7 @@ import { SocialState } from '../SocialState';
 import {
   blockSocialUser,
   cancelFriendRequest,
+  requestSenderLabel,
   getFriendRequests,
   getFriends,
   normalizeUsername,
@@ -152,7 +153,13 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
       setResults((items) => items.filter((item) => item.uid !== profile.uid));
       await refresh();
     } catch (error) {
-      onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
+      const message = getSocialErrorMessage(error, t.socialActionError);
+      if (String((error as Error)?.message || '') === 'USERNAME_REQUIRED' || /USERNAME_REQUIRED/.test(message)) {
+        onShowToast(t.socialUsernameFirst, 'blue');
+        onNavigate('settings');
+      } else {
+        onShowToast(message, 'red');
+      }
     } finally { setBusy(false); }
   };
 
@@ -319,7 +326,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           <h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'طلبات الصداقة' : document.documentElement.lang.startsWith('fr') ? "Demandes d’amis" : 'Friend Requests'}</h2>
           <button type="button" onClick={() => { setActiveTab('requests'); setSocialView('requests'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="min-h-11 rounded-xl px-3 text-xs font-extrabold text-feather-green-text">{document.documentElement.lang.startsWith('ar') ? 'مراجعة' : document.documentElement.lang.startsWith('fr') ? 'Voir' : 'Review'}</button>
         </div>
-        {incoming.length === 0 ? <p className="mt-2 rounded-2xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p> : <div className="mt-2 space-y-2">{incoming.slice(0, 2).map((request) => <div key={request.id} className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">@{request.fromUsername}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request, true)} className="min-h-10 rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white">{t.socialAccept}</button><button type="button" disabled={busy} onClick={() => void respond(request, false)} className="min-h-10 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface">{t.socialDecline}</button></div>)}</div>}
+        {incoming.length === 0 ? <p className="mt-2 rounded-2xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p> : <div className="mt-2 space-y-2">{incoming.slice(0, 2).map((request) => <div key={request.id} className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text"><UserRound className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p dir="auto" className="truncate text-sm font-extrabold text-on-surface">{requestSenderLabel(request)}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request, true)} className="min-h-10 rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white">{t.socialAccept}</button><button type="button" disabled={busy} onClick={() => void respond(request, false)} className="min-h-10 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface">{t.socialDecline}</button></div>)}</div>}
       </section>}
 
       {socialView === 'home' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
@@ -354,7 +361,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           </div>
         ) : (
           <div id="social-tab-panel" role="tabpanel" aria-labelledby="social-requests-tab" className="mt-4 space-y-5">
-            <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialIncoming} · {incoming.length}</h3>{incoming.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">@{request.fromUsername}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request,true)} aria-label={`${t.socialAccept} @${request.fromUsername}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green-fill p-2 text-white disabled:opacity-50"><Check className="h-4 w-4" /></button><button type="button" disabled={busy} onClick={() => void respond(request,false)} aria-label={`${t.socialDecline} @${request.fromUsername}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-border-subtle p-2 text-on-surface-muted disabled:opacity-50"><X className="h-4 w-4" /></button></div>)}{incoming.length === 0 && <SocialState variant="empty" compact title={t.socialNoIncoming}/>}</div>
+            <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialIncoming} · {incoming.length}</h3>{incoming.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text"><UserRound className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p dir="auto" className="truncate text-sm font-extrabold text-on-surface">{requestSenderLabel(request)}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request,true)} aria-label={`${t.socialAccept} ${requestSenderLabel(request)}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green-fill p-2 text-white disabled:opacity-50"><Check className="h-4 w-4" /></button><button type="button" disabled={busy} onClick={() => void respond(request,false)} aria-label={`${t.socialDecline} ${requestSenderLabel(request)}`} className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-border-subtle p-2 text-on-surface-muted disabled:opacity-50"><X className="h-4 w-4" /></button></div>)}{incoming.length === 0 && <SocialState variant="empty" compact title={t.socialNoIncoming}/>}</div>
             <div><h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wider text-on-surface-muted">{t.socialOutgoing} · {outgoing.length}</h3>{outgoing.map((request) => <div key={request.id} className="mb-2 flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><Clock3 className="h-4 w-4 shrink-0 text-on-surface-muted" /><span className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{request.toUsername}</span><button type="button" disabled={busy} onClick={() => void cancel(request)} className="min-h-10 shrink-0 rounded-xl px-2 text-xs font-extrabold text-cardinal-red-text disabled:opacity-50">{t.socialCancel}</button></div>)}{outgoing.length === 0 && <SocialState variant="empty" compact title={t.socialNoOutgoing}/>}</div>
           </div>
         )}

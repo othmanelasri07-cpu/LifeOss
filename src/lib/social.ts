@@ -75,6 +75,14 @@ export async function blockSocialUser(ownerUid: string, target: Pick<SocialProfi
   if (!blockSnapshot.exists() || friendshipSnapshots.some((snapshot) => snapshot.exists())) await batch.commit();
 }
 
+export const ANONYMOUS_SENDER = 'A LifeOS user';
+
+/** What a recipient sees for the person who sent a request. Never an empty handle. */
+export function requestSenderLabel(request: { fromUsername?: string | null }) {
+  const handle = normalizeUsername(String(request.fromUsername || ''));
+  return handle ? '@' + handle : ANONYMOUS_SENDER;
+}
+
 export function normalizeUsername(value: string) {
   // Strip what a username can never contain (spaces, punctuation) instead of
   // leaving it in and failing the pattern later on.
@@ -218,6 +226,9 @@ export function createSocialService(firestore: Firestore) {
         const profileHandle = normalizeUsername(String(senderSnap.data()?.username || ''));
         senderUsername = /^[a-z0-9_]{3,20}$/.test(profileHandle) ? profileHandle : '';
       }
+      // A request that arrives anonymous is worse than no request: stop here and let
+      // the screen send the sender to pick a username.
+      if (!senderUsername) throw new Error('USERNAME_REQUIRED');
       if (friendshipSnap.exists()) throw new Error('You are already friends.');
       if (requestSnap.exists() && requestSnap.data().status === 'pending') {
         throw new Error('A friend request is already pending.');
