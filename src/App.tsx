@@ -235,6 +235,7 @@ export default function App() {
               user={app.user}
               onNavigate={navigate}
               username={app.state.profile.username}
+              xp={app.state.stats.xp}
               onUsernameUpdated={(username) => app.updateProfile({ username })}
               onShowToast={app.showToast}
               t={app.t}
