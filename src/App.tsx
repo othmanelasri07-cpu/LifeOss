@@ -163,7 +163,6 @@ export default function App() {
         {showTopBar && (
           <TopBar
             streak={app.state.stats.streak}
-              weeklyXp={app.state.stats.weeklyXp}
             dailyXp={app.state.stats.dailyXp}
             isSynced={Boolean(app.user)}
             t={app.t}
@@ -243,6 +242,7 @@ export default function App() {
               username={app.state.profile.username}
               xp={app.state.stats.xp}
               streak={app.state.stats.streak}
+              weeklyXp={app.state.stats.weeklyXp}
               onUsernameUpdated={(username) => app.updateProfile({ username })}
               onShowToast={app.showToast}
               t={app.t}
