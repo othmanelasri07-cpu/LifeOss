@@ -221,7 +221,8 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
     {tab==='notifications' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2>
-      {notificationItems.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+      {notificationItems.length===0 && requests.filter((request)=>request.toUid===user.uid).length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+        {requests.filter((request)=>request.toUid===user.uid).map((request)=><article key={'request_'+request.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{request.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.friendRequest} · {t.pending}</p></article>)}
         {notificationItems.map((item)=><article key={item.id} className={`rounded-2xl p-3 ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint'}`}>
           <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="text-sm font-extrabold text-on-surface">{item.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{item.body}</p></div>{!item.read&&<button type="button" onClick={()=>void updateDoc(doc(db!,'users',user.uid,'notifications',item.id),{read:true})} className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-extrabold text-macaw-blue-text">Mark read</button>}</div>
         </article>)}
