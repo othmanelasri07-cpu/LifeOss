@@ -3,7 +3,7 @@ import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
 import {
   addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
-  getFirestore, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
+  getFirestore, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { createSocialService } from '../src/lib/social.ts';
 
@@ -269,6 +269,13 @@ async function run() {
   assert((await getDoc(activityRef)).exists(), 'The activity owner can read their event.');
   assert((await getDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid'))).exists(),
     'A current friend can read privacy-safe activity.');
+  const activityHubQuery = await getDocs(query(
+    collection(bob.db, 'users', alice.uid, 'activityEvents'),
+    orderBy('createdAt', 'desc'),
+    limit(15),
+  ));
+  assert(activityHubQuery.docs.some((item) => item.id === 'activity-valid'),
+    'An authenticated friend can read the activity collection queried by the social hub.');
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'users', alice.uid, 'activityEvents', 'activity-valid')),
     'A stranger cannot read another user activity',
@@ -365,6 +372,12 @@ async function run() {
   });
   assert((await getDoc(doc(bob.db, 'socialChallenges', 'challenge-valid'))).exists(),
     'Invited friend can read a challenge.');
+  const challengeHubQuery = await getDocs(query(
+    collection(bob.db, 'socialChallenges'),
+    where('members', 'array-contains', bob.uid),
+  ));
+  assert(challengeHubQuery.docs.some((item) => item.id === 'challenge-valid'),
+    'An authenticated participant can query the challenge collection used by the social hub.');
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'socialChallenges', 'challenge-valid')),
     'A non-member cannot read a challenge',
