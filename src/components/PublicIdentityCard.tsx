@@ -214,7 +214,7 @@ export function PublicIdentityCard({ lang: langProp, userId, username, displayNa
         <p className="mt-0.5 text-[11px] font-semibold text-on-surface-muted">{t.socialUsernameHelp}</p>
       </div>
       <label className="block text-[11px] font-extrabold tracking-wider text-on-surface-muted" htmlFor="public-identity-username">{lang.startsWith('ar') ? 'تغيير اسم المستخدم' : lang.startsWith('fr') ? 'Changer le nom d’utilisateur' : 'Change Username'}</label>
-      <div className="flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
+      <div className="field-shell flex min-h-12 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 focus-within:border-feather-green">
         <span dir="ltr" className="font-extrabold text-on-surface-muted">@</span>
         <input id="public-identity-username" dir="ltr" value={handle} onChange={(event) => { setHandle(event.target.value.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0,20)); setMessage(''); }} maxLength={20} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-extrabold text-on-surface outline-none"/>
       </div>

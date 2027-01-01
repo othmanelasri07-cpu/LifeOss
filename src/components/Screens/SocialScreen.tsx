@@ -130,7 +130,12 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
       void searchProfiles(term, user.uid).then((items) => {
         if (active) setResults(items);
       }).catch((error) => {
-        if (active) onShowToast(getSocialErrorMessage(error, t.socialSearchError), 'red');
+        // Searching only filters. A validation sentence here would be about a
+        // username being written, which this screen never does.
+        if (!active) return;
+        const message = getSocialErrorMessage(error, t.socialSearchError);
+        if (/username/i.test(message)) return;
+        onShowToast(message, 'red');
       }).finally(() => { if (active) setSearching(false); });
     }, 250);
     return () => { active = false; window.clearTimeout(timer); };
@@ -324,7 +329,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
 
       {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Search className="h-5 w-5 text-feather-green" /> {t.socialFindPeople}</h2>
-        <div className="mt-3 flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 transition-colors focus-within:border-feather-green">
+        <div className="field-shell mt-3 flex min-h-12 min-w-0 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 transition-colors focus-within:border-feather-green">
           <Search className="h-4 w-4 shrink-0 text-on-surface-muted" />
           <input aria-label={t.socialSearchAria} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.socialSearchPlaceholder} autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold text-on-surface outline-none placeholder:text-on-surface-muted focus:outline-none focus:ring-0" />
           {search && <button type="button" aria-label={t.socialClearSearchAria} onClick={() => setSearch('')} className="rounded-lg p-1 text-on-surface-muted"><X className="h-4 w-4" /></button>}

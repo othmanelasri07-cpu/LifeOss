@@ -303,11 +303,11 @@ export function AuthScreen({
                 ))}
                 <span className={`shrink-0 text-[11px] font-extrabold ${pwScore >= 4 ? 'text-feather-green-text' : pwScore >= 3 ? 'text-bee-gold-text' : 'text-cardinal-red-text'}`}>{pwStrength}</span>
               </div>
-              <p className="text-start text-[11px] font-semibold text-on-surface-muted">
-                {pwRules.filter((rule) => !rule.ok).length > 0
-                  ? t.pwNeeds + pwRules.filter((rule) => !rule.ok).map((rule) => rule.label).join(', ')
-                  : t.pwStrong}
-              </p>
+              {pwRules.filter((rule) => !rule.ok).length > 0 && (
+                <p className="text-start text-[11px] font-semibold text-on-surface-muted">
+                  {t.pwNeeds + pwRules.filter((rule) => !rule.ok).map((rule) => rule.label).join(', ')}
+                </p>
+              )}
             </div>
           )}
           {passwordError && <p className="text-start text-[11px] font-bold text-cardinal-red-text">{passwordError}</p>}

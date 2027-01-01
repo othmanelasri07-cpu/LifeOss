@@ -45,7 +45,10 @@ function requireDb() {
 }
 
 export async function isUsernameAvailable(value: string, currentUid: string) {
-  const username = validateUsername(value);
+  // Partial typing is not an error: anything that does not match the pattern is
+  // simply not available yet, so the field never shows the format rule mid-word.
+  const username = normalizeUsername(value);
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) return false;
   const snapshot = await getDoc(doc(requireDb(), 'usernames', username));
   return !snapshot.exists() || snapshot.data().uid === currentUid;
 }
@@ -73,7 +76,9 @@ export async function blockSocialUser(ownerUid: string, target: Pick<SocialProfi
 }
 
 export function normalizeUsername(value: string) {
-  return value.trim().replace(/^@/, '').toLowerCase();
+  // Strip what a username can never contain (spaces, punctuation) instead of
+  // leaving it in and failing the pattern later on.
+  return value.trim().replace(/^@/, '').toLowerCase().replace(/[^a-z0-9_]/g, '');
 }
 
 const RESERVED_USERNAMES = new Set([

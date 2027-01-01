@@ -1647,3 +1647,31 @@ html.dark [class*="bg-cardinal-red-tint"] { background-color: rgba(255, 78, 78, 
     padding-top: 2px;
   }
 }
+
+/* One focus ring for every text field: the field's own border turns feather green
+   and a single soft ring sits outside it. Wrapper fields (search boxes) draw the
+   same ring themselves so they are not a second, different box. */
+input[class*="border"]:focus,
+textarea[class*="border"]:focus,
+select[class*="border"]:focus {
+  outline: none !important;
+  border-color: #58cc02 !important;
+  box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.25) !important;
+}
+
+input[class*="border"]:focus-visible,
+textarea[class*="border"]:focus-visible,
+select[class*="border"]:focus-visible {
+  outline: none !important;
+}
+
+.field-shell:focus-within {
+  border-color: #58cc02 !important;
+  box-shadow: 0 0 0 3px rgba(88, 204, 2, 0.25) !important;
+}
+
+.field-shell input:focus,
+.field-shell textarea:focus {
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
