@@ -164,8 +164,9 @@ export function useLifeOS() {
   const [authError, setAuthError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
-  // Keep a deliberate local theme choice until Firestore confirms that exact value.
+  // Keep deliberate local theme/language choices until Firestore confirms those exact values.
   const localThemeOverrideRef = useRef<ThemeMode | null>(null);
+  const localLanguageOverrideRef = useRef<Language | null>(null);
   const lastSyncedStateRef = useRef<{ uid: string; state: AppState } | null>(null);
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
   const stateRef = useRef(state);
@@ -329,7 +330,7 @@ export function useLifeOS() {
           settings: {
             ...prev.settings,
             currency: profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : profile.currency === 'MAD' ? 'MAD' : prev.settings.currency,
-            language: profile.language === 'fr' || profile.language === 'ar' ? profile.language : profile.language === 'en' ? 'en' : prev.settings.language,
+            language: localLanguageOverrideRef.current ?? (profile.language === 'fr' || profile.language === 'ar' ? profile.language : profile.language === 'en' ? 'en' : prev.settings.language),
             timeFormat: profile.timeFormat === '12h' ? '12h' : profile.timeFormat === '24h' ? '24h' : prev.settings.timeFormat,
             theme: localThemeOverrideRef.current ?? (profile.theme === 'dark' ? 'dark' : profile.theme === 'light' ? 'light' : prev.settings.theme),
             dailyReminderTime: typeof profile.dailyReminderTime === 'string' ? profile.dailyReminderTime : prev.settings.dailyReminderTime,
@@ -351,6 +352,10 @@ export function useLifeOS() {
         };
         return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
       });
+      // Release the optimistic override only after the cloud echoes the selected language.
+      if (localLanguageOverrideRef.current && profile.language === localLanguageOverrideRef.current) {
+        localLanguageOverrideRef.current = null;
+      }
     }, (error) => setAuthError(error.message));
 
     const unsubscribeTransactions = onSnapshot(collection(firestore, 'users', user.uid, 'transactions'), (snapshot) => {
@@ -757,6 +762,9 @@ export function useLifeOS() {
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
     if (patch.theme === 'light' || patch.theme === 'dark') {
       localThemeOverrideRef.current = patch.theme;
+    }
+    if (patch.language === 'en' || patch.language === 'fr' || patch.language === 'ar') {
+      localLanguageOverrideRef.current = patch.language;
     }
     setState((prev) => ({
       ...prev,
