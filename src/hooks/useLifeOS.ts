@@ -21,7 +21,6 @@ import { getLocaleTranslations } from '../i18n/dictionaries';
 import type { Translations } from '../i18n/translations';
 import { exportDataToCsv, getTodayIso } from '../utils/format';
 import { recordLifeOSActivity } from '../lib/activity';
-import { registerPushNotifications, unregisterPushNotifications } from '../lib/push';
 
 const STORAGE_KEY = 'lifeos_app_state_v1';
 const REMINDERS_KEY = 'lifeos_reminders_v1';
@@ -476,26 +475,6 @@ export function useLifeOS() {
     }, 2800);
   }, []);
 
-  useEffect(() => {
-    if (!user || !state.settings.pushNotifications || permissions.notifications !== 'granted') return;
-    let disposed = false;
-    let unsubscribe: (() => void) | undefined;
-    void registerPushNotifications(user.uid, (payload) => {
-      if (disposed) return;
-      const message = payload.data?.title || payload.notification?.title || 'New LifeOS notification';
-      showToast(message, 'blue');
-    }).then((result) => {
-      if (disposed) result.unsubscribe();
-      else unsubscribe = result.unsubscribe;
-    }).catch((error: unknown) => {
-      if (!disposed) showToast(error instanceof Error ? error.message : 'Could not enable push notifications.', 'red');
-    });
-    return () => {
-      disposed = true;
-      unsubscribe?.();
-    };
-  }, [user?.uid, state.settings.pushNotifications, permissions.notifications, showToast]);
-
   const addXp = useCallback((amount: number) => {
     setState((prev) => {
       const todayIndex = (new Date().getDay() + 6) % 7;
@@ -684,9 +663,6 @@ export function useLifeOS() {
       ...prev,
       settings: { ...prev.settings, ...patch },
     }));
-    if (patch.pushNotifications === false && user) {
-      void unregisterPushNotifications(user.uid).catch(() => undefined);
-    }
   }, [user?.uid]);
 
   const updateProfile = useCallback((patch: Partial<AppState['profile']>) => {
@@ -937,7 +913,6 @@ export function useLifeOS() {
   }, [showToast, safeT.dataResetToast]);
 
   const signOutUser = useCallback(async () => {
-    if (user) await unregisterPushNotifications(user.uid).catch(() => undefined);
     try { if (auth) await firebaseSignOut(auth); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Sign out failed.'); }
     guestSessionRef.current = false;
     try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
