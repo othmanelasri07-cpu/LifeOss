@@ -1,22 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound, Users } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
-import type { SocialProfile } from '../../lib/social';
+import type { FriendRequest, SocialProfile } from '../../lib/social';
 import { db } from '../../lib/firebase';
 
-type HubTab = 'activity' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
+type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
-type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
+type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; requests: FriendRequest[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
 
 const copy = {
-  en: { activity:'Activity', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'Your social activity', emptyActivity:'Your activity will appear here as you connect and join challenges.', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
-  fr: { activity:'Activité', challenges:'Défis', leaderboard:'Classement', profile:'Mon profil', privacy:'Confidentialité', recent:'Votre activité sociale', emptyActivity:'Votre activité apparaîtra ici lorsque vous vous connecterez et rejoindrez des défis.', create:'Créer un défi', title:'Nom du défi', description:'Description (facultatif)', target:'Objectif', unit:'Unité', endDate:'Date de fin', invite:'Inviter des amis', save:'Créer le défi', joined:'Participants', progress:'Progression', addProgress:'+1 progression', noChallenges:'Aucun défi. Créez-en un et invitez vos amis.', rank:'Rang', xp:'XP', noFriends:'Ajoutez des amis pour créer votre classement.', public:'Profil public', friendsOnly:'Amis uniquement', private:'Privé', allowRequests:'Autoriser les demandes', blocked:'Utilisateurs bloqués', noBlocked:'Aucun utilisateur bloqué.', unblock:'Débloquer', savePrivacy:'Enregistrer', profileSub:'Voici comment les autres membres de LifeOS vous voient.', yourHandle:'Votre nom d’utilisateur', currentXp:'XP total', challengeCreated:'Défi créé !', progressSaved:'Progression mise à jour.', privacySaved:'Confidentialité enregistrée.', blockedUser:'Utilisateur bloqué.', unblocked:'Utilisateur débloqué.', error:'Impossible de charger le hub social.', targetRequired:'Saisissez un nom et un objectif supérieur à zéro.' },
-  ar: { activity:'النشاط', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاطك الاجتماعي', emptyActivity:'سيظهر نشاطك هنا عند التواصل والانضمام إلى التحديات.', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
+  en: { activity:'Activity', notifications:'Notifications', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'Your social activity', emptyActivity:'Your activity will appear here as you connect and join challenges.', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
+  fr: { activity:'Activité', notifications:'Notifications', challenges:'Défis', leaderboard:'Classement', profile:'Mon profil', privacy:'Confidentialité', recent:'Votre activité sociale', emptyActivity:'Votre activité apparaîtra ici lorsque vous vous connecterez et rejoindrez des défis.', create:'Créer un défi', title:'Nom du défi', description:'Description (facultatif)', target:'Objectif', unit:'Unité', endDate:'Date de fin', invite:'Inviter des amis', save:'Créer le défi', joined:'Participants', progress:'Progression', addProgress:'+1 progression', noChallenges:'Aucun défi. Créez-en un et invitez vos amis.', rank:'Rang', xp:'XP', noFriends:'Ajoutez des amis pour créer votre classement.', public:'Profil public', friendsOnly:'Amis uniquement', private:'Privé', allowRequests:'Autoriser les demandes', blocked:'Utilisateurs bloqués', noBlocked:'Aucun utilisateur bloqué.', unblock:'Débloquer', savePrivacy:'Enregistrer', profileSub:'Voici comment les autres membres de LifeOS vous voient.', yourHandle:'Votre nom d’utilisateur', currentXp:'XP total', challengeCreated:'Défi créé !', progressSaved:'Progression mise à jour.', privacySaved:'Confidentialité enregistrée.', blockedUser:'Utilisateur bloqué.', unblocked:'Utilisateur débloqué.', error:'Impossible de charger le hub social.', targetRequired:'Saisissez un nom et un objectif supérieur à zéro.' },
+  ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاطك الاجتماعي', emptyActivity:'سيظهر نشاطك هنا عند التواصل والانضمام إلى التحديات.', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
 };
 
-export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Props) {
+export function SocialHubPanel({ user, username, xp, friends, requests, onShowToast }: Props) {
   const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   const t = copy[lang];
   const [tab, setTab] = useState<HubTab>('activity');
@@ -75,7 +75,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Pro
   const updateProgress = async (challenge:Challenge) => {
     if(!db) return;
     const current=Number(challenge.progress?.[user.uid]||0);
-    try { await updateDoc(doc(db,'socialChallenges',challenge.id),{[`progress.${user.uid}`]:Math.min(challenge.target,current+1),updatedAt:serverTimestamp()}); onShowToast(t.progressSaved,'green'); }
+    try { await updateDoc(doc(db,'socialChallenges',challenge.id),{progress:{...challenge.progress,[user.uid]:Math.min(challenge.target,current+1)},updatedAt:serverTimestamp()}); onShowToast(t.progressSaved,'green'); }
     catch { onShowToast(t.error,'red'); }
   };
 
@@ -91,7 +91,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Pro
 
   const blockFriend = async (friend:SocialProfile) => {
     if(!db) return;
-    try { await setDoc(doc(db,'socialBlocks',user.uid+'_'+friend.uid),{ownerUid:user.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName,createdAt:serverTimestamp()}); setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]); onShowToast(t.blockedUser,'blue'); }
+    try { await setDoc(doc(db,'socialBlocks',user.uid+'_'+friend.uid),{ownerUid:user.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName,createdAt:serverTimestamp()}); await deleteDoc(doc(db,'friendships',[user.uid,friend.uid].sort().join('_'))); setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]); onShowToast(t.blockedUser,'blue'); }
     catch { onShowToast(t.error,'red'); }
   };
   const unblock = async (item:BlockedUser) => {
@@ -104,8 +104,8 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Pro
   const button='min-h-10 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:opacity-50';
   return <section className="lifeos-social-hub mt-1 space-y-4">
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Social tools">
-      {(['activity','challenges','leaderboard','profile','privacy'] as HubTab[]).map((item)=>{
-        const Icon=item==='activity'?Activity:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:Shield;
+      {(['activity','notifications','challenges','leaderboard','profile','privacy'] as HubTab[]).map((item)=>{
+        const Icon=item==='activity'?Activity:item==='notifications'?Bell:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:Shield;
         return <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-xs font-extrabold ${tab===item?'border-feather-green bg-feather-green-tint text-feather-green-text':'border-border-subtle bg-surface text-on-surface-muted'}`}><Icon className="h-4 w-4"/>{t[item]}</button>;
       })}
     </nav>
@@ -114,6 +114,14 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast }: Pro
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Activity className="h-5 w-5 text-feather-green"/>{t.recent}</h2>
       {challenges.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">{challenges.slice(0,10).map(c=><article key={c.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{c.createdByName} · {c.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></article>)}</div>}
       <div className="mt-4 flex items-center gap-2 rounded-2xl bg-macaw-blue-tint p-3 text-xs font-bold text-macaw-blue-text"><Bell className="h-4 w-4"/>{t.challenges}: {challenges.length}</div>
+    </section>}
+
+    {tab==='notifications' && <section className={card}>
+      <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2>
+      {requests.length===0 && challenges.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+        {requests.filter(r=>r.toUid===user.uid).map(r=><article key={r.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{r.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">Friend request · Pending</p></article>)}
+        {challenges.slice(0,8).map(ch=><article key={ch.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{ch.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">Challenge · {ch.members.length} {t.joined}</p></article>)}
+      </div>}
     </section>}
 
     {tab==='challenges' && <>
