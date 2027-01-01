@@ -45,6 +45,27 @@ export async function isUsernameAvailable(value: string, currentUid: string) {
   return !snapshot.exists() || snapshot.data().uid === currentUid;
 }
 
+export async function blockSocialUser(ownerUid: string, target: Pick<SocialProfile, 'uid' | 'username' | 'displayName'>) {
+  const firestore = requireDb();
+  const blockRef = doc(firestore, 'socialBlocks', ownerUid + '_' + target.uid);
+  const friendshipRefs = [
+    doc(firestore, 'friendships', ownerUid + '_' + target.uid),
+    doc(firestore, 'friendships', target.uid + '_' + ownerUid),
+  ];
+  const [blockSnapshot, ...friendshipSnapshots] = await Promise.all([getDoc(blockRef), ...friendshipRefs.map((ref) => getDoc(ref))]);
+  if (blockSnapshot.exists()) return;
+  const batch = writeBatch(firestore);
+  batch.set(blockRef, {
+    ownerUid,
+    blockedUid: target.uid,
+    username: target.username,
+    displayName: target.displayName,
+    createdAt: serverTimestamp(),
+  });
+  friendshipSnapshots.forEach((snapshot, index) => { if (snapshot.exists()) batch.delete(friendshipRefs[index]); });
+  await batch.commit();
+}
+
 export function normalizeUsername(value: string) {
   return value.trim().replace(/^@/, '').toLowerCase();
 }
