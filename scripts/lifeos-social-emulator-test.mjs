@@ -358,7 +358,7 @@ async function run() {
   // Challenges are visible to invited members; only each member can advance their own progress.
   const challengeRef = doc(alice.db, 'socialChallenges', 'challenge-valid');
   await setDoc(challengeRef, {
-    title: 'Seven day reading', description: 'Read daily', target: 7, unit: 'days',
+    title: 'Morning Hydration Sprint', description: 'Build a steady morning routine over seven days.', target: 7, unit: 'days',
     endDate: '2027-01-08', createdBy: alice.uid, createdByName: '@alice_test',
     members: [alice.uid, bob.uid], progress: { [alice.uid]: 0, [bob.uid]: 0 },
     createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
@@ -404,8 +404,6 @@ async function run() {
     uid: alice.uid, username: 'alice_test', displayName: 'ALICE', photoURL: aliceAvatar,
   }, 'dave_test');
   await updateDoc(challengeRef, {
-    title: 'Morning Hydration Sprint',
-    description: 'Build a steady morning routine over seven days.',
     progress: { [alice.uid]: 5, [bob.uid]: 6 },
     updatedAt: serverTimestamp(),
   });
