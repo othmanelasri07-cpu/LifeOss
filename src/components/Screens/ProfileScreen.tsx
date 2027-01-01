@@ -18,6 +18,7 @@ import {
 import type { AppState, AuthUserInfo, Language, Screen, UserSettings } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { formatPlainNumber } from '../../utils/format';
+import { APP_VERSION } from '../../version';
 import { ToggleSwitch } from '../TactileUI';
 import { PublicIdentityCard } from '../PublicIdentityCard';
 
@@ -65,6 +66,9 @@ export function ProfileScreen({
     try {
       const res = await fetch(`/index.html?ts=${Date.now()}`, { cache: 'no-store' });
       const html = await res.text();
+      // Compare bundle identity, not version numbers: the version is a stored
+      // value the app displays, so the check can only answer "is this the build
+      // the site is serving", never "is some number bigger than another".
       const served = (html.match(/assets\/index-[\w-]+\.js/) || [])[0] || '';
       const running = [...document.querySelectorAll('script[type="module"]')]
         .map((el) => (el as HTMLScriptElement).getAttribute('src') || '')
@@ -386,7 +390,7 @@ export function ProfileScreen({
             </div>
             <div className="text-start">
               <div className="flex items-center gap-2">
-                <span className="text-[14px] font-extrabold text-on-surface">LifeOS v{__APP_VERSION__}</span>
+                <span className="text-[14px] font-extrabold text-on-surface">LifeOS v{APP_VERSION}</span>
                 <span className="text-[11px] font-bold text-on-surface-muted tabular-nums">{__BUILD_ID__}</span>
                 {updateState === 'stale' ? (
                   <span className="rounded-full bg-bee-gold-tint px-2 py-0.5 text-[11px] font-extrabold text-bee-gold-text">{t.updateAvailable}</span>

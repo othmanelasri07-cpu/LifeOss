@@ -685,7 +685,7 @@ export const TRANSLATIONS: Translations = {
   totalXp: 'Total XP',
   upToDate: 'Up to date',
   upToDateToast: 'Your app is up to date.',
-  versionLatest: 'Latest version',
+  versionLatest: 'Last',
   updateAvailable: 'Update ready',
   updateAvailableBody: 'A newer build is live. Check to load it.',
   updateChecking: 'Checking for updates…',

@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  BarChart3,
   ChevronRight,
+  Cookie,
   Clock,
   Download,
   Flame,
   Globe,
+  Lock,
   Lock as LockIcon,
+  Megaphone,
+  SlidersHorizontal,
   RotateCcw,
   Timer,
   User,
@@ -346,79 +351,87 @@ export function SettingsScreen({
           </div>
         </section>
 
-        <details className="rounded-[20px] border-2 border-border-subtle bg-white p-3 dark:bg-[#1B2B32]">
-          <summary className="min-h-[44px] cursor-pointer select-none py-3 text-[13px] font-extrabold text-on-surface">
-            {language === 'ar' ? 'خيارات متقدمة' : language === 'fr' ? 'Options avancées' : 'Advanced options'}
+        <details className="lifeos-settings-advanced group overflow-hidden rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface">
+          <summary className="flex min-h-[60px] cursor-pointer select-none list-none items-center gap-3 p-3.5 [&::-webkit-details-marker]:hidden">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text">
+              <SlidersHorizontal className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1 text-[14px] font-extrabold text-on-surface">
+              {language === 'ar' ? 'خيارات متقدمة' : language === 'fr' ? 'Options avancées' : 'Advanced options'}
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-on-surface-muted transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:-rotate-90" aria-hidden="true" />
           </summary>
-          <div className="mt-3 space-y-4">
-        {/* Retained reminder-management controls are existing app functionality not represented in this Stitch settings export. */}
-        {/* Reminder Management */}
-        <section className="space-y-2">
-          <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
-            {t.reminderManagementSection}
-          </h2>
-          <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <div className="p-3.5 flex items-center justify-between">
-              <span className="text-[12px] font-medium text-on-surface">{t.reminders}</span>
-            </div>
-            <div className="p-3.5 flex items-center justify-between">
-              {reminders.length > 0 ? (
-                <span className="text-[11px] text-on-surface-muted">
-                  {reminders.length} {t.remindersFound}
-                </span>
-              ) : (
-                <p className="text-[11px] text-on-surface-muted">{t.noRemindersFound}</p>
-              )}
-            </div>
-          </div>
-        </section>
 
-        {/* Retained cookie-consent controls are existing privacy functionality not represented in this Stitch settings export. */}
-        {/* Cookie Consent */}
-        <section className="space-y-2">
-          <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
-            {t.cookieConsentSection}
-          </h2>
-          <div className="tactile-card p-3.5 space-y-3 overflow-hidden">
-            <p className="text-[12px] leading-relaxed text-on-surface-muted">{t.cookieConsentDescription}</p>
-            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => acceptAllCookies()}
-                className="tactile-btn rounded-full border-2 border-b-4 border-macaw-blue bg-macaw-blue-tint text-[12px] font-bold text-on-surface py-2 min-h-[44px]">
-                {t.acceptAll}
-              </button>
-              <button
-                type="button"
-                onClick={() => rejectOptionalCookies()}
-                className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-2 py-1 text-[12px] font-bold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2">
-                {t.rejectOptional}
-              </button>
+          <div className="border-t-2 border-border-subtle">
+            {/* Reminders */}
+            <div className="flex items-center gap-3 p-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-bee-gold-tint text-bee-gold-text">
+                <Clock className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-extrabold text-on-surface">{t.reminderManagementSection}</span>
+                <span className="block text-[12px] font-semibold text-on-surface-muted">
+                  {reminders.length > 0 ? `${reminders.length} ${t.remindersFound}` : t.noRemindersFound}
+                </span>
+              </span>
             </div>
-            <div className="grid grid-cols-1 gap-3">
-              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.essential}</label>
-              <ToggleSwitch
-                checked={cookieConsent.essential}
-                onChange={(v) => customizeCookies(v, cookieConsent.functional, cookieConsent.analytics, cookieConsent.marketing)}
-              /></div>
-              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.functional}</label>
-              <ToggleSwitch
-                checked={cookieConsent.functional}
-                onChange={(v) => customizeCookies(cookieConsent.essential, v, cookieConsent.analytics, cookieConsent.marketing)}
-              /></div>
-              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.analytics}</label>
-              <ToggleSwitch
-                checked={cookieConsent.analytics}
-                onChange={(v) => customizeCookies(cookieConsent.essential, cookieConsent.functional, v, cookieConsent.marketing)}
-              /></div>
-              <div className="flex items-center justify-between gap-3"><label className="text-[12px] font-semibold text-on-surface">{t.marketing}</label>
-              <ToggleSwitch
-                checked={cookieConsent.marketing}
-                onChange={(v) => customizeCookies(cookieConsent.essential, cookieConsent.functional, cookieConsent.analytics, v)}
-              /></div>
+
+            {/* Cookies */}
+            <div className="border-t-2 border-border-subtle">
+              <div className="flex items-start gap-3 p-3.5 pb-2">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-macaw-blue-tint text-macaw-blue-text">
+                  <Cookie className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-extrabold text-on-surface">{t.cookieConsentSection}</span>
+                  <span className="mt-0.5 block text-[12px] font-semibold leading-relaxed text-on-surface-muted">{t.cookieConsentDescription}</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 px-3.5 pb-3 min-[360px]:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => acceptAllCookies()}
+                  className="tactile-btn min-h-[44px] rounded-[16px] border-b-4 border-feather-green-fill-edge bg-feather-green-fill px-3 text-[13px] font-extrabold text-white"
+                >
+                  {t.acceptAll}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => rejectOptionalCookies()}
+                  className="tactile-btn min-h-[44px] rounded-[16px] border-2 border-b-4 border-border-subtle bg-surface px-3 text-[13px] font-extrabold text-on-surface"
+                >
+                  {t.rejectOptional}
+                </button>
+              </div>
+
+              <div className="divide-y-2 divide-border-subtle border-t-2 border-border-subtle">
+                {([
+                  { key: 'essential' as const, icon: Lock, tint: 'bg-feather-green-tint text-feather-green-text', label: t.essential },
+                  { key: 'functional' as const, icon: SlidersHorizontal, tint: 'bg-beetle-purple-tint text-beetle-purple-text', label: t.functional },
+                  { key: 'analytics' as const, icon: BarChart3, tint: 'bg-macaw-blue-tint text-macaw-blue-text', label: t.analytics },
+                  { key: 'marketing' as const, icon: Megaphone, tint: 'bg-fox-orange-tint text-fox-orange-text', label: t.marketing },
+                ]).map((row) => {
+                  const Icon = row.icon;
+                  return (
+                    <div key={row.key} className="flex min-h-[56px] items-center gap-3 px-3.5 py-2.5">
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${row.tint}`}>
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1 text-[13px] font-bold text-on-surface">{row.label}</span>
+                      <ToggleSwitch
+                        label={row.label}
+                        checked={cookieConsent[row.key]}
+                        onChange={(v) => {
+                          const next = { ...cookieConsent, [row.key]: v };
+                          customizeCookies(next.essential, next.functional, next.analytics, next.marketing);
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </section>
           </div>
         </details>
         {/* Social settings opens as its own page */}
