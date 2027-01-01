@@ -87,7 +87,9 @@ export function ProfileScreen({
         </button>
       </div>
 
-      {/* Sync / Account Hero Card */}
+      {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
+
+            {/* Sync / Account Hero Card */}
       <div className="lifeos-profile-hero rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
         <div className="w-14 h-14 mx-auto rounded-full border-2 border-macaw-blue bg-macaw-blue-tint flex items-center justify-center text-macaw-blue">
           {user?.photoURL ? (
@@ -139,7 +141,6 @@ export function ProfileScreen({
         )}
       </div>
 
-      {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
       {/* 3 Stats Tiles */}
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
