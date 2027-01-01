@@ -155,6 +155,44 @@ async function run() {
     'A third user cannot read private user data',
   );
 
+  // Exercise the existing owner-scoped LifeOS collections and their domain validators.
+  const ownedRecords = [
+    ['transactions', 'tx-valid', {
+      type: 'expense', amount: 15, category: 'food', title: 'Lunch',
+      date: '2026-12-31', createdAt: Date.now(),
+    }],
+    ['goals', 'goal-valid', {
+      title: 'Emergency fund', target: 1000, saved: 100, icon: 'target', color: 'green',
+    }],
+    ['tasks', 'task-valid', {
+      title: 'Review notes', dueDate: '2026-12-31', priority: 'medium',
+      category: 'plan', completed: false,
+    }],
+    ['habits', 'habit-valid', {
+      title: 'Read', icon: 'book', color: 'blue', streak: 1, completedDates: ['2026-12-31'],
+    }],
+  ];
+  for (const [collectionName, id, data] of ownedRecords) {
+    const recordRef = doc(alice.db, 'users', alice.uid, collectionName, id);
+    await setDoc(recordRef, data);
+    assert((await getDoc(recordRef)).exists(), `Owner can create/read ${collectionName}.`);
+    await expectPermissionDenied(
+      getDoc(doc(charlie.db, 'users', alice.uid, collectionName, id)),
+      `A different user cannot read ${collectionName}.`,
+    );
+    await expectPermissionDenied(
+      setDoc(doc(charlie.db, 'users', alice.uid, collectionName, `intrusion-${id}`), data),
+      `A different user cannot write ${collectionName}.`,
+    );
+  }
+  await expectPermissionDenied(
+    setDoc(doc(alice.db, 'users', alice.uid, 'transactions', 'tx-invalid'), {
+      type: 'expense', amount: -1, category: 'food', title: 'Invalid',
+      date: '2026-12-31', createdAt: Date.now(),
+    }),
+    'Invalid transaction data is rejected by Firestore Rules',
+  );
+
   // A missing pair document must be readable as an empty snapshot for the transaction.
   const missingRequest = await getDoc(doc(charlie.db, 'friendRequests', [charlie.uid, bob.uid].sort().join('_')));
   const missingFriendship = await getDoc(doc(charlie.db, 'friendships', [charlie.uid, bob.uid].sort().join('_')));
