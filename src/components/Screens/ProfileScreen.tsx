@@ -20,7 +20,6 @@ import type { Translations } from '../../i18n/translations';
 import { formatPlainNumber } from '../../utils/format';
 import { APP_VERSION } from '../../version';
 import { ToggleSwitch } from '../TactileUI';
-import { PublicIdentityCard } from '../PublicIdentityCard';
 
 interface ProfileScreenProps {
   state: AppState;
@@ -47,8 +46,6 @@ export function ProfileScreen({
   state,
   t,
   user,
-  username,
-  onUpdatePublicIdentity,
   onNavigate,
   onUpdateSettings,
   onGoogleSignIn,
@@ -127,8 +124,6 @@ export function ProfileScreen({
           <Settings className="w-5 h-5" />
         </button>
       </div>
-
-      {user && <PublicIdentityCard lang={language} userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
             {/* Sync / Account Hero Card */}
       <div className="lifeos-profile-hero rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">

@@ -51,12 +51,12 @@ export function useSocialNotifications(userId: string | undefined, onUnreadChang
 }
 
 const LABELS = {
-  en: { title: 'Notifications', markAll: 'Mark all as read', empty: 'You are all caught up.', loading: 'Loading…', failed: 'Could not load notifications.', read: 'Read', unread: 'Unread' },
-  fr: { title: 'Notifications', markAll: 'Tout marquer comme lu', empty: 'Vous êtes à jour.', loading: 'Chargement…', failed: 'Impossible de charger les notifications.', read: 'Lu', unread: 'Non lu' },
-  ar: { title: 'الإشعارات', markAll: 'تحديد الكل كمقروء', empty: 'لا توجد إشعارات جديدة.', loading: 'جارٍ التحميل…', failed: 'تعذر تحميل الإشعارات.', read: 'مقروء', unread: 'غير مقروء' },
+  en: { title: 'Notifications', markAll: 'Mark all as read', empty: 'You are all caught up.', loading: 'Loading…', failed: 'Could not load notifications.', read: 'Read', unread: 'Unread', seeMore: 'See more' },
+  fr: { title: 'Notifications', markAll: 'Tout marquer comme lu', empty: 'Vous êtes à jour.', loading: 'Chargement…', failed: 'Impossible de charger les notifications.', read: 'Lu', unread: 'Non lu', seeMore: 'Voir plus' },
+  ar: { title: 'الإشعارات', markAll: 'تحديد الكل كمقروء', empty: 'لا توجد إشعارات جديدة.', loading: 'جارٍ التحميل…', failed: 'تعذر تحميل الإشعارات.', read: 'مقروء', unread: 'غير مقروء', seeMore: 'عرض المزيد' },
 };
 
-type Labels = { title: string; markAll: string; empty: string; loading: string; failed: string; read: string; unread: string };
+type Labels = { title: string; markAll: string; empty: string; loading: string; failed: string; read: string; unread: string; seeMore: string };
 
 const TYPES = {
   en: { friend_request: 'Friend request', friend_accepted: 'Friend request accepted', challenge_invite: 'Challenge invite', comment: 'New comment', cheer: 'Someone cheered you on', other: 'Update' },
@@ -77,6 +77,9 @@ export function NotificationsList({
   lang,
   onMarkAllRead,
   onItemClick,
+  maxItems,
+  onSeeMore,
+  fill,
 }: {
   items: PanelNotification[];
   loading: boolean;
@@ -85,10 +88,18 @@ export function NotificationsList({
   lang: keyof typeof TYPES;
   onMarkAllRead: () => void;
   onItemClick: (n: PanelNotification) => void;
+  maxItems?: number;
+  onSeeMore?: () => void;
+  fill?: boolean;
 }) {
   const unread = items.filter((n) => !n.read).length;
+  const shown = typeof maxItems === 'number' ? items.slice(0, maxItems) : items;
+  const hidden = items.length - shown.length;
   return (
-    <div className="flex max-h-[70vh] w-[min(340px,calc(100vw-24px))] flex-col overflow-hidden rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface shadow-2xl">
+    <div
+      className={`flex flex-col overflow-hidden rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface shadow-2xl ${fill ? 'w-full' : 'w-[340px]'}`}
+      style={fill ? undefined : { maxWidth: 'calc(100vw - 16px)', maxHeight: '70vh' }}
+    >
       <div className="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-3">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-on-surface">
           <Bell className="h-4 w-4 text-macaw-blue" aria-hidden="true" />
@@ -108,7 +119,7 @@ export function NotificationsList({
           <p className="p-4 text-center text-xs font-semibold text-on-surface-muted">{labels.empty}</p>
         ) : (
           <ul className="space-y-1">
-            {items.map((n) => (
+            {shown.map((n) => (
               <li key={n.id}>
                 <button
                   type="button"
@@ -127,6 +138,15 @@ export function NotificationsList({
           </ul>
         )}
       </div>
+      {onSeeMore && hidden > 0 && (
+        <button
+          type="button"
+          onClick={onSeeMore}
+          className="min-h-[44px] shrink-0 border-t border-border-subtle px-4 text-[13px] font-extrabold text-feather-green-text"
+        >
+          {labels.seeMore}
+        </button>
+      )}
     </div>
   );
 }

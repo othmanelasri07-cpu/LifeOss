@@ -56,16 +56,23 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const [bellAnchor, setBellAnchor] = useState<{ top: number; right: number } | null>(null);
   const openNotifications = () => {
     const rect = bellRef.current?.getBoundingClientRect();
-    if (rect) setBellAnchor({ top: Math.round(rect.bottom + 8), right: Math.round(window.innerWidth - rect.right) });
+    if (rect) {
+      const vw = window.innerWidth;
+      // The panel is right-aligned to the bell, but its left edge must never
+      // leave the screen, so the offset is clamped against its own width.
+      const width = Math.min(340, vw - 16);
+      const right = Math.max(8, Math.min(vw - rect.right, vw - 8 - width));
+      setBellAnchor({ top: Math.round(rect.bottom + 8), right: Math.round(right) });
+    }
     setNotificationsOpen((v) => !v);
   };
   const { items: notifications, loading: notificationsLoading, error: notificationsError, markAllRead, markRead } = useSocialNotifications(user?.uid, setUnreadNotificationCount);
   const notifLang = ((document.documentElement.lang || 'en').slice(0, 2) as 'en' | 'fr' | 'ar');
   const notifLabels = notifLang === 'fr'
-    ? { title: 'Notifications', markAll: 'Tout marquer comme lu', empty: 'Vous êtes à jour.', loading: 'Chargement…', failed: 'Impossible de charger les notifications.', read: 'Lu', unread: 'Non lu' }
+    ? { title: 'Notifications', markAll: 'Tout marquer comme lu', empty: 'Vous êtes à jour.', loading: 'Chargement…', failed: 'Impossible de charger les notifications.', read: 'Lu', unread: 'Non lu', seeMore: 'Voir plus' }
     : notifLang === 'ar'
-      ? { title: 'الإشعارات', markAll: 'تحديد الكل كمقروء', empty: 'لا توجد إشعارات جديدة.', loading: 'جارٍ التحميل…', failed: 'تعذر تحميل الإشعارات.', read: 'مقروء', unread: 'غير مقروء' }
-      : { title: 'Notifications', markAll: 'Mark all as read', empty: 'You are all caught up.', loading: 'Loading…', failed: 'Could not load notifications.', read: 'Read', unread: 'Unread' };
+      ? { title: 'الإشعارات', markAll: 'تحديد الكل كمقروء', empty: 'لا توجد إشعارات جديدة.', loading: 'جارٍ التحميل…', failed: 'تعذر تحميل الإشعارات.', read: 'مقروء', unread: 'غير مقروء', seeMore: 'عرض المزيد' }
+      : { title: 'Notifications', markAll: 'Mark all as read', empty: 'You are all caught up.', loading: 'Loading…', failed: 'Could not load notifications.', read: 'Read', unread: 'Unread', seeMore: 'See more' };
   const openNotification = (n: PanelNotification) => {
     setNotificationsOpen(false);
     if (n.type === 'friend_request') { setSocialView('requests'); return; }
@@ -73,7 +80,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
     if (n.type === 'challenge_invite') { setHubTab('challenges'); return; }
     setHubTab('activity');
   };
-  const [socialView, setSocialView] = useState<'home' | 'friends' | 'requests' | 'add'>('home');
+  const [socialView, setSocialView] = useState<'home' | 'friends' | 'requests' | 'add' | 'notifications'>('home');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
   const [profileTarget, setProfileTarget] = useState<SocialProfile | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -256,7 +263,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           {socialView !== 'home' && <button type="button" onClick={() => setSocialView('home')} aria-label={t.close} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface"><ArrowLeft className="h-4 w-4 rtl:rotate-180" /></button>}
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-feather-green-text"><Users className="h-4 w-4" /><p className="text-xs font-extrabold uppercase tracking-[.16em]">{t.socialCommunity}</p></div>
-            <h1 className="mt-1 text-2xl font-extrabold text-on-surface">{socialView === 'friends' ? t.socialFriends : socialView === 'requests' ? t.socialRequests : socialView === 'add' ? t.socialFindPeople : document.documentElement.lang.startsWith('ar') ? 'الاجتماعي' : document.documentElement.lang.startsWith('fr') ? 'Espace social' : 'Social'}</h1>
+            <h1 className="mt-1 text-2xl font-extrabold text-on-surface">{socialView === 'notifications' ? notifLabels.title : socialView === 'friends' ? t.socialFriends : socialView === 'requests' ? t.socialRequests : socialView === 'add' ? t.socialFindPeople : document.documentElement.lang.startsWith('ar') ? 'الاجتماعي' : document.documentElement.lang.startsWith('fr') ? 'Espace social' : 'Social'}</h1>
             {socialView === 'home' && <p className="mt-1 max-w-lg text-sm font-semibold leading-6 text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'حافظ على تواصلك مع أصدقائك وواصل التقدم معاً.' : document.documentElement.lang.startsWith('fr') ? 'Restez connectés et progressez ensemble.' : 'Stay connected and make progress together.'}</p>}
           </div>
         </div>
@@ -270,6 +277,8 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
                 error={notificationsError}
                 labels={notifLabels}
                 lang={notifLang}
+                maxItems={2}
+                onSeeMore={() => { setNotificationsOpen(false); setSocialView('notifications'); window.scrollTo({ top: 0 }); }}
                 onMarkAllRead={() => void markAllRead()}
                 onItemClick={(n) => { void markRead(n); openNotification(n); }}
               />
@@ -345,6 +354,21 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           </div>
         )}
       </section>}
+
+      {socialView === 'notifications' && (
+        <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-2 shadow-sm">
+          <NotificationsList
+            items={notifications}
+            loading={notificationsLoading}
+            error={notificationsError}
+            labels={notifLabels}
+            lang={notifLang}
+            fill
+            onMarkAllRead={() => void markAllRead()}
+            onItemClick={(n) => { void markRead(n); openNotification(n); }}
+          />
+        </section>
+      )}
 
       {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} streak={streak} weeklyXp={weeklyXp} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} onOpenRequests={()=>setSocialView('requests')} onOpenFriends={()=>setSocialView('friends')} /></div>}
 
