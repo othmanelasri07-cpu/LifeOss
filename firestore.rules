@@ -432,7 +432,7 @@ service cloud.firestore {
       );
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'xp', 'streak', 'lastActive'])
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'xp', 'streak', 'lastActive', 'weeklyXp'])
         && request.resource.data.uid == uid
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
@@ -448,6 +448,14 @@ service cloud.firestore {
         && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000))
         && (!('streak' in request.resource.data) || (request.resource.data.streak is int && request.resource.data.streak >= 0 && request.resource.data.streak <= 100000))
         && (!('lastActive' in request.resource.data) || request.resource.data.lastActive is timestamp)
+        && (!('weeklyXp' in request.resource.data) || (request.resource.data.weeklyXp is list && request.resource.data.weeklyXp.size() == 7
+          && request.resource.data.weeklyXp[0] is int && request.resource.data.weeklyXp[0] >= 0
+          && request.resource.data.weeklyXp[1] is int && request.resource.data.weeklyXp[1] >= 0
+          && request.resource.data.weeklyXp[2] is int && request.resource.data.weeklyXp[2] >= 0
+          && request.resource.data.weeklyXp[3] is int && request.resource.data.weeklyXp[3] >= 0
+          && request.resource.data.weeklyXp[4] is int && request.resource.data.weeklyXp[4] >= 0
+          && request.resource.data.weeklyXp[5] is int && request.resource.data.weeklyXp[5] >= 0
+          && request.resource.data.weeklyXp[6] is int && request.resource.data.weeklyXp[6] >= 0))
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isOwner(uid);
     }
