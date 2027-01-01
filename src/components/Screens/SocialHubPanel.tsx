@@ -150,7 +150,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
     if (notification.type === 'challenge_invite') {
       const challenge = challenges.find((item) => item.id === notification.targetId);
       setTab('challenges');
-      if (challenge) setSelectedChallenge(challenge);
+      if (challenge) setSelectedChallengeId(challenge.id);
       return;
     }
     if (notification.type === 'comment' || notification.type === 'cheer') {
@@ -392,7 +392,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
     {tab==='leaderboard' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Trophy className="h-5 w-5 text-bee-gold"/>{t.leaderboard}</h2>
       <div className="mt-3 grid grid-cols-2 gap-2 rounded-2xl bg-surface-subtle p-1">
-        <button type="button" onClick={()=>setLeaderboardMode('weekly')} className={`min-h-10 rounded-xl text-xs font-extrabold ${leaderboardMode==='weekly'?'bg-surface text-on-surface shadow-sm':'text-on-surface-muted'}`}>{t.weeklyXp}</button>
+        <button type="button" onClick={()=>setLeaderboardMode('weekly')} className={`min-h-10 rounded-xl text-xs font-extrabold ${leaderboardMode==='weekly'?'bg-surface text-on-surface shadow-sm':'text-on-surface-muted'}`}>{t.weeklyXpMomentum}</button>
         <button type="button" onClick={()=>setLeaderboardMode('allTime')} className={`min-h-10 rounded-xl text-xs font-extrabold ${leaderboardMode==='allTime'?'bg-surface text-on-surface shadow-sm':'text-on-surface-muted'}`}>{t.totalXp}</button>
       </div>
       {leaderboard.length===1?<div className="mt-4"><SocialState variant="empty" title={t.noFriends}/></div>:<div className="mt-3 space-y-2">{leaderboard.map((person,i)=><div key={person.uid} className="flex items-center gap-3 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-bee-gold-tint text-sm font-extrabold text-bee-gold-text">{i+1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{person.displayName}</p><p className="text-xs text-on-surface-muted">@{person.username}</p></div><strong className="text-sm font-extrabold text-on-surface">{person.xp} {t.xp}</strong></div>)}</div>}
