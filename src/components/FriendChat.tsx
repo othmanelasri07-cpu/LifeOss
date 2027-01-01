@@ -1,13 +1,27 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowLeft, Send } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { ArrowLeft, Check, CheckCheck, Send } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import { profileLabel, type SocialProfile } from '../lib/social';
-import { purgeExpiredMessages, sendFriendMessage, subscribeFriendMessages, type ChatMessage } from '../lib/messages';
+import {
+  markConversationRead,
+  purgeExpiredMessages,
+  sendFriendMessage,
+  subscribeFriendMessages,
+  subscribeFriendReadAt,
+  type ChatMessage,
+} from '../lib/messages';
 
 function messageMs(value: unknown) {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof (value as { toMillis: () => number }).toMillis === 'function') return (value as { toMillis: () => number }).toMillis();
   if (value && typeof value === 'object' && 'seconds' in value && typeof (value as { seconds: number }).seconds === 'number') return (value as { seconds: number }).seconds * 1000;
   return typeof value === 'number' ? value : 0;
+}
+
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
+
+function dayKey(ms: number) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 }
 
 interface FriendChatProps {
@@ -24,8 +38,10 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [friendReadAt, setFriendReadAt] = useState(0);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const lastMarkRef = useRef(0);
 
   useEffect(() => {
     setMessages([]);
@@ -36,21 +52,33 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
       (next) => {
         setMessages(next);
         setLoaded(true);
+        // Reading the conversation is what sets the seen marker, at most every 4s.
+        if (Date.now() - lastMarkRef.current > 4000) {
+          lastMarkRef.current = Date.now();
+          markConversationRead(me, friend.uid).catch(() => {});
+        }
       },
       () => {
         setLoaded(true);
         onShowToast(t.socialActionError, 'red');
       },
     );
+    const unsubscribeRead = subscribeFriendReadAt(me, friend.uid, setFriendReadAt);
     // Deleting is the retention, not just hiding: anything past three days goes.
     purgeExpiredMessages(me, friend.uid).catch(() => {});
-    return unsubscribe;
+    markConversationRead(me, friend.uid).catch(() => {});
+    return () => { unsubscribe(); unsubscribeRead(); };
   }, [me, friend.uid]);
+
+  const visible = useMemo(
+    () => messages.filter((message) => messageMs(message.expiresAt) === 0 || messageMs(message.expiresAt) > Date.now()),
+    [messages],
+  );
 
   useEffect(() => {
     const node = listRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [messages.length]);
+  }, [visible.length]);
 
   const submit = async (event?: FormEvent) => {
     event?.preventDefault();
@@ -90,18 +118,46 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
       </header>
 
       <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
-        {!loaded ? null : messages.length === 0 ? (
+        {!loaded ? null : visible.length === 0 ? (
           <p className="mx-auto mt-6 max-w-xs rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.chatEmpty}</p>
         ) : (
-          <ul className="flex flex-col gap-2">
-            {messages.filter((message) => messageMs(message.expiresAt) === 0 || messageMs(message.expiresAt) > Date.now()).map((message) => {
+          <ul className="flex flex-col">
+            {visible.map((message, index) => {
               const mine = message.fromUid === me;
               const stamp = messageMs(message.createdAt);
+              const previous = index > 0 ? visible[index - 1] : null;
+              const previousStamp = previous ? messageMs(previous.createdAt) : 0;
+              const sameSender = previous?.fromUid === message.fromUid;
+              const closeInTime = previous ? stamp - previousStamp < GROUP_WINDOW_MS : false;
+              const grouped = Boolean(previous) && sameSender && closeInTime;
+              const newDay = !previous || dayKey(stamp) !== dayKey(previousStamp);
+              const seen = friendReadAt > 0 && friendReadAt >= stamp;
+              const dayLabel = stamp > 0 ? (dayKey(stamp) === dayKey(Date.now()) ? t.chatToday : dayKey(stamp) === dayKey(Date.now() - 86400000) ? t.chatYesterday : new Date(stamp).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : '';
               return (
-                <li key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[78%] rounded-2xl px-3 py-2 text-sm font-semibold leading-5 ${mine ? 'bg-feather-green-fill text-white' : 'bg-surface-subtle text-on-surface'}`}>
-                    <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
-                    {stamp > 0 && <p className={`mt-1 text-[10px] font-bold ${mine ? 'text-white/75' : 'text-on-surface-muted'}`}>{new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}</p>}
+                <li key={message.id} className="flex flex-col">
+                  {newDay && stamp > 0 && (
+                    <div className="my-3 flex justify-center">
+                      <span className="rounded-full bg-surface-subtle px-3 py-1 text-[10px] font-extrabold uppercase tracking-wide text-on-surface-muted">{dayLabel}</span>
+                    </div>
+                  )}
+                  <div className={`flex ${mine ? 'justify-end' : 'justify-start'} ${grouped ? 'mt-0.5' : 'mt-2'}`}>
+                    <div
+                      className={`relative max-w-[80%] px-2.5 py-1.5 text-sm font-semibold leading-5 shadow-sm ${
+                        mine
+                          ? 'lifeos-bubble-mine bg-feather-green-fill text-white rounded-2xl rounded-br-none'
+                          : 'lifeos-bubble-theirs bg-surface-subtle text-on-surface rounded-2xl rounded-bl-none'
+                      }`}
+                    >
+                      <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
+                      <div className={`mt-0.5 flex items-center justify-end gap-1 ${mine ? 'text-white/80' : 'text-on-surface-muted'}`}>
+                        <span className="text-[10px] font-bold leading-none">{stamp > 0 ? new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                        {mine && stamp > 0 && (
+                          seen
+                            ? <CheckCheck aria-label={t.chatSeen} className="h-3.5 w-3.5 text-[#7CE0FF]" />
+                            : <Check aria-label={t.chatSent} className="h-3.5 w-3.5" />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </li>
               );
@@ -110,7 +166,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         )}
       </div>
 
-      <form onSubmit={(event) => void submit(event)} className="flex items-end gap-2 border-t border-border-subtle px-3 pb-[calc(env(safe-area-inset-bottom,0px)+10px)] pt-2">
+      <form onSubmit={(event) => void submit(event)} className="flex items-end gap-2 border-t border-border-subtle px-3 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-3">
         <input
           ref={inputRef}
           value={text}

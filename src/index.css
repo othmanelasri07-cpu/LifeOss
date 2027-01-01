@@ -329,6 +329,29 @@
     line-height: 15px;
   }
 
+  /* Chat bubbles: a small tail on the sender's side, bottom corner squared. */
+  .lifeos-bubble-mine::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: -6px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid #3a8400;
+    border-inline-start: 8px solid transparent;
+  }
+
+  .lifeos-bubble-theirs::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    inset-inline-start: -6px;
+    width: 0;
+    height: 0;
+    border-top: 9px solid var(--life-surface-subtle);
+    border-inline-end: 8px solid transparent;
+  }
+
   /* French "Aujourd'hui" does not fit the 9px label at phone widths. */
   @media (max-width: 430px) {
     .lifeos-mobile-bottom-nav > div > button span:last-child {

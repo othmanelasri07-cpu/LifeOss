@@ -87,3 +87,19 @@ export async function purgeExpiredMessages(me: string, friendUid: string) {
   const snapshot = await getDocs(expired);
   await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
 }
+
+// Read receipts: each member writes only their own marker document, so the other
+// side can show a seen tick from a real state rather than a guess.
+export async function markConversationRead(me: string, friendUid: string) {
+  const id = conversationId(me, friendUid);
+  await setDoc(doc(requireDb(), 'conversations', id, 'reads', me), { at: serverTimestamp() }, { merge: true });
+}
+
+export function subscribeFriendReadAt(me: string, friendUid: string, onNext: (ms: number) => void): Unsubscribe {
+  const id = conversationId(me, friendUid);
+  return onSnapshot(doc(requireDb(), 'conversations', id, 'reads', friendUid), (snapshot) => {
+    const value = snapshot.exists() ? snapshot.data().at : null;
+    const ms = value && typeof value.toMillis === 'function' ? value.toMillis() : 0;
+    onNext(ms);
+  }, () => onNext(0));
+}

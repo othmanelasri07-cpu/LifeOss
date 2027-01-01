@@ -747,6 +747,16 @@ service cloud.firestore {
           && resource.data.expiresAt <= request.time;
         allow update: if false;
       }
+
+      // Read receipts: a member may write only their own marker, and only with the
+      // server's own clock, so a seen tick cannot be forged by the other side.
+      match /reads/{uid} {
+        allow read: if isMember();
+        allow write: if isMember()
+          && uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['at'])
+          && request.resource.data.at == request.time;
+      }
     }
 
     // Deny every path not explicitly granted above.
