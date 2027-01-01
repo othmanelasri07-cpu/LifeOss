@@ -103,13 +103,13 @@ export function TodayScreen({
 
       {/* Dismissable Guest Sync Banner */}
       {!isSignedIn && !state.stats.guestBannerDismissed && (
-        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint p-3.5 flex items-center gap-3">
+        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint dark:bg-slate-800 dark:border-slate-700 p-3.5 flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('auth')}
             className="flex items-center gap-3 flex-1 text-start min-w-0"
           >
-            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue bg-white flex items-center justify-center text-macaw-blue shrink-0">
+            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue dark:border-slate-600 bg-white dark:bg-slate-700 flex items-center justify-center text-macaw-blue shrink-0">
               <CloudUpload className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -125,7 +125,7 @@ export function TodayScreen({
             type="button"
             onClick={onDismissGuestBanner}
             aria-label={t.close}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 shrink-0"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 dark:hover:bg-slate-700 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
