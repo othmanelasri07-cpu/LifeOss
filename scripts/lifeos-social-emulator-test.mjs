@@ -225,7 +225,62 @@ async function run() {
   await bob.social.respondToFriendRequest(reAddRequest, true);
   assert((await getDoc(friendshipRef)).exists(), 'The re-added friendship is recreated successfully.');
 
-  process.stdout.write('Social emulator tests passed against src/lib/social.ts: missing pair reads, send, mirrored-request prevention, accept, getFriendRequests/getFriends, sender cooldown, cancel/retry, privacy, removal, and re-add after removal.\\n');
+  // Social hub privacy settings are owner-scoped and validated.
+  const settingsRef = doc(alice.db, 'socialSettings', alice.uid);
+  await setDoc(settingsRef, { ownerUid: alice.uid, visibility: 'friends', allowRequests: false, updatedAt: serverTimestamp() });
+  assert.equal((await getDoc(settingsRef)).data()?.visibility, 'friends');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'socialSettings', alice.uid)),
+    'A different user cannot read social privacy settings',
+  );
+  await expectPermissionDenied(
+    setDoc(doc(charlie.db, 'socialSettings', alice.uid), { ownerUid: alice.uid, visibility: 'public', allowRequests: true, updatedAt: serverTimestamp() }),
+    'A different user cannot change social privacy settings',
+  );
+
+  // Block lists are private to their owner and can be removed by that owner.
+  const blockRef = doc(alice.db, 'socialBlocks', alice.uid + '_' + charlie.uid);
+  await setDoc(blockRef, { ownerUid: alice.uid, blockedUid: charlie.uid, username: 'charlie_test', displayName: 'CHARLIE', createdAt: serverTimestamp() });
+  assert((await getDoc(blockRef)).exists(), 'Owner can create a blocked-user record.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'socialBlocks', alice.uid + '_' + charlie.uid)),
+    'Blocked user cannot read another account block list',
+  );
+  await deleteDoc(blockRef);
+  assert.equal((await getDoc(blockRef)).exists(), false, 'Owner can unblock a user.');
+
+  // Challenges are visible to invited members; only each member can advance their own progress.
+  const challengeRef = doc(alice.db, 'socialChallenges', 'challenge-valid');
+  await setDoc(challengeRef, {
+    title: 'Seven day reading', description: 'Read daily', target: 7, unit: 'days',
+    endDate: '2027-01-08', createdBy: alice.uid, createdByName: '@alice_test',
+    members: [alice.uid, bob.uid], progress: { [alice.uid]: 0, [bob.uid]: 0 },
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+  });
+  assert((await getDoc(doc(bob.db, 'socialChallenges', 'challenge-valid'))).exists(),
+    'Invited friend can read a challenge.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'socialChallenges', 'challenge-valid')),
+    'A non-member cannot read a challenge',
+  );
+  await updateDoc(doc(bob.db, 'socialChallenges', 'challenge-valid'), {
+    progress: { [alice.uid]: 0, [bob.uid]: 1 }, updatedAt: serverTimestamp(),
+  });
+  assert.equal((await getDoc(challengeRef)).data()?.progress?.[bob.uid], 1,
+    'A participant can update their own progress.');
+  await expectPermissionDenied(
+    updateDoc(doc(bob.db, 'socialChallenges', 'challenge-valid'), {
+      progress: { [alice.uid]: 1, [bob.uid]: 1 }, updatedAt: serverTimestamp(),
+    }),
+    'A participant cannot update another member progress',
+  );
+  await expectPermissionDenied(
+    deleteDoc(doc(bob.db, 'socialChallenges', 'challenge-valid')),
+    'A non-creator cannot delete a challenge',
+  );
+  await deleteDoc(challengeRef);
+
+  process.stdout.write('Social emulator tests passed: username claims, search, friend requests, cooldown, privacy settings, blocks, challenge membership/progress, and owner isolation.\\n');
 }
 
 try {
