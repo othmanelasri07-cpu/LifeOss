@@ -40,6 +40,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
   const [searching, setSearching] = useState(false);
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
   const [hubTab, setHubTab] = useState<HubTab>('activity');
+  const [socialView, setSocialView] = useState<'home' | 'friends' | 'requests' | 'add'>('home');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
   const [profileTarget, setProfileTarget] = useState<SocialProfile | null>(null);
   const dialogRef = useRef<HTMLElement | null>(null);
@@ -217,40 +218,43 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
 
   return (
     <section className="lifeos-social-screen mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pb-28 pt-5 md:px-8">
-      <header className="lifeos-social-header flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-feather-green-text"><Users className="h-4 w-4" /><p className="text-xs font-extrabold uppercase tracking-[.16em]">{t.socialCommunity}</p></div>
-          <h1 className="mt-1 text-2xl font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'الاجتماعي' : document.documentElement.lang.startsWith('fr') ? 'Espace social' : 'Social'}</h1>
-          <p className="mt-1 max-w-lg text-sm font-semibold leading-6 text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'حافظ على تواصلك مع أصدقائك وواصل التقدم معاً.' : document.documentElement.lang.startsWith('fr') ? 'Restez connectés et progressez ensemble.' : 'Stay connected and make progress together.'}</p>
+      <header className="lifeos-social-header flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          {socialView !== 'home' && <button type="button" onClick={() => setSocialView('home')} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface"><ArrowLeft className="h-4 w-4 rtl:rotate-180" /></button>}
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-feather-green-text"><Users className="h-4 w-4" /><p className="text-xs font-extrabold uppercase tracking-[.16em]">{t.socialCommunity}</p></div>
+            <h1 className="mt-1 text-2xl font-extrabold text-on-surface">{socialView === 'friends' ? t.socialFriends : socialView === 'requests' ? t.socialRequests : socialView === 'add' ? t.socialFindPeople : document.documentElement.lang.startsWith('ar') ? 'الاجتماعي' : document.documentElement.lang.startsWith('fr') ? 'Espace social' : 'Social'}</h1>
+            {socialView === 'home' && <p className="mt-1 max-w-lg text-sm font-semibold leading-6 text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'حافظ على تواصلك مع أصدقائك وواصل التقدم معاً.' : document.documentElement.lang.startsWith('fr') ? 'Restez connectés et progressez ensemble.' : 'Stay connected and make progress together.'}</p>}
+          </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><span aria-hidden="true">♧</span>{incoming.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{incoming.length}</span>}</button>
-          <button type="button" onClick={() => document.getElementById('social-find-people')?.scrollIntoView({ behavior: 'smooth', block: 'start' })} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>
+          {socialView === 'home' && <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{incoming.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{incoming.length}</span>}</button>}
+          {socialView === 'home' && <button type="button" onClick={() => setSocialView('add')} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>}
         </div>
       </header>
 
-      <section className="rounded-[24px] border-2 border-border-subtle bg-surface p-3 shadow-sm">
+      {socialView === 'home' && <section className="rounded-[24px] border-2 border-border-subtle bg-surface p-3 shadow-sm">
         <div className="flex items-center gap-3 rounded-[20px] bg-surface-subtle p-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-feather-green bg-feather-green-tint text-lg font-extrabold text-feather-green-text">{user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : (user.displayName?.slice(0,1) || 'L').toUpperCase()}</div>
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{user.displayName || 'LifeOS'}</p><p dir="ltr" className="truncate text-xs font-bold text-on-surface-muted">@{username || 'username'}</p></div>
           <span className="shrink-0 rounded-xl bg-bee-gold-tint px-2.5 py-1.5 text-xs font-extrabold text-bee-gold-text">XP {xp}</span>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => { setActiveTab('friends'); document.getElementById('social-friends')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-xs font-extrabold text-on-surface"><Users className="h-4 w-4 text-macaw-blue" />{t.socialFriends}<span className="tabular-nums">{friends.length}</span></button>
-          <button type="button" onClick={() => { setActiveTab('requests'); document.getElementById('social-friends')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-xs font-extrabold text-on-surface"><UserPlus className="h-4 w-4 text-macaw-blue" />{t.socialRequests}<span className="tabular-nums">{incoming.length}</span></button>
+          <button type="button" onClick={() => { setActiveTab('friends'); setSocialView('friends'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-xs font-extrabold text-on-surface"><Users className="h-4 w-4 text-macaw-blue" />{t.socialFriends}<span className="tabular-nums">{friends.length}</span></button>
+          <button type="button" onClick={() => { setActiveTab('requests'); setSocialView('requests'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-xs font-extrabold text-on-surface"><UserPlus className="h-4 w-4 text-macaw-blue" />{t.socialRequests}<span className="tabular-nums">{incoming.length}</span></button>
         </div>
-      </section>
+      </section>}
 
-      <section className="rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
-        <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'الأصدقاء الآن' : document.documentElement.lang.startsWith('fr') ? 'Vos amis' : 'Your friends'}</h2><button type="button" onClick={() => { setActiveTab('friends'); document.getElementById('social-friends')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="text-xs font-extrabold text-feather-green-text">{document.documentElement.lang.startsWith('ar') ? 'عرض الكل' : document.documentElement.lang.startsWith('fr') ? 'Tout voir' : 'See all'} ({friends.length})</button></div>
+      {socialView === 'home' && <section className="rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'الأصدقاء الآن' : document.documentElement.lang.startsWith('fr') ? 'Vos amis' : 'Your friends'}</h2><button type="button" onClick={() => { setActiveTab('friends'); setSocialView('friends'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="text-xs font-extrabold text-feather-green-text">{document.documentElement.lang.startsWith('ar') ? 'عرض الكل' : document.documentElement.lang.startsWith('fr') ? 'Tout voir' : 'See all'} ({friends.length})</button></div>
         {loading ? <div className="mt-3 flex gap-3 overflow-hidden">{[0,1,2,3].map(i=><div key={i} className="h-[68px] w-[62px] shrink-0 animate-pulse rounded-2xl bg-surface-subtle" />)}</div> : friends.length === 0 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialEmptyFriendsBody}</p> : <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{friends.slice(0,10).map(friend=><button key={friend.uid} type="button" onClick={()=>setProfileTarget(friend)} className="flex w-[64px] shrink-0 flex-col items-center gap-1.5"><span className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-feather-green bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{friend.photoURL?<img src={friend.photoURL} alt="" className="h-full w-full object-cover"/>:(friend.displayName?.slice(0,1)||friend.username.slice(0,1)||'?').toUpperCase()}</span><span dir="ltr" className="max-w-full truncate text-[10px] font-bold text-on-surface-muted">@{friend.username}</span></button>)}</div>}
-      </section>
+      </section>}
 
-      <section className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {socialView === 'home' && <section className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {([{tab:'activity' as HubTab,label:document.documentElement.lang.startsWith('ar')?'النشاط':document.documentElement.lang.startsWith('fr')?'Activité':'Activity',icon:'✦'},{tab:'challenges' as HubTab,label:document.documentElement.lang.startsWith('ar')?'التحديات':document.documentElement.lang.startsWith('fr')?'Défis':'Challenges',icon:'◈'},{tab:'leaderboard' as HubTab,label:document.documentElement.lang.startsWith('ar')?'لوحة الصدارة':document.documentElement.lang.startsWith('fr')?'Classement':'Leaderboard',icon:'🏆'},{tab:'notifications' as HubTab,label:document.documentElement.lang.startsWith('ar')?'الإشعارات':document.documentElement.lang.startsWith('fr')?'Notifications':'Notifications',icon:'♧'},{tab:'privacy' as HubTab,label:document.documentElement.lang.startsWith('ar')?'الخصوصية':document.documentElement.lang.startsWith('fr')?'Confidentialité':'Privacy',icon:'⌑'}]).map(item=><button key={item.tab} type="button" onClick={()=>{setHubTab(item.tab);document.getElementById('social-hub')?.scrollIntoView({behavior:'smooth',block:'start'});}} className="flex min-h-14 items-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface p-3 text-start text-xs font-extrabold text-on-surface shadow-sm"><span className="text-lg text-feather-green">{item.icon}</span><span>{item.label}</span></button>)}
       </section>
 
-      <section id="social-find-people" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
+      {socialView === 'add' && <section id="social-find-people" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-feather-green-tint text-feather-green-text"><UserRound className="h-5 w-5" /></div>
           <div className="min-w-0 flex-1"><h2 className="text-base font-extrabold text-on-surface">{t.socialYourUsername}</h2><p className="mt-0.5 text-xs font-semibold text-on-surface-muted">{t.socialUsernameHelp}</p></div>
@@ -278,9 +282,9 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
           {!searching && searchTerm.length >= 3 && results.length === 0 && <p className="rounded-2xl bg-surface-subtle px-3 py-4 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoResults}</p>}
           {searchTerm.length < 3 && <div className="flex items-center gap-2 rounded-2xl bg-surface-subtle px-3 py-3 text-xs font-semibold text-on-surface-muted"><UserPlus className="h-4 w-4 shrink-0" /> {t.socialSearchPrompt}</div>}
         </div>
-      </section>
+      </section>}
 
-      <section id="social-friends" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
+      {(socialView === 'friends' || socialView === 'requests') && <section id="social-friends" className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
         <div className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-subtle p-1" role="tablist" aria-label={`${t.socialFriends} and ${t.socialRequests}`}>
           <button ref={friendsTabRef} id="social-friends-tab" type="button" role="tab" aria-controls="social-tab-panel" aria-selected={activeTab === 'friends'} onKeyDown={(event) => handleTabKeyDown(event, 'friends')} onClick={() => setActiveTab('friends')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'friends' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialFriends} <span className="tabular-nums">({friends.length})</span></button>
           <button ref={requestsTabRef} id="social-requests-tab" type="button" role="tab" aria-controls="social-tab-panel" aria-selected={activeTab === 'requests'} onKeyDown={(event) => handleTabKeyDown(event, 'requests')} onClick={() => setActiveTab('requests')} className={`min-h-11 rounded-xl px-2 py-2 text-sm font-extrabold transition-colors ${activeTab === 'requests' ? 'bg-surface text-on-surface shadow-sm' : 'text-on-surface-muted'}`}>{t.socialRequests} <span className="tabular-nums">({requestCount})</span></button>
@@ -298,7 +302,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
         )}
       </section>
 
-      <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} /></div>
+      {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} /></div>}
 
       {profileTarget && <div className="lifeos-social-confirm fixed inset-0 z-[79] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setProfileTarget(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="social-public-profile-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl">
