@@ -274,7 +274,6 @@ export default function App() {
               permissions={app.permissions}
               reminders={app.reminders}
               cookieConsent={app.cookieConsent}
-              requestNotificationPermission={app.requestNotificationPermission}
               acceptAllCookies={app.acceptAllCookies}
               rejectOptionalCookies={app.rejectOptionalCookies}
               customizeCookies={app.customizeCookies}
