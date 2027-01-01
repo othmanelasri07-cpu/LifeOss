@@ -210,6 +210,24 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
       </div>}
     </section>}
 
+    {tab==='activity' && <section className={card}>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Flag className="h-5 w-5 text-beetle-purple"/>{t.challenges}</h2>
+        <button type="button" onClick={()=>setTab('challenges')} className="text-xs font-extrabold text-feather-green-text">{t.create}</button>
+      </div>
+      {challenges.length===0 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.noChallenges}</p> : <div className="mt-3 space-y-2">
+        {challenges.slice(0,2).map(challenge=>{const value=Number(challenge.progress?.[user.uid]||0);const percent=Math.min(100,Math.round(value/Math.max(1,challenge.target)*100));return <article key={challenge.id} className="rounded-2xl border-2 border-beetle-purple bg-beetle-purple-tint/40 p-3 dark:bg-slate-800/70 dark:border-beetle-purple/70">
+          <div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-on-surface">{challenge.title}</h3><p className="mt-1 text-[11px] font-bold text-on-surface-muted">{challenge.members.length} {t.joined} · {challenge.target} {challenge.unit}</p></div><span className="rounded-full bg-beetle-purple px-2.5 py-1 text-[10px] font-extrabold text-white">{percent}%</span></div>
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-beetle-purple" style={{width:percent+'%'}}/></div>
+          <div className="mt-2 flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-on-surface-muted">{value}/{challenge.target} {challenge.unit}</span><button type="button" onClick={()=>setTab('challenges')} className="text-[11px] font-extrabold text-beetle-purple-text">{t.details}</button></div>
+        </article>})}
+      </div>}
+    </section>}
+
+    {tab==='activity' && <section className={card}>
+      <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Trophy className="h-5 w-5 text-bee-gold"/>{t.leaderboard}</h2><button type="button" onClick={()=>setTab('leaderboard')} className="text-xs font-extrabold text-feather-green-text">{t.details}</button></div>
+      {leaderboard.length===1 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.noFriends}</p> : <div className="mt-3 space-y-2">{leaderboard.slice(0,3).map((person,index)=><div key={person.uid} className="flex items-center gap-3 rounded-2xl bg-surface-subtle p-3"><span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold ${index===0?'bg-bee-gold text-bee-gold-text':index===1?'bg-slate-300 text-slate-700':'bg-fox-orange-tint text-fox-orange-text'}`}>{index+1}</span><div className="min-w-0 flex-1"><p className="truncate text-xs font-extrabold text-on-surface">{person.displayName}</p><p dir="ltr" className="truncate text-[10px] font-semibold text-on-surface-muted">@{person.username}</p></div><strong className="text-xs font-extrabold text-on-surface tabular-nums">{person.xp} {t.xp}</strong></div>)}</div>}
+    </section>}
     {tab==='notifications' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2>
       {requests.filter((request)=>request.toUid===user.uid).length===0 && challenges.filter((challenge)=>challenge.createdBy!==user.uid).length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
