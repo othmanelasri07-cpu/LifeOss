@@ -52,7 +52,6 @@ export function SettingsScreen({
   onSignOut,
   reminders,
   cookieConsent,
-  requestNotificationPermission,
   acceptAllCookies,
   rejectOptionalCookies,
   customizeCookies,
