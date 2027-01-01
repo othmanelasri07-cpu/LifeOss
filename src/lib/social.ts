@@ -89,7 +89,8 @@ export function createSocialService(firestore: Firestore) {
       transaction.set(usernameRef, { uid, username, updatedAt: serverTimestamp() });
       transaction.set(profileRef, {
         uid, username, displayName: displayName.slice(0, 80),
-        photoURL: photoURL || '', updatedAt: serverTimestamp(),
+        photoURL: photoURL || '', visibility: 'public', allowRequests: true, xp: 0,
+        updatedAt: serverTimestamp(),
       }, { merge: true });
       transaction.set(privateRef, { username, updatedAt: new Date().toISOString() }, { merge: true });
     });
