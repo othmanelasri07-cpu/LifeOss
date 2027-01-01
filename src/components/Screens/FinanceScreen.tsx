@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Eye, EyeOff, Plus, Target, Trash2, X } from 'lucide-react';
 import type { AppState, Currency, Language, SavingsGoal } from '../../types';
 import type { Translations } from '../../i18n/translations';
-import { formatMoney, formatMonthHeading, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
+import { formatMoney, formatMonthHeading, formatPlainNumber, fromDisplayAmount, getMonthKey, getTodayIso } from '../../utils/format';
 
 interface FinanceScreenProps {
   state: AppState;
@@ -148,7 +148,7 @@ export function FinanceScreen({
                   </div>
                   <div className="min-w-0">
                     <h3 className="truncate text-sm font-extrabold text-on-surface">{goal.title}</h3>
-                    <p className="mt-1 text-xs font-semibold text-on-surface-muted tabular-nums" dir="ltr">{showBalance ? `${formatMoney(goal.saved, currency)} / ${formatMoney(goal.target, currency)}` : '••••••'}</p>
+                    <p className="mt-1 text-xs font-semibold text-on-surface-muted tabular-nums" dir="ltr">{showBalance ? `${formatPlainNumber(goal.saved, currency)} / ${formatMoney(goal.target, currency)}` : '••••••'}</p>
                   </div>
                   <div className="h-3 w-full overflow-hidden rounded-full bg-surface-subtle">
                     <div className="h-full rounded-full bg-bee-gold" style={{ width: `${percent}%` }} />
