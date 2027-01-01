@@ -49,14 +49,20 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
     await appFrame.getByLabel('Password', { exact: true }).fill(credentials.password);
     await appFrame.locator('form').getByRole('button', { name: /sign in/i }).click();
     await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
-    try {
-      await appFrame.getByRole('button', { name: /synced/i }).waitFor({ timeout: 15000 });
-    } catch {
-      const authUi = await appFrame.locator('body').innerText().catch(() => '<unavailable>');
-      throw new Error('Emulator login did not reach signed-in state. App UI: ' + authUi.slice(0, 1800) + ' | Browser console: ' + comparisonConsoleErrors.join(' || '));
+    if (width >= 360) {
+      try {
+        await appFrame.getByRole('button', { name: /synced/i }).waitFor({ timeout: 15000 });
+      } catch {
+        const authUi = await appFrame.locator('body').innerText().catch(() => '<unavailable>');
+        throw new Error('Emulator login did not reach signed-in state. App UI: ' + authUi.slice(0, 1800) + ' | Browser console: ' + comparisonConsoleErrors.join(' || '));
+      }
+    } else {
+      await appFrame.getByText(/alice_test/i).waitFor({ timeout: 15000 });
     }
     await comparison.waitForTimeout(250);
-    if (appHash === 'profile') {
+    if (width < 360) {
+      await appFrame.locator('body').evaluate((_, hash) => { window.location.hash = hash; }, appHash);
+    } else if (appHash === 'profile') {
       await appFrame.getByRole('button', { name: /synced/i }).click();
     } else if (appHash === 'settings') {
       await appFrame.getByRole('button', { name: /synced/i }).click();

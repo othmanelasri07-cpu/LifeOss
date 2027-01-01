@@ -95,14 +95,14 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
           type="button"
           onClick={onSyncClick}
           aria-label={isSynced ? t.synced : t.sync}
-          className={`liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 text-[12px] font-extrabold min-h-[44px] ${
+          className={`hidden min-[360px]:inline-flex liquid-glass-interactive items-center gap-1 px-1.5 py-1 rounded-full border-2 text-[10px] font-extrabold min-h-[44px] ${
             isSynced
               ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text hover:bg-feather-green-tint/80'
               : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text hover:bg-macaw-blue-tint/80'
           }`}
         >
           {isSynced ? <CloudCheck className="w-4 h-4 shrink-0" /> : <CloudUpload className="w-4 h-4 shrink-0" />}
-          <span className="hidden min-[380px]:inline">{isSynced ? t.synced : t.sync}</span>
+          <span className="inline whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
         </button>
       </div>
     </header>
@@ -179,7 +179,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
                 {item.icon}
               </span>
-              <span className={`${isRtl ? 'text-[10px] tracking-[-0.02em]' : 'text-[11px]'} max-w-full leading-none whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`text-[9px] leading-[10px] text-center max-w-full whitespace-normal break-words px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
             </button>
