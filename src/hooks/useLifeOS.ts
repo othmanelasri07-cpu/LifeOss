@@ -20,6 +20,8 @@ import type {
 import { getLocaleTranslations } from '../i18n/dictionaries';
 import type { Translations } from '../i18n/translations';
 import { exportDataToCsv, getTodayIso } from '../utils/format';
+import { recordLifeOSActivity } from '../lib/activity';
+import { registerPushNotifications, unregisterPushNotifications } from '../lib/push';
 
 const STORAGE_KEY = 'lifeos_app_state_v1';
 const REMINDERS_KEY = 'lifeos_reminders_v1';
@@ -474,6 +476,26 @@ export function useLifeOS() {
     }, 2800);
   }, []);
 
+  useEffect(() => {
+    if (!user || !state.settings.pushNotifications || permissions.notifications !== 'granted') return;
+    let disposed = false;
+    let unsubscribe: (() => void) | undefined;
+    void registerPushNotifications(user.uid, (payload) => {
+      if (disposed) return;
+      const message = payload.data?.title || payload.notification?.title || 'New LifeOS notification';
+      showToast(message, 'blue');
+    }).then((result) => {
+      if (disposed) result.unsubscribe();
+      else unsubscribe = result.unsubscribe;
+    }).catch((error: unknown) => {
+      if (!disposed) showToast(error instanceof Error ? error.message : 'Could not enable push notifications.', 'red');
+    });
+    return () => {
+      disposed = true;
+      unsubscribe?.();
+    };
+  }, [user?.uid, state.settings.pushNotifications, permissions.notifications, showToast]);
+
   const addXp = useCallback((amount: number) => {
     setState((prev) => {
       const todayIndex = (new Date().getDay() + 6) % 7;
@@ -502,10 +524,11 @@ export function useLifeOS() {
         ...prev,
         transactions: [newTx, ...prev.transactions],
       }));
+      void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'transaction_added');
       addXp(10);
       showToast(safeT.txAddedToast || 'Transaction added (+10 XP)', 'green');
     },
-    [addXp, showToast, safeT.txAddedToast],
+    [addXp, showToast, safeT.txAddedToast, user?.uid],
   );
 
   const deleteTransaction = useCallback(
@@ -531,10 +554,11 @@ export function useLifeOS() {
         ...prev,
         goals: [newGoal, ...prev.goals],
       }));
+      void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'goal_created');
       addXp(10);
       showToast(safeT.addGoal || 'Goal added', 'gold');
     },
-    [addXp, showToast, safeT.addGoal],
+    [addXp, showToast, safeT.addGoal, user?.uid],
   );
 
   const topUpGoal = useCallback(
@@ -545,6 +569,7 @@ export function useLifeOS() {
           g.id === id ? { ...g, saved: g.saved + amount, updatedAt: Date.now() } : g,
         ),
       }));
+      void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'goal_progress');
       addXp(15);
       const msg =
         typeof safeT.goalToppedUpToast === 'function'
@@ -552,7 +577,7 @@ export function useLifeOS() {
           : `+${amount} saved!`;
       showToast(msg, 'gold');
     },
-    [addXp, showToast, safeT],
+    [addXp, showToast, safeT, user?.uid],
   );
 
   const addTask = useCallback(
@@ -567,14 +592,17 @@ export function useLifeOS() {
         ...prev,
         tasks: [newTask, ...prev.tasks],
       }));
+      void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'task_created');
       addXp(5);
       showToast(safeT.taskAddedToast || 'Task added (+5 XP)', 'blue');
     },
-    [addXp, showToast, safeT.taskAddedToast],
+    [addXp, showToast, safeT.taskAddedToast, user?.uid],
   );
 
   const toggleTask = useCallback(
     (id: string) => {
+      const task = stateRef.current.tasks.find((item) => item.id === id);
+      if (task) void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, task.completed ? 'task_reopened' : 'task_completed');
       setState((prev) => ({
         ...prev,
         tasks: prev.tasks.map((tItem) =>
@@ -583,7 +611,7 @@ export function useLifeOS() {
       }));
       addXp(5);
     },
-    [addXp],
+    [addXp, user?.uid],
   );
 
   const deleteTask = useCallback(
@@ -611,14 +639,17 @@ export function useLifeOS() {
         ...prev,
         habits: [newHabit, ...prev.habits],
       }));
+      void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'habit_created');
       addXp(10);
       showToast(safeT.habitAddedToast || 'Habit added (+10 XP)', 'purple');
     },
-    [addXp, showToast, safeT.habitAddedToast],
+    [addXp, showToast, safeT.habitAddedToast, user?.uid],
   );
 
   const toggleHabitDate = useCallback(
     (id: string, dateIso: string) => {
+      const habit = stateRef.current.habits.find((item) => item.id === id);
+      if (habit && !habit.completedDates.includes(dateIso)) void recordLifeOSActivity(user?.uid, stateRef.current.profile.username, 'habit_completed');
       setState((prev) => ({
         ...prev,
         habits: prev.habits.map((h) => {
@@ -633,7 +664,7 @@ export function useLifeOS() {
       }));
       addXp(10);
     },
-    [addXp],
+    [addXp, user?.uid],
   );
 
   const deleteHabit = useCallback(
@@ -829,7 +860,8 @@ export function useLifeOS() {
   const togglePushNotification = useCallback((enabled: boolean) => {
     updateSettings({ pushNotifications: enabled });
     if (enabled && permissions.notifications === 'default') void requestNotificationPermission();
-  }, [updateSettings, permissions.notifications, requestNotificationPermission]);
+    if (!enabled && user) void unregisterPushNotifications(user.uid).catch(() => undefined);
+  }, [updateSettings, permissions.notifications, requestNotificationPermission, user?.uid]);
 
   const toggleReminder = useCallback((id: string, enabled: boolean) => {
     setReminders((prev) => prev.map((item) => item.id === id ? { ...item, enabled } : item));
@@ -903,6 +935,7 @@ export function useLifeOS() {
   }, [showToast, safeT.dataResetToast]);
 
   const signOutUser = useCallback(async () => {
+    if (user) await unregisterPushNotifications(user.uid).catch(() => undefined);
     try { if (auth) await firebaseSignOut(auth); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Sign out failed.'); }
     guestSessionRef.current = false;
     try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
@@ -910,7 +943,7 @@ export function useLifeOS() {
     setGuestActive(false);
     setShowMergePrompt(false);
     showToast(safeT.logout || 'Signed out', 'blue');
-  }, [showToast, safeT.logout]);
+  }, [showToast, safeT.logout, user?.uid]);
 
   const continueAsGuest = enterGuestSession;
 
