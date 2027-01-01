@@ -399,6 +399,7 @@ export function useLifeOS() {
           batch.set(userRef, {
             displayName: user.displayName || '',
             username: state.profile.username,
+            photoURL: user.photoURL || '',
             birthday: state.profile.birthday,
             onboardingCompleted: state.profile.onboardingCompleted,
             email: user.email || '',
