@@ -48,6 +48,7 @@ async function run() {
   const alice = await createClient('alice');
   const bob = await createClient('bob');
   const charlie = await createClient('charlie');
+  const dave = await createClient('dave');
   await Promise.all([
     createPublicProfile(alice, 'alice_test'),
     createPublicProfile(bob, 'bob_test'),
