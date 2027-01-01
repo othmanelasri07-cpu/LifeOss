@@ -5,6 +5,7 @@ import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
 import { SocialState } from '../SocialState';
 import {
+  blockSocialUser,
   cancelFriendRequest,
   claimUsername,
   getFriendRequests,
@@ -155,6 +156,19 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
       await removeFriend(user.uid, removeTarget.uid);
       onShowToast(t.socialFriendRemoved, 'blue');
       setRemoveTarget(null);
+      await refresh();
+    } catch (error) {
+      onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
+    } finally { setBusy(false); }
+  };
+
+  const blockProfile = async () => {
+    if (!user || !profileTarget || profileTarget.uid === user.uid) return;
+    setBusy(true);
+    try {
+      await blockSocialUser(user.uid, profileTarget);
+      setProfileTarget(null);
+      onShowToast(document.documentElement.lang.startsWith('ar') ? 'تم حظر المستخدم.' : document.documentElement.lang.startsWith('fr') ? 'Utilisateur bloqué.' : 'User blocked.', 'green');
       await refresh();
     } catch (error) {
       onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
@@ -316,6 +330,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
             <button type="button" onClick={() => setProfileTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.close}</button>
             {friends.some(friend=>friend.uid===profileTarget.uid) ? <span className="flex min-h-12 items-center justify-center rounded-2xl bg-feather-green-tint px-3 text-sm font-extrabold text-feather-green-text">{t.socialFriends}</span> : outgoing.some(request=>request.toUid===profileTarget.uid) ? <span className="flex min-h-12 items-center justify-center rounded-2xl bg-bee-gold-tint px-3 text-sm font-extrabold text-bee-gold-text">{t.socialRequests}</span> : <button type="button" disabled={busy} onClick={() => void sendRequest(profileTarget)} className="min-h-12 rounded-2xl bg-feather-green px-3 text-sm font-extrabold text-white disabled:opacity-50">{t.socialAdd}</button>}
           </div>
+          <button type="button" disabled={busy} onClick={() => void blockProfile()} className="mt-3 min-h-11 w-full rounded-2xl border-2 border-cardinal-red/40 bg-cardinal-red-tint/30 px-3 text-sm font-extrabold text-cardinal-red-text disabled:opacity-50">{document.documentElement.lang.startsWith('ar') ? 'حظر المستخدم' : document.documentElement.lang.startsWith('fr') ? 'Bloquer cet utilisateur' : 'Block user'}</button>
         </section>
       </div>}
       {removeTarget && <div className="lifeos-social-confirm fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) setRemoveTarget(null); }}><section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remove-friend-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-cardinal-red/10 text-cardinal-red-text"><Users className="h-5 w-5" /></div><h2 id="remove-friend-title" className="mt-3 text-center text-lg font-extrabold text-on-surface">{t.socialRemoveTitle}</h2><p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">{t.socialRemoveBody}</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={() => setRemoveTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialKeepFriend}</button><button type="button" disabled={busy} onClick={() => void confirmRemove()} className="min-h-12 rounded-2xl bg-cardinal-red px-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialRemoving : t.socialRemove}</button></div></section></div>}
