@@ -416,7 +416,6 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
       <label className="mt-2 flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="checkbox" checked={showStats} onChange={e=>setShowStats(e.target.checked)}/>{t.showStats}</label>
       <label className="mt-2 flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="checkbox" checked={allowChallenges} onChange={e=>setAllowChallenges(e.target.checked)}/>{t.allowChallenges}</label>
       <button type="button" disabled={saving} onClick={()=>void savePrivacy()} className="mt-3 min-h-12 w-full rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white">{t.savePrivacy}</button>
-      <button type="button" onClick={()=>setTab('blocked')} className="mt-4 flex min-h-11 w-full items-center justify-between rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface"><span className="flex items-center gap-2"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/>{t.blocked}</span><span className="tabular-nums">{blocked.length} ›</span></button>
     </section>}
   </section>;
 }

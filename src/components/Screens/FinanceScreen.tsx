@@ -172,7 +172,7 @@ export function FinanceScreen({
       <section className="lifeos-finance-panel rounded-[22px] border-2 border-border-subtle bg-white p-4 space-y-3 dark:bg-slate-800">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-[17px] font-extrabold text-on-surface">{t.spending}</h2>
-          <button type="button" onClick={onOpenAddTransaction} className="inline-flex items-center gap-1 rounded-full bg-feather-green px-3 py-2 text-xs font-extrabold text-white"><Plus className="h-4 w-4" />{t.addTransaction.replace(/^\+\s*/, '')}</button>
+          
         </div>
         {Object.entries(categoryTotals).length === 0 ? <p className="text-sm text-on-surface-muted">{t.noTransactionsYet}</p> : Object.entries(categoryTotals).map(([category, total]) => (
           <div key={category} className="flex items-center justify-between text-sm"><span className="font-semibold text-on-surface">{categoryLabels[category] || category}</span><span className="font-extrabold tabular-nums text-on-surface" dir="ltr">{showBalance ? formatMoney(total, currency) : '••••••'}</span></div>
