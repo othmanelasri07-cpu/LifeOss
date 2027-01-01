@@ -92,6 +92,17 @@ Run in GitHub Actions on the repair branch:
 - Source ZIP packaging uses `git archive`, so the ZIP contains tracked project files only and excludes `node_modules` and `dist`.
 - Patch generation uses `git diff --binary 68c683a...HEAD`. CI checkout is configured with `fetch-depth: 0` because the first packaging attempt correctly exposed that the default shallow checkout did not contain the review baseline. The full-history fix is now in the workflow.
 
+## Step 5 — Firebase integration and final QA hardening (in progress)
+
+- Added an explicit emulator-only switch in `src/lib/firebase.ts`. When `LIFEOS_USE_FIREBASE_EMULATORS=true` is set in Node tests (or `VITE_USE_FIREBASE_EMULATORS=true` in a local Vite environment), the shared Firebase singleton uses the `demo-lifeos` project ID and connects Auth and Firestore to local emulators. Production configuration remains the default when the flag is absent.
+- Updated the authenticated emulator workflow to set the emulator-only switch. The integration test asserts that the shared Firebase singleton uses `demo-lifeos`, preventing this test path from initializing the production project.
+- Reserved usernames are now enforced in Firestore Rules, not only in `validateUsername`. The server rules reject the reserved set on public profile writes and username reservation creates/updates. An emulator test attempts a paired raw write for `lifeos` and expects permission-denied.
+- Expanded the real-service emulator suite to cover owner create/read and cross-user read/write denial for transactions, goals, tasks, and habits, plus rejection of invalid transaction data.
+- Fixed the Arabic Friends bottom-navigation label at narrow mobile widths by using a smaller RTL label size and allowing the grid item to shrink.
+- The existing application already uses Firebase Auth state observation and Firestore realtime listeners for the private user document and transactions, goals, tasks, and habits. The current implementation does not configure persistent IndexedDB cache, so full offline persistence remains unverified/not implemented by this step.
+- The current branch has no Challenges or Leaderboard screen, route, data model, or service. No challenge collections/rules were invented without an existing UI/data contract; that part of the original Step 5 scope remains blocked until the feature contract exists.
+- Validation for these latest Step 5 changes is running in GitHub Actions. No production Firebase operation or deployment was performed.
+
 ## Remaining review limits
 
 - Username search is no longer available for one- or two-character prefixes, but public-profile search is still an enumerable public directory for signed-in users; there is no server-enforced search-query rate limit.
