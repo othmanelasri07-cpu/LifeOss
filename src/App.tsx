@@ -243,6 +243,8 @@ export default function App() {
               xp={app.state.stats.xp}
               streak={app.state.stats.streak}
               weeklyXp={app.state.stats.weeklyXp}
+              isDark={app.state.settings.theme === 'dark'}
+              onToggleTheme={() => app.updateSettings({ theme: app.state.settings.theme === 'dark' ? 'light' : 'dark' })}
               onUsernameUpdated={(username) => app.updateProfile({ username })}
               onShowToast={app.showToast}
               t={app.t}

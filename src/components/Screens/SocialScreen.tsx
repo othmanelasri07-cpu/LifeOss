@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Bell, Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck, Sun, Moon } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { SocialHubPanel, type HubTab } from './SocialHubPanel';
@@ -33,12 +33,14 @@ interface SocialScreenProps {
   xp: number;
   streak: number;
   weeklyXp: number[];
+  isDark: boolean;
+  onToggleTheme: () => void;
   onUsernameUpdated: (username: string) => void;
   onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
   t: Translations;
 }
 
-export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
+export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp, isDark, onToggleTheme, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
   const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
   const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
@@ -250,6 +252,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
+          {socialView === 'home' && <button type="button" onClick={onToggleTheme} aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm">{isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>}
           {socialView === 'home' && <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
           {socialView === 'home' && <button type="button" onClick={() => setSocialView('add')} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>}
         </div>
