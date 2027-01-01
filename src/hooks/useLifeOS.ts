@@ -684,7 +684,10 @@ export function useLifeOS() {
       ...prev,
       settings: { ...prev.settings, ...patch },
     }));
-  }, []);
+    if (patch.pushNotifications === false && user) {
+      void unregisterPushNotifications(user.uid).catch(() => undefined);
+    }
+  }, [user?.uid]);
 
   const updateProfile = useCallback((patch: Partial<AppState['profile']>) => {
     setState((prev) => ({
@@ -860,8 +863,7 @@ export function useLifeOS() {
   const togglePushNotification = useCallback((enabled: boolean) => {
     updateSettings({ pushNotifications: enabled });
     if (enabled && permissions.notifications === 'default') void requestNotificationPermission();
-    if (!enabled && user) void unregisterPushNotifications(user.uid).catch(() => undefined);
-  }, [updateSettings, permissions.notifications, requestNotificationPermission, user?.uid]);
+  }, [updateSettings, permissions.notifications, requestNotificationPermission]);
 
   const toggleReminder = useCallback((id: string, enabled: boolean) => {
     setReminders((prev) => prev.map((item) => item.id === id ? { ...item, enabled } : item));
