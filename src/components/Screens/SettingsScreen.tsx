@@ -167,11 +167,11 @@ export function SettingsScreen({
               <div className="w-12 h-12 rounded-full bg-macaw-blue-fill text-white flex items-center justify-center shrink-0">
                 <User className="w-6 h-6" />
               </div>
-              <div className="text-start min-w-0">
-                <p className="text-[16px] font-extrabold text-on-surface whitespace-normal break-words">
+              <div className="min-w-0 flex-1 text-start">
+                <p className="truncate text-[16px] font-extrabold text-on-surface" title={(user && (user.displayName || user.email)) || undefined}>
                   {user ? user.displayName || user.email : language === 'ar' ? 'وضع الضيف' : language === 'fr' ? 'Mode invité' : 'Guest Mode'}
                 </p>
-                <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
+                <p className="truncate text-[12px] font-semibold text-on-surface-muted" dir="ltr" title={(user && user.email) || undefined}>
                   {user ? user.email : language === 'ar' ? 'سجّل الدخول للمزامنة عبر أجهزتك' : language === 'fr' ? 'Connectez-vous pour synchroniser sur tous vos appareils' : 'Sign in to sync across devices'}
                 </p>
               </div>
@@ -194,6 +194,31 @@ export function SettingsScreen({
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => setSocialOpen(true)}
+            className="tactile-btn flex w-full items-center justify-between gap-3 rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/45 p-4 text-start"
+          >
+            <span className="flex min-w-0 items-center gap-3">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-fill text-white">
+                {user?.photoURL ? (
+                  <img src={user.photoURL} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-6 w-6" aria-hidden="true" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1 text-start">
+                <span className="block truncate text-[16px] font-extrabold text-on-surface">
+                  {user ? (username ? `@${username}` : t.socialYourUsername) : t.socialSettingsSection}
+                </span>
+                <span className="block truncate text-[12px] font-semibold text-on-surface-muted">
+                  {user ? t.socialSettingsSection : t.socialSettingsLockedTitle}
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-on-surface-muted rtl:rotate-180" aria-hidden="true" />
+          </button>
         </section>
 
 
@@ -434,25 +459,6 @@ export function SettingsScreen({
             </div>
           </div>
         </details>
-        {/* Social settings opens as its own page */}
-        <section className="space-y-2">
-          <button
-            type="button"
-            onClick={() => setSocialOpen(true)}
-            className="tactile-btn flex w-full items-center gap-3 rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface p-3.5 text-start min-h-[60px]"
-          >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text">
-              <User className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[14px] font-extrabold text-on-surface">{t.socialSettingsSection}</span>
-              <span className="block text-[12px] font-semibold text-on-surface-muted">
-                {user ? username || t.socialYourUsername : t.socialSettingsLockedTitle}
-              </span>
-            </span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-on-surface-muted rtl:rotate-180" aria-hidden="true" />
-          </button>
-        </section>
       </div>
 
       {/* Confirm Reset Modal */}
