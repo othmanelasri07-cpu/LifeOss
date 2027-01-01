@@ -51,7 +51,7 @@
     min-height: 100dvh;
     color: #3c3c3c;
     background-color: var(--life-app-surface);
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   html.dark body {
@@ -1555,11 +1555,11 @@ html.lifeos-scrolled .lifeos-mobile-topbar {
   padding-bottom: 6px;
 }
 
+/* The title must never be caught mid-morph under the bar: the size change is
+   instant, so by the time the block reaches the header it is already the
+   collapsed size and simply scrolls beneath it like any other content. */
 main h1 {
-  transition:
-    font-size var(--life-dur-move) var(--life-ease),
-    line-height var(--life-dur-move) var(--life-ease),
-    letter-spacing var(--life-dur-move) var(--life-ease);
+  transition: none;
 }
 
 html.lifeos-scrolled main h1 {
@@ -1571,8 +1571,7 @@ html.lifeos-scrolled main h1 {
 @media (prefers-reduced-motion: reduce) {
   .lifeos-nav-pill,
   .lifeos-nav-icon,
-  .lifeos-mobile-topbar,
-  main h1 {
+  .lifeos-mobile-topbar {
     transition: none;
   }
 }

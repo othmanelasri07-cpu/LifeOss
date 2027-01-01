@@ -133,7 +133,7 @@ export default function App() {
     if (!showChrome) return;
     const apply = () => {
       const y = window.scrollY || document.documentElement.scrollTop || 0;
-      document.documentElement.classList.toggle('lifeos-scrolled', y > 24);
+      document.documentElement.classList.toggle('lifeos-scrolled', y > 4);
     };
     apply();
     window.addEventListener('scroll', apply, { passive: true });
