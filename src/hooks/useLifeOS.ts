@@ -167,6 +167,7 @@ export function useLifeOS() {
   // Keep a deliberate local theme choice until Firestore confirms that exact value.
   const localThemeOverrideRef = useRef<ThemeMode | null>(null);
   const lastSyncedStateRef = useRef<{ uid: string; state: AppState } | null>(null);
+  const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
   const stateRef = useRef(state);
   useEffect(() => { stateRef.current = state; }, [state]);
   const [permissions, setPermissions] = useState<PermissionManagement>(() => {
@@ -387,7 +388,7 @@ export function useLifeOS() {
     const firestore = db;
     if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current) return;
     const timer = window.setTimeout(() => {
-      void (async () => {
+      syncQueueRef.current = syncQueueRef.current.then(async () => {
         try {
           const previous = lastSyncedStateRef.current?.uid === user.uid
             ? lastSyncedStateRef.current.state
@@ -444,9 +445,14 @@ export function useLifeOS() {
             weeklyXp: previous.stats.weeklyXp,
             guestBannerDismissed: previous.stats.guestBannerDismissed === true,
           } : null;
-          if (!previous || JSON.stringify(userPayload) !== JSON.stringify(previousUserPayload)) {
+          const userPatch = previousUserPayload
+            ? Object.fromEntries(Object.entries(userPayload).filter(([key, value]) =>
+                JSON.stringify(value) !== JSON.stringify(previousUserPayload[key as keyof typeof previousUserPayload]),
+              ))
+            : userPayload;
+          if (Object.keys(userPatch).length > 0) {
             batch.set(doc(firestore, 'users', user.uid), {
-              ...userPayload,
+              ...userPatch,
               updatedAt: serverTimestamp(),
             }, { merge: true });
             hasWrites = true;
@@ -473,9 +479,14 @@ export function useLifeOS() {
                   weeklyXp: previous.stats.weeklyXp.map((value) => Math.max(0, Math.floor(value))),
                 }
               : null;
-            if (!previous || JSON.stringify(publicPayload) !== JSON.stringify(previousPublicPayload)) {
+            const publicPatch = previousPublicPayload
+              ? Object.fromEntries(Object.entries(publicPayload).filter(([key, value]) =>
+                  JSON.stringify(value) !== JSON.stringify(previousPublicPayload[key as keyof typeof previousPublicPayload]),
+                ))
+              : publicPayload;
+            if (Object.keys(publicPatch).length > 0) {
               batch.set(doc(firestore, 'publicProfiles', user.uid), {
-                ...publicPayload,
+                ...publicPatch,
                 lastActive: serverTimestamp(),
                 updatedAt: serverTimestamp(),
               }, { merge: true });
@@ -514,7 +525,7 @@ export function useLifeOS() {
         } catch (error) {
           setAuthError(error instanceof Error ? error.message : 'Cloud sync failed.');
         }
-      })();
+      });
     }, 350);
     return () => window.clearTimeout(timer);
   }, [state, user, profileReady, showMergePrompt]);
