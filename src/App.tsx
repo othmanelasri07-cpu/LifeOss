@@ -15,6 +15,7 @@ const SocialScreen = lazy(() => import('./components/Screens/SocialScreen').then
 const SettingsScreen = lazy(() => import('./components/Screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
 const AuthScreen = lazy(() => import('./components/Screens/AuthScreen').then((m) => ({ default: m.AuthScreen })));
 const OnboardingWalkthrough = lazy(() => import('./components/Screens/OnboardingWalkthrough').then((m) => ({ default: m.OnboardingWalkthrough })));
+const TutorialScreen = lazy(() => import('./components/Screens/TutorialScreen').then((m) => ({ default: m.TutorialScreen })));
 
 const TOAST_TONES = {
   green: 'bg-feather-green border-feather-green-edge text-white',
@@ -68,6 +69,10 @@ export default function App() {
     if (screen === 'auth' && !app.user) return;
     if (!app.onboarded) {
       if (screen !== 'onboarding') setScreen('onboarding');
+      return;
+    }
+    if (app.user && !app.state.profile.tutorialCompleted) {
+      if (screen !== 'tutorial') setScreen('tutorial');
       return;
     }
     if (screen === 'auth' || screen === 'onboarding' || screen === 'tutorial') {
@@ -320,7 +325,19 @@ export default function App() {
                 app.updateProfileInfo({
                   monthlyBudget: monthlyBudgetMad,
                   onboardingCompleted: true,
+                  tutorialCompleted: !identity,
                 });
+                navigate(identity ? 'tutorial' : 'today');
+              }}
+            />
+          )}
+
+          {screen === 'tutorial' && (
+            <TutorialScreen
+              lang={app.lang}
+              username={app.state.profile.username}
+              onFinish={() => {
+                app.updateProfileInfo({ tutorialCompleted: true });
                 navigate('today');
               }}
             />
