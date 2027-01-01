@@ -50,7 +50,6 @@ export function SettingsScreen({
   onExportCsv,
   onResetLocalData,
   onSignOut,
-  permissions,
   reminders,
   cookieConsent,
   requestNotificationPermission,
