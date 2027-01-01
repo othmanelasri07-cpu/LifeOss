@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent a
 import { Check, Clock3, Search, UserPlus, Users, X, UserRound, ShieldCheck } from 'lucide-react';
 import type { AuthUserInfo, Screen } from '../../types';
 import type { Translations } from '../../i18n/translations';
+import { SocialHubPanel } from './SocialHubPanel';
 import {
   cancelFriendRequest,
   claimUsername,
@@ -21,12 +22,13 @@ interface SocialScreenProps {
   user: AuthUserInfo | null;
   onNavigate: (screen: Screen) => void;
   username: string;
+  xp: number;
   onUsernameUpdated: (username: string) => void;
   onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
   t: Translations;
 }
 
-export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
+export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
   const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
   const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
@@ -270,6 +272,8 @@ export function SocialScreen({ user, onNavigate, username, onUsernameUpdated, on
           </div>
         )}
       </section>
+
+      <SocialHubPanel user={user} username={username} xp={xp} friends={friends} onShowToast={onShowToast} />
 
       {removeTarget && <div className="lifeos-social-confirm fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) setRemoveTarget(null); }}><section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remove-friend-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-cardinal-red/10 text-cardinal-red-text"><Users className="h-5 w-5" /></div><h2 id="remove-friend-title" className="mt-3 text-center text-lg font-extrabold text-on-surface">{t.socialRemoveTitle}</h2><p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">{t.socialRemoveBody}</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={() => setRemoveTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialKeepFriend}</button><button type="button" disabled={busy} onClick={() => void confirmRemove()} className="min-h-12 rounded-2xl bg-cardinal-red px-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialRemoving : t.socialRemove}</button></div></section></div>}
     </section>
