@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
-import type { FriendRequest, SocialProfile } from '../../lib/social';
+import type { SocialProfile } from '../../lib/social';
 import { db } from '../../lib/firebase';
 
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
