@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { FriendRequest, SocialProfile } from '../../lib/social';
@@ -9,6 +9,13 @@ type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'pro
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
+type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; createdAt?: unknown };
+type NotificationItem = { id: string; title: string; body: string; read: boolean; createdAt?: unknown; data?: Record<string, string> };
+const timestampMs = (value: unknown) => {
+  if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
+  if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
+  return typeof value === 'number' ? value : 0;
+};
 type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; requests: FriendRequest[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
 
 const copy = {
@@ -36,6 +43,8 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
   const [comments, setComments] = useState<ChallengeComment[]>([]);
   const [commentDraft, setCommentDraft] = useState('');
   const [commentsLoading, setCommentsLoading] = useState(false);
+  const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
+  const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
     if (!db) return;
@@ -55,6 +64,34 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
       if(data?.visibility==='friends'||data?.visibility==='private'||data?.visibility==='public') setVisibility(data.visibility);
       if(typeof data?.allowRequests==='boolean') setAllowRequests(data.allowRequests);
     }).catch(() => onShowToast(t.error,'red'));
+  }, [user.uid]);
+
+  // Subscribe to this user's and their friends' privacy-safe LifeOS activity.
+  useEffect(() => {
+    if (!db) return;
+    const owners = [user.uid, ...friends.slice(0, 20).map((friend) => friend.uid)];
+    const unsubscribers = owners.map((ownerUid) => onSnapshot(
+      query(collection(db!, 'users', ownerUid, 'activityEvents'), orderBy('createdAt', 'desc'), limit(15)),
+      (snapshot) => {
+        const items = snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as ActivityItem));
+        setActivityEvents((previous) => [
+          ...previous.filter((item) => item.ownerUid !== ownerUid),
+          ...items,
+        ].sort((a, b) => timestampMs(b.createdAt) - timestampMs(a.createdAt)).slice(0, 60));
+      },
+      () => undefined,
+    ));
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, [user.uid, friends.map((friend) => friend.uid).join('|')]);
+
+  // Notifications are server-created by Cloud Functions and remain private to this account.
+  useEffect(() => {
+    if (!db) return;
+    return onSnapshot(
+      query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(30)),
+      (snapshot) => setNotificationItems(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as NotificationItem))),
+      () => onShowToast(t.error, 'red'),
+    );
   }, [user.uid]);
 
   useEffect(() => {
@@ -161,18 +198,33 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
     {tab==='activity' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Activity className="h-5 w-5 text-feather-green"/>{t.recent}</h2>
-      {challenges.length===0 && requests.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
-        {requests.map(r=><article key={r.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{r.fromUid===user.uid?r.toUsername:r.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.friendRequest} · {r.status==='pending'?t.pending:r.status}</p></article>)}
-        {challenges.slice(0,10).map(c=><article key={c.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{c.createdByName} · {c.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></article>)}
+      {activityEvents.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+        {activityEvents.map((item) => {
+          const labels: Record<string,string> = {
+            transaction_added: lang==='ar'?'حدّث نشاطه المالي':lang==='fr'?'a mis à jour son activité financière':'updated finance activity',
+            goal_created: lang==='ar'?'أنشأ هدف ادخار':lang==='fr'?'a créé un objectif d’épargne':'created a savings goal',
+            goal_progress: lang==='ar'?'أضاف إلى هدف ادخار':lang==='fr'?'a ajouté à un objectif':'added to a savings goal',
+            task_created: lang==='ar'?'أضاف مهمة':lang==='fr'?'a ajouté une tâche':'added a task',
+            task_completed: lang==='ar'?'أكمل مهمة':lang==='fr'?'a terminé une tâche':'completed a task',
+            task_reopened: lang==='ar'?'أعاد فتح مهمة':lang==='fr'?'a rouvert une tâche':'reopened a task',
+            habit_created: lang==='ar'?'أنشأ عادة':lang==='fr'?'a créé une habitude':'created a habit',
+            habit_completed: lang==='ar'?'أكمل عادة':lang==='fr'?'a terminé une habitude':'completed a habit',
+          };
+          const date = timestampMs(item.createdAt) ? new Date(timestampMs(item.createdAt)).toLocaleString(lang==='ar'?'ar':lang==='fr'?'fr':'en',{dateStyle:'medium',timeStyle:'short'}) : '';
+          return <article key={item.ownerUid+'_'+item.id} className="flex items-start gap-3 rounded-2xl bg-surface-subtle p-3">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green"><Activity className="h-4 w-4"/></span>
+            <div className="min-w-0 flex-1"><p className="text-sm font-extrabold text-on-surface">@{item.actorName}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{labels[item.type] || item.title}</p>{date&&<time className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{date}</time>}</div>
+          </article>;
+        })}
       </div>}
-      <div className="mt-4 flex items-center gap-2 rounded-2xl bg-macaw-blue-tint p-3 text-xs font-bold text-macaw-blue-text"><Bell className="h-4 w-4"/>{t.challenges}: {challenges.length}</div>
     </section>}
 
     {tab==='notifications' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2>
-      {requests.length===0 && challenges.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
-        {requests.filter(r=>r.toUid===user.uid).map(r=><article key={r.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{r.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">Friend request · Pending</p></article>)}
-        {challenges.slice(0,8).map(ch=><article key={ch.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{ch.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.challenge} · {ch.members.length} {t.joined}</p></article>)}
+      {notificationItems.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+        {notificationItems.map((item)=><article key={item.id} className={`rounded-2xl p-3 ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint'}`}>
+          <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="text-sm font-extrabold text-on-surface">{item.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{item.body}</p></div>{!item.read&&<button type="button" onClick={()=>void updateDoc(doc(db!,'users',user.uid,'notifications',item.id),{read:true})} className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-extrabold text-macaw-blue-text">Mark read</button>}</div>
+        </article>)}
       </div>}
     </section>}
 
