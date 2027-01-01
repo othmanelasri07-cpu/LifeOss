@@ -275,13 +275,16 @@
     /* A little air above the bar; on a notched phone the inset wins instead of
        stacking, so the extra space never doubles up. */
     padding-top: max(18px, env(safe-area-inset-top));
-    background: #ffffff;
+    /* Frosted: the page keeps showing through, softly blurred. */
+    background: rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
     border-bottom-color: rgba(228, 231, 229, 0.9);
     box-shadow: 0 4px 18px rgba(15, 25, 30, 0.045);
   }
 
   html.dark .lifeos-mobile-topbar {
-    background: #131f24;
+    background: rgba(19, 31, 36, 0.75);
     border-bottom-color: rgba(42, 61, 69, 0.8);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
   }

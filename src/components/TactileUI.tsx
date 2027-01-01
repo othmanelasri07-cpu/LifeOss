@@ -59,7 +59,7 @@ interface TopBarProps {
 export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick, onProfileClick }: TopBarProps) {
   const animatedXp = useAnimatedNumber(dailyXp);
   return (
-    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white dark:bg-[#131F24] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
+    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white/75 dark:bg-[#131F24]/75 backdrop-blur-md backdrop-saturate-150 border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
       <button
         type="button"
         onClick={onBrandClick}
