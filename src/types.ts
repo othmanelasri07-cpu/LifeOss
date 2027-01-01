@@ -3,7 +3,7 @@ export type Currency = 'MAD' | 'EUR' | 'USD';
 export type TimeFormat = '24h' | '12h';
 export type ThemeMode = 'light' | 'dark';
 export type Screen = 'today' | 'finance' | 'plans' | 'habits' | 'social' | 'profile' | 'settings' | 'auth' | 'onboarding' | 'tutorial';
-export type QuickAddTab = 'transaction' | 'task' | 'habit';
+export type QuickAddTab = 'transaction' | 'task' | 'habit' | 'goal';
 
 export type TransactionType = 'expense' | 'income';
 export type TransactionCategory = 'food' | 'transport' | 'bills' | 'shopping' | 'health' | 'income' | 'other';
