@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, updateProfile as updateFirebaseProfile } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import type {
   AppState,
@@ -367,6 +367,20 @@ export function useLifeOS() {
       unsubscribeHabits();
     };
   }, [user?.uid, profileReady, showMergePrompt]);
+
+  // Keep the public leaderboard XP current without exposing private user documents.
+  useEffect(() => {
+    const firestore = db;
+    if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current || !state.profile.username) return;
+    const publicProfileRef = doc(firestore, 'publicProfiles', user.uid);
+    void getDoc(publicProfileRef).then((snapshot) => {
+      if (!snapshot.exists()) return;
+      return updateDoc(publicProfileRef, {
+        xp: Math.max(0, Math.floor(state.stats.xp)),
+        updatedAt: serverTimestamp(),
+      });
+    }).catch(() => undefined);
+  }, [user?.uid, profileReady, state.profile.username, state.stats.xp]);
 
   // Keep the signed-in account and its private collections synchronized.
   useEffect(() => {
