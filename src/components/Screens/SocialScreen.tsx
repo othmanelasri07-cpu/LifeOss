@@ -23,6 +23,13 @@ import {
   type SocialProfile,
 } from '../../lib/social';
 
+// A guest has no account of its own: it can never be a friend, and it must never
+// show up as online.
+function isRealAccount(profile: SocialProfile) {
+  const handle = (profile.username || '').trim().toLowerCase();
+  return Boolean(profile.uid) && handle !== '' && handle !== 'guest';
+}
+
 function timestampMs(value: unknown) {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
@@ -98,7 +105,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
     if (showLoading) setLoading(true);
     try {
       const [nextFriends, nextRequests] = await Promise.all([getFriends(user.uid), getFriendRequests(user.uid)]);
-      setFriends(nextFriends);
+      setFriends(nextFriends.filter(isRealAccount));
       setRequests(nextRequests);
     } catch (error) {
       onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
@@ -257,7 +264,6 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const incoming = useMemo(() => requests.filter((item) => item.toUid === user?.uid), [requests, user?.uid]);
   const outgoing = useMemo(() => requests.filter((item) => item.fromUid === user?.uid), [requests, user?.uid]);
   const requestCount = incoming.length + outgoing.length;
-  const onlineFriends = friends.filter((friend) => timestampMs(friend.lastActive) > 0 && Date.now() - timestampMs(friend.lastActive) < 5 * 60 * 1000);
   const searchTerm = normalizeUsername(search);
 
   if (!user) {
@@ -330,11 +336,6 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           <button type="button" onClick={() => { setActiveTab('requests'); setSocialView('requests'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="min-h-11 rounded-xl px-3 text-xs font-extrabold text-feather-green-text">{document.documentElement.lang.startsWith('ar') ? 'مراجعة' : document.documentElement.lang.startsWith('fr') ? 'Voir' : 'Review'}</button>
         </div>
         {incoming.length === 0 ? <p className="mt-2 rounded-2xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p> : <div className="mt-2 space-y-2">{incoming.slice(0, 2).map((request) => <div key={request.id} className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text"><UserRound className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p dir="auto" className="truncate text-sm font-extrabold text-on-surface">{requestSenderLabel(request)}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request, true)} className="min-h-10 rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white">{t.socialAccept}</button><button type="button" disabled={busy} onClick={() => void respond(request, false)} className="min-h-10 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface">{t.socialDecline}</button></div>)}</div>}
-      </section>}
-
-      {socialView === 'home' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
-        <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'متصل الآن' : document.documentElement.lang.startsWith('fr') ? 'En ligne' : 'Online Now'}</h2><span className="rounded-full bg-feather-green-tint px-2.5 py-1 text-xs font-extrabold text-feather-green-text tabular-nums">{onlineFriends.length}</span></div>
-        {onlineFriends.length === 0 ? <p className="mt-2 text-xs font-semibold text-on-surface-muted">{document.documentElement.lang.startsWith('ar') ? 'لا يوجد أصدقاء متصلون الآن.' : document.documentElement.lang.startsWith('fr') ? 'Aucun ami en ligne pour le moment.' : 'No friends online right now.'}</p> : <div className="mt-3 flex gap-3 overflow-x-auto pb-1">{onlineFriends.slice(0, 8).map((friend) => <button key={friend.uid} type="button" onClick={() => setProfileTarget(friend)} className="flex w-[64px] shrink-0 flex-col items-center gap-1.5"><span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-feather-green bg-feather-green-tint text-sm font-extrabold text-feather-green-text"><span className="flex h-full w-full items-center justify-center overflow-hidden rounded-[13px]">{friend.photoURL ? <img src={friend.photoURL} alt="" className="h-full w-full object-cover" /> : (friend.displayName?.slice(0, 1) || friend.username.slice(0, 1) || '?').toUpperCase()}</span><span aria-hidden="true" className="absolute -bottom-0.5 -end-0.5 z-10 h-3.5 w-3.5 rounded-full border-2 border-surface bg-feather-green dark:border-[#131F24]" /></span><span dir="auto" className="max-w-full truncate text-[10px] font-bold text-on-surface-muted">{profileLabel(friend)}</span></button>)}</div>}
       </section>}
 
       {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">

@@ -3,6 +3,10 @@ import { ArrowLeft, Check, CheckCheck, Send } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import { profileLabel, type SocialProfile } from '../lib/social';
 import {
+  MESSAGE_EDIT_WINDOW_MS,
+  deleteMessageForEveryone,
+  editFriendMessage,
+  hideMessageForMe,
   markConversationRead,
   purgeExpiredMessages,
   sendFriendMessage,
@@ -39,6 +43,8 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
   const [sending, setSending] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [friendReadAt, setFriendReadAt] = useState(0);
+  const [actionTarget, setActionTarget] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const lastMarkRef = useRef(0);
@@ -71,8 +77,10 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
   }, [me, friend.uid]);
 
   const visible = useMemo(
-    () => messages.filter((message) => messageMs(message.expiresAt) === 0 || messageMs(message.expiresAt) > Date.now()),
-    [messages],
+    () => messages.filter((message) =>
+      (messageMs(message.expiresAt) === 0 || messageMs(message.expiresAt) > Date.now()) &&
+      !(message.hiddenFor || []).includes(me)),
+    [messages, me],
   );
 
   useEffect(() => {
@@ -86,13 +94,36 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
     if (!body || sending) return;
     setSending(true);
     try {
-      await sendFriendMessage(me, friend.uid, body);
+      if (editing) {
+        await editFriendMessage(me, friend.uid, editing.id, body);
+        setEditing(null);
+      } else {
+        await sendFriendMessage(me, friend.uid, body);
+      }
       setText('');
       inputRef.current?.focus();
     } catch {
       onShowToast(t.socialActionError, 'red');
     } finally {
       setSending(false);
+    }
+  };
+
+  const runAction = async (action: 'edit' | 'hide' | 'delete') => {
+    const target = actionTarget;
+    setActionTarget(null);
+    if (!target) return;
+    try {
+      if (action === 'edit') {
+        setEditing(target);
+        setText(target.text);
+        inputRef.current?.focus();
+        return;
+      }
+      if (action === 'hide') await hideMessageForMe(me, friend.uid, target.id);
+      if (action === 'delete') await deleteMessageForEveryone(me, friend.uid, target.id);
+    } catch {
+      onShowToast(t.socialActionError, 'red');
     }
   };
 
@@ -142,7 +173,11 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                   )}
                   <div className={`flex ${mine ? 'justify-end' : 'justify-start'} ${grouped ? 'mt-0.5' : 'mt-2'}`}>
                     <div
-                      className={`relative max-w-[80%] px-2.5 py-1.5 text-sm font-semibold leading-5 shadow-sm ${
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setActionTarget(message)}
+                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') setActionTarget(message); }}
+                      className={`relative max-w-[80%] cursor-pointer px-2.5 py-1.5 text-sm font-semibold leading-5 shadow-sm ${
                         mine
                           ? 'lifeos-bubble-mine bg-feather-green-fill text-white rounded-2xl rounded-br-none'
                           : 'lifeos-bubble-theirs border border-[#E1E7DE] bg-white text-on-surface rounded-2xl rounded-bl-none dark:border-slate-700 dark:bg-[#1F2C33]'
@@ -150,6 +185,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                     >
                       <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
                       <div className={`mt-0.5 flex items-center justify-end gap-1.5 ${mine ? 'text-white/85' : 'text-on-surface-muted'}`}>
+                        {messageMs(message.editedAt) > 0 && <span className="text-[10px] font-bold italic leading-none">{t.chatEdited}</span>}
                         <span className="text-[10px] font-bold leading-none">{stamp > 0 ? new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                         {mine && stamp > 0 && (
                           seen
@@ -166,6 +202,12 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         )}
       </div>
 
+      {editing && (
+        <div className="flex items-center justify-between gap-2 border-t border-border-subtle bg-surface-subtle px-3 py-2">
+          <span className="min-w-0 truncate text-xs font-extrabold text-on-surface-muted">{t.chatEditing}</span>
+          <button type="button" onClick={() => { setEditing(null); setText(''); }} className="shrink-0 rounded-lg px-2 py-1 text-xs font-extrabold text-on-surface">{t.socialCancel}</button>
+        </div>
+      )}
       <form onSubmit={(event) => void submit(event)} className="flex items-end gap-2 border-t border-border-subtle px-3 pb-[calc(env(safe-area-inset-bottom,0px)+20px)] pt-3">
         <input
           ref={inputRef}
@@ -181,6 +223,21 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
           <Send className="h-5 w-5" />
         </button>
       </form>
+
+      {actionTarget && (
+        <div className="absolute inset-0 z-[90] flex items-end bg-slate-950/40" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setActionTarget(null); }}>
+          <div role="dialog" aria-modal="true" aria-label={t.chatActions} className="w-full rounded-t-[24px] bg-surface p-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)]">
+            {actionTarget.fromUid === me && messageMs(actionTarget.createdAt) > 0 && Date.now() - messageMs(actionTarget.createdAt) < MESSAGE_EDIT_WINDOW_MS && (
+              <button type="button" onClick={() => void runAction('edit')} className="mb-2 w-full rounded-2xl bg-surface-subtle px-4 py-3 text-start text-sm font-extrabold text-on-surface">{t.chatEdit}</button>
+            )}
+            <button type="button" onClick={() => void runAction('hide')} className="mb-2 w-full rounded-2xl bg-surface-subtle px-4 py-3 text-start text-sm font-extrabold text-on-surface">{t.chatDeleteMe}</button>
+            {actionTarget.fromUid === me && (
+              <button type="button" onClick={() => void runAction('delete')} className="mb-2 w-full rounded-2xl bg-cardinal-red-tint/40 px-4 py-3 text-start text-sm font-extrabold text-cardinal-red-text">{t.chatDeleteAll}</button>
+            )}
+            <button type="button" onClick={() => setActionTarget(null)} className="w-full rounded-2xl border border-border-subtle px-4 py-3 text-sm font-extrabold text-on-surface">{t.socialCancel}</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

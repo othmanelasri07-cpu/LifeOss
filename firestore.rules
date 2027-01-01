@@ -741,11 +741,32 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 2000
           && request.resource.data.createdAt == request.time;
-        // Retention: a member may delete a message once its three days are up.
+        // Delete: the sender may remove the message for everyone at any time (no
+        // tombstone is left behind), and any member may drop an expired one.
         allow delete: if isMember()
-          && resource.data.expiresAt is timestamp
-          && resource.data.expiresAt <= request.time;
-        allow update: if false;
+          && (resource.data.fromUid == request.auth.uid
+            || (resource.data.expiresAt is timestamp && resource.data.expiresAt <= request.time));
+        // Update: either the sender edits the text within ten minutes of sending,
+        // or a member hides the message for themselves. Nothing else may change.
+        allow update: if isMember() && (
+          (
+            resource.data.fromUid == request.auth.uid
+            && resource.data.createdAt is timestamp
+            && request.time < resource.data.createdAt + duration.value(10, 'm')
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000
+            && request.resource.data.editedAt == request.time
+          ) || (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hiddenFor'])
+            && request.resource.data.hiddenFor is list
+            && request.resource.data.hiddenFor.hasAll(
+              resource.data.get('hiddenFor', []).concat([request.auth.uid])
+            )
+            && request.resource.data.hiddenFor.size() == resource.data.get('hiddenFor', []).size() + 1
+          )
+        );
       }
 
       // Read receipts: a member may write only their own marker, and only with the

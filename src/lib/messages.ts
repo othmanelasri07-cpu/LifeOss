@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
@@ -11,6 +12,7 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
   where,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -28,11 +30,15 @@ export interface ChatMessage {
   text: string;
   createdAt: unknown;
   expiresAt?: unknown;
+  editedAt?: unknown;
+  hiddenFor?: string[];
 }
 
 // Messages are not kept: every one carries an expiry three days out, and expired
 // ones are deleted from the database, not just hidden.
 export const MESSAGE_RETENTION_MS = 3 * 24 * 60 * 60 * 1000;
+// An edit is allowed for ten minutes after sending, and no longer.
+export const MESSAGE_EDIT_WINDOW_MS = 10 * 60 * 1000;
 
 // One deterministic conversation per friend pair, keyed like the friendship record
 // so the rules can prove the two writers are actually friends.
@@ -102,4 +108,28 @@ export function subscribeFriendReadAt(me: string, friendUid: string, onNext: (ms
     const ms = value && typeof value.toMillis === 'function' ? value.toMillis() : 0;
     onNext(ms);
   }, () => onNext(0));
+}
+
+export async function editFriendMessage(me: string, friendUid: string, messageId: string, raw: string) {
+  const text = raw.trim().slice(0, 2000);
+  if (!text) return;
+  const id = conversationId(me, friendUid);
+  await updateDoc(doc(requireDb(), 'conversations', id, 'messages', messageId), {
+    text,
+    editedAt: serverTimestamp(),
+  });
+}
+
+// Gone for both sides, with no placeholder left behind.
+export async function deleteMessageForEveryone(me: string, friendUid: string, messageId: string) {
+  const id = conversationId(me, friendUid);
+  await deleteDoc(doc(requireDb(), 'conversations', id, 'messages', messageId));
+}
+
+// Gone only on this side; the other member keeps the message.
+export async function hideMessageForMe(me: string, friendUid: string, messageId: string) {
+  const id = conversationId(me, friendUid);
+  await updateDoc(doc(requireDb(), 'conversations', id, 'messages', messageId), {
+    hiddenFor: arrayUnion(me),
+  });
 }

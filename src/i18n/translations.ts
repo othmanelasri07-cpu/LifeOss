@@ -58,6 +58,12 @@
   chatYesterday: string;
   chatSeen: string;
   chatSent: string;
+  chatEdit: string;
+  chatEdited: string;
+  chatDeleteMe: string;
+  chatDeleteAll: string;
+  chatEditing: string;
+  chatActions: string;
   socialEmptyFriendsTitle: string;
   socialEmptyFriendsBody: string;
   socialIncoming: string;
@@ -370,6 +376,12 @@ export const TRANSLATIONS: Translations = {
   chatYesterday: 'Yesterday',
   chatSeen: 'Seen',
   chatSent: 'Sent',
+  chatEdit: 'Edit',
+  chatEdited: 'edited',
+  chatDeleteMe: 'Delete for me',
+  chatDeleteAll: 'Delete for everyone',
+  chatEditing: 'Editing message',
+  chatActions: 'Message actions',
   socialAlreadyFriends: 'Already friends',
   socialMessage: 'Message',
   chatEmpty: 'No messages yet. Say hello!',
