@@ -218,7 +218,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
     const habitDialog = page.getByRole('dialog');
     await habitDialog.waitFor({ timeout: 5000 });
-    await habitDialog.getByRole('button', { name: /^habit$/i }).click();
+    await habitDialog.getByRole('button', { name: /add habit/i }).click();
     await habitDialog.getByPlaceholder(/habit name/i).fill('Smoke habit');
     await habitDialog.getByRole('button', { name: /save habit/i }).click();
     await page.getByText(/habit created \(\+10 XP\)/i).waitFor({ timeout: 5000 });
