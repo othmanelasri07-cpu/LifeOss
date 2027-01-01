@@ -224,7 +224,7 @@ export function QuickAddModal({
         </div>
 
         {/* Mode selector tiles */}
-        <div className="lifeos-quick-add-tabs grid grid-cols-4 gap-1.5 mb-4">
+        <div className="lifeos-quick-add-tabs grid grid-cols-3 gap-1.5 mb-4">
           <button
             type="button"
             onClick={() => setTab('transaction')}
@@ -270,20 +270,6 @@ export function QuickAddModal({
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaHabitTab}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setTab('goal')}
-            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-b-[4px] p-2 min-h-[78px] transition-colors ${
-              tab === 'goal'
-                ? 'border-feather-green bg-feather-green-tint/40'
-                : 'border-border-subtle bg-white hover:bg-surface-subtle'
-            }`}
-          >
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'goal' ? 'bg-feather-green text-white' : 'bg-feather-green-tint text-feather-green'}`}>
-              <Target className="w-4 h-4" />
-            </div>
-            <span className="text-[10px] font-extrabold text-on-surface text-center leading-tight">{t.addGoal}</span>
-          </button>
         </div>
 
         {/* Transaction Form */}
@@ -360,14 +346,10 @@ export function QuickAddModal({
                 placeholder={t.qaNotePlaceholder}
                 className="w-full min-w-0 rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-3 text-[14px] font-semibold outline-none focus:border-feather-green"
               />
-              <label className="relative flex min-w-0 max-w-full items-center gap-1.5 rounded-[14px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-bold text-on-surface shrink-0 cursor-pointer">
-                <Calendar className="w-4 h-4 text-macaw-blue shrink-0" />
-                <input
-                  type="date"
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  className="bg-transparent outline-none text-[12px] font-bold w-full min-w-0 min-[400px]:w-[104px]"
-                />
+              <label className="relative inline-flex min-h-[48px] min-w-[132px] shrink-0 cursor-pointer items-center gap-2 overflow-hidden rounded-[14px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-extrabold text-on-surface dark:bg-slate-800">
+                <Calendar className="h-4 w-4 shrink-0 text-macaw-blue" />
+                <span className="truncate">{txDate === getTodayIso() ? `${t.today}, ${new Date(`${txDate}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : new Date(`${txDate}T00:00:00`).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                <input type="date" aria-label={t.date} value={txDate} onChange={(e) => setTxDate(e.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
               </label>
             </div>
 
@@ -375,7 +357,7 @@ export function QuickAddModal({
               type="submit"
               className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]"
             >
-              {t.qaSaveTransaction}
+              {t.qaSaveTransaction.toUpperCase()}
             </button>
           </form>
         )}
