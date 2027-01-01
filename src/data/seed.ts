@@ -6,6 +6,7 @@ export function createEmptyState(): AppState {
       username: '',
       birthday: '',
       onboardingCompleted: false,
+      tutorialCompleted: false,
     },
     settings: {
       currency: 'MAD',
