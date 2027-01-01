@@ -59,7 +59,12 @@ async function run() {
     /already taken/,
     'A user cannot claim another account username.',
   );
-  await alice.social.claimUsername(alice.uid, 'alice_test', 'ALICE', '');
+  const aliceAvatar = 'https://api.dicebear.com/9.x/adventurer/svg?seed=LifeOS-A';
+  await alice.social.claimUsername(alice.uid, 'alice_test', 'ALICE', aliceAvatar);
+  const alicePublicProfile = (await getDoc(doc(alice.db, 'publicProfiles', alice.uid))).data();
+  assert.equal(alicePublicProfile?.photoURL, aliceAvatar, 'The selected avatar is saved to the public profile.');
+  assert.equal(alicePublicProfile?.showStats, true, 'New public profiles share stats by default.');
+  assert.equal(alicePublicProfile?.allowChallenges, true, 'New public profiles allow challenge invitations by default.');
 
   // The imported shared Firebase singleton must also target the demo emulator project.
   const { app: configuredFirebaseApp } = await import('../src/lib/firebase.ts');
