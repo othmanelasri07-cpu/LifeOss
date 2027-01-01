@@ -143,7 +143,9 @@ export function FinanceScreen({
         {hasIncome && (
           <p className="text-[12px] font-semibold text-on-surface-muted">{t.incomeSpentPct(Math.round(incomePct), formatMoney(totalIncome, currency))}</p>
         )}
-        <p className="text-[12px] font-semibold text-on-surface-muted">{t.budgetSpentPct(Math.round(spentPct), formatMoney(budgetBase, currency))}</p>
+        {budgetBase > 0 && (
+          <p className="text-[12px] font-semibold text-on-surface-muted">{t.budgetSpentPct(Math.round(spentPct), formatMoney(budgetBase, currency))}</p>
+        )}
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div className="rounded-2xl border-2 border-border-subtle bg-white/70 p-3 dark:bg-white/5">
             <p className="text-xs font-bold text-on-surface-muted">{t.income}</p>
