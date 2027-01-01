@@ -233,8 +233,6 @@ export default function App() {
           {screen === 'social' && (
             <SocialScreen
               user={app.user}
-              username={app.state.profile.username}
-              onUpdatePublicIdentity={app.updatePublicIdentity}
               onNavigate={navigate}
               username={app.state.profile.username}
               xp={app.state.stats.xp}
@@ -250,6 +248,8 @@ export default function App() {
               state={app.state}
               t={app.t}
               user={app.user}
+              username={app.state.profile.username}
+              onUpdatePublicIdentity={app.updatePublicIdentity}
               onNavigate={navigate}
               onUpdateSettings={app.updateSettings}
               onGoogleSignIn={() => {
