@@ -1,10 +1,11 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
 import {
+  connectAuthEmulator,
   getAuth,
   GoogleAuthProvider,
   type Auth,
 } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
 
 // Firebase web public config (keys are public by design, safe to hardcode)
 const firebaseConfig = {
@@ -15,6 +16,23 @@ const firebaseConfig = {
   messagingSenderId: '47424744666',
   appId: '1:47424744666:web:42cb2c47a23bf5e39649e3',
 };
+
+const runtimeEnvironment = (import.meta as ImportMeta & {
+  env?: Record<string, string | undefined>;
+}).env;
+const processEnvironment = (globalThis as typeof globalThis & {
+  process?: { env?: Record<string, string | undefined> };
+}).process?.env;
+const useFirebaseEmulators =
+  runtimeEnvironment?.VITE_USE_FIREBASE_EMULATORS === 'true' ||
+  processEnvironment?.LIFEOS_USE_FIREBASE_EMULATORS === 'true';
+const emulatorHost =
+  runtimeEnvironment?.VITE_FIREBASE_EMULATOR_HOST ||
+  processEnvironment?.FIREBASE_EMULATOR_HOST ||
+  '127.0.0.1';
+const activeFirebaseConfig = useFirebaseEmulators
+  ? { ...firebaseConfig, authDomain: 'localhost', projectId: 'demo-lifeos' }
+  : firebaseConfig;
 
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey &&
@@ -29,9 +47,13 @@ let db: Firestore | null = null;
 let googleProvider: GoogleAuthProvider | null = null;
 
 if (isFirebaseConfigured) {
-  app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
+  app = getApps().find((candidate) => candidate.name === '[DEFAULT]') || initializeApp(activeFirebaseConfig);
   auth = getAuth(app);
   db = getFirestore(app);
+  if (useFirebaseEmulators) {
+    connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true });
+    connectFirestoreEmulator(db, emulatorHost, 8080);
+  }
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 }
