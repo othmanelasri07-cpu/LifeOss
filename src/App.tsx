@@ -32,6 +32,7 @@ export default function App() {
   const app = useLifeOS();
   const hasSession = Boolean(app.user || app.guestActive);
 
+  const [socialSeen, setSocialSeen] = useState(0);
   const [screen, setScreen] = useState<Screen>(() => {
     const hash = window.location.hash.slice(1);
     return URL_SCREENS.includes(hash) ? (hash as Screen) : 'today';
@@ -169,6 +170,11 @@ export default function App() {
     const next = PRIMARY_TABS[dragDir * dx < 0 ? i + 1 : i - 1];
     if (next) navigate(next);
   };
+
+  // Opening Social counts as seeing the pending requests, so the dot clears.
+  useEffect(() => {
+    if (screen === 'social') setSocialSeen(app.pendingRequestCount);
+  }, [screen, app.pendingRequestCount]);
 
   const userLabel = app.user
     ? app.user.displayName || app.user.email || app.state.profile.username || app.t.guestLabel
@@ -402,6 +408,7 @@ export default function App() {
             onQuickAdd={() => openQuickAdd(defaultQuickAddForScreen())}
             lang={app.lang}
             swipeOffset={dragX}
+            socialBadge={app.pendingRequestCount > socialSeen}
           />
         )}
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signInWithPopup, signOut as firebaseSignOut, updateProfile as updateFirebaseProfile } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, where, writeBatch } from 'firebase/firestore';
 import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import type {
   AppState,
@@ -163,6 +163,7 @@ export function useLifeOS() {
   const [profileReady, setProfileReady] = useState<boolean>(false);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [pendingRequestCount, setPendingRequestCount] = useState(0);
   const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
@@ -1084,6 +1085,18 @@ export function useLifeOS() {
     // No confirmation toast here: the landing screen after a logout stays quiet.
   }, [showToast, safeT.logout, user?.uid]);
 
+  // Pending friend requests, so the nav can show a dot before the social screen is opened.
+  useEffect(() => {
+    const firestore = db;
+    if (!firestore || !user?.uid) { setPendingRequestCount(0); return; }
+    const unsubscribe = onSnapshot(
+      query(collection(firestore, 'friendRequests'), where('toUid', '==', user.uid)),
+      (snapshot) => setPendingRequestCount(snapshot.docs.filter((item) => item.data().status === 'pending').length),
+      () => setPendingRequestCount(0),
+    );
+    return () => unsubscribe();
+  }, [user?.uid]);
+
   const continueAsGuest = enterGuestSession;
 
   return {
@@ -1098,6 +1111,7 @@ export function useLifeOS() {
     authLoading,
     authError,
     authErrorCode,
+    pendingRequestCount,
     setAuthError,
     syncError,
     permissions,

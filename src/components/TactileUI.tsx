@@ -120,9 +120,10 @@ interface BottomNavProps {
   onQuickAdd: () => void;
   lang: Language;
   swipeOffset?: number;
+  socialBadge?: boolean;
 }
 
-export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, swipeOffset = 0 }: BottomNavProps) {
+export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, swipeOffset = 0, socialBadge = false }: BottomNavProps) {
   const isRtl = lang === 'ar';
   const items: { id: Screen; label: string; shortLabel: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
     {
@@ -205,6 +206,9 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, sw
               <span className={`text-[9px] leading-[10px] max-[359px]:text-[8px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
+              {item.id === 'social' && socialBadge && (
+                <span aria-hidden="true" className="absolute end-2 top-1 h-2 w-2 rounded-full bg-feather-green ring-2 ring-white dark:ring-[#131F24]" />
+              )}
             </button>
           );
         })}
