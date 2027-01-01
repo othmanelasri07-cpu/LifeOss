@@ -23,12 +23,6 @@ import {
   type SocialProfile,
 } from '../../lib/social';
 
-// Only the guest placeholder account is excluded. A real friend whose public
-// profile is missing a field must never be dropped from the list.
-function isGuestPlaceholder(profile: SocialProfile) {
-  return (profile.username || '').trim().toLowerCase() === 'guest';
-}
-
 function timestampMs(value: unknown) {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
@@ -104,7 +98,8 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
     if (showLoading) setLoading(true);
     try {
       const [nextFriends, nextRequests] = await Promise.all([getFriends(user.uid), getFriendRequests(user.uid)]);
-      setFriends(nextFriends.filter((friend) => !isGuestPlaceholder(friend)));
+      // No filtering here: the list is exactly what the friendships collection says.
+      setFriends(nextFriends);
       setRequests(nextRequests);
     } catch (error) {
       onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
