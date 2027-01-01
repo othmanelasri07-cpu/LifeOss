@@ -166,6 +166,7 @@ export function useLifeOS() {
   const cloudSyncEnabledRef = useRef(false);
   // Keep a deliberate local theme choice until Firestore confirms that exact value.
   const localThemeOverrideRef = useRef<ThemeMode | null>(null);
+  const lastSyncedStateRef = useRef<{ uid: string; state: AppState } | null>(null);
   const stateRef = useRef(state);
   useEffect(() => { stateRef.current = state; }, [state]);
   const [permissions, setPermissions] = useState<PermissionManagement>(() => {
@@ -380,30 +381,20 @@ export function useLifeOS() {
     };
   }, [user?.uid, profileReady, showMergePrompt]);
 
-  // Keep the public leaderboard XP current without exposing private user documents.
-  useEffect(() => {
-    const firestore = db;
-    if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current || !state.profile.username) return;
-    const publicProfileRef = doc(firestore, 'publicProfiles', user.uid);
-    void getDoc(publicProfileRef).then((snapshot) => {
-      if (!snapshot.exists()) return;
-      return updateDoc(publicProfileRef, {
-        xp: Math.max(0, Math.floor(state.stats.xp)),
-        updatedAt: serverTimestamp(),
-      });
-    }).catch(() => undefined);
-  }, [user?.uid, profileReady, state.profile.username, state.stats.xp]);
-
-  // Keep the signed-in account and its private collections synchronized.
+  // Persist only changed Firestore documents. This avoids rewriting every collection
+  // for a single check-in, XP tick, or settings change.
   useEffect(() => {
     const firestore = db;
     if (!user || !firestore || !profileReady || !cloudSyncEnabledRef.current) return;
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
+          const previous = lastSyncedStateRef.current?.uid === user.uid
+            ? lastSyncedStateRef.current.state
+            : null;
           const batch = writeBatch(firestore);
-          const userRef = doc(firestore, 'users', user.uid);
-          batch.set(userRef, {
+          let hasWrites = false;
+          const userPayload = {
             displayName: user.displayName || '',
             username: state.profile.username,
             photoURL: user.photoURL || '',
@@ -427,10 +418,42 @@ export function useLifeOS() {
             monthlyBudget: state.stats.monthlyBudget,
             weeklyXp: state.stats.weeklyXp,
             guestBannerDismissed: state.stats.guestBannerDismissed === true,
-            updatedAt: new Date().toISOString(),
-          }, { merge: true });
+          };
+          const previousUserPayload = previous ? {
+            displayName: user.displayName || '',
+            username: previous.profile.username,
+            photoURL: user.photoURL || '',
+            birthday: previous.profile.birthday,
+            onboardingCompleted: previous.profile.onboardingCompleted,
+            tutorialCompleted: previous.profile.tutorialCompleted,
+            email: user.email || '',
+            currency: previous.settings.currency,
+            language: previous.settings.language,
+            timeFormat: previous.settings.timeFormat,
+            theme: previous.settings.theme,
+            dailyReminderTime: previous.settings.dailyReminderTime,
+            pushNotifications: previous.settings.pushNotifications,
+            streakFreezeAlerts: previous.settings.streakFreezeAlerts,
+            soundHaptics: previous.settings.soundHaptics,
+            xp: previous.stats.xp,
+            dailyXp: previous.stats.dailyXp,
+            streak: previous.stats.streak,
+            bestStreak: previous.stats.bestStreak,
+            streakFreezes: previous.stats.streakFreezes,
+            monthlyBudget: previous.stats.monthlyBudget,
+            weeklyXp: previous.stats.weeklyXp,
+            guestBannerDismissed: previous.stats.guestBannerDismissed === true,
+          } : null;
+          if (!previous || JSON.stringify(userPayload) !== JSON.stringify(previousUserPayload)) {
+            batch.set(doc(firestore, 'users', user.uid), {
+              ...userPayload,
+              updatedAt: serverTimestamp(),
+            }, { merge: true });
+            hasWrites = true;
+          }
+
           if (state.profile.onboardingCompleted && /^[a-z0-9_]{3,20}$/.test(state.profile.username)) {
-            batch.set(doc(firestore, 'publicProfiles', user.uid), {
+            const publicPayload = {
               uid: user.uid,
               username: state.profile.username,
               displayName: user.displayName || state.profile.username,
@@ -438,21 +461,53 @@ export function useLifeOS() {
               xp: Math.max(0, Math.floor(state.stats.xp)),
               streak: Math.max(0, Math.floor(state.stats.streak)),
               weeklyXp: state.stats.weeklyXp.map((value) => Math.max(0, Math.floor(value))),
-              lastActive: serverTimestamp(),
-              updatedAt: serverTimestamp(),
-            }, { merge: true });
+            };
+            const previousPublicPayload = previous && previous.profile.onboardingCompleted
+              ? {
+                  uid: user.uid,
+                  username: previous.profile.username,
+                  displayName: user.displayName || previous.profile.username,
+                  photoURL: user.photoURL || '',
+                  xp: Math.max(0, Math.floor(previous.stats.xp)),
+                  streak: Math.max(0, Math.floor(previous.stats.streak)),
+                  weeklyXp: previous.stats.weeklyXp.map((value) => Math.max(0, Math.floor(value))),
+                }
+              : null;
+            if (!previous || JSON.stringify(publicPayload) !== JSON.stringify(previousPublicPayload)) {
+              batch.set(doc(firestore, 'publicProfiles', user.uid), {
+                ...publicPayload,
+                lastActive: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              }, { merge: true });
+              hasWrites = true;
+            }
           }
-          const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
+
+          const syncItems = <T extends { id: string }>(name: string, items: T[], previousItems: T[] = []) => {
+            const oldById = new Map(previousItems.map((item) => [item.id, item]));
+            const currentIds = new Set(items.map((item) => item.id));
             for (const item of items) {
-              const { id, ...data } = item;
-              batch.set(doc(firestore, 'users', user.uid, name, id), data, { merge: true });
+              const oldItem = oldById.get(item.id);
+              if (!oldItem || JSON.stringify(oldItem) !== JSON.stringify(item)) {
+                const { id, ...data } = item;
+                batch.set(doc(firestore, 'users', user.uid, name, id), data, { merge: true });
+                hasWrites = true;
+              }
+            }
+            for (const oldItem of previousItems) {
+              if (!currentIds.has(oldItem.id)) {
+                batch.delete(doc(firestore, 'users', user.uid, name, oldItem.id));
+                hasWrites = true;
+              }
             }
           };
-          writeItems('transactions', state.transactions);
-          writeItems('goals', state.goals);
-          writeItems('tasks', state.tasks);
-          writeItems('habits', state.habits);
-          await batch.commit();
+          syncItems('transactions', state.transactions, previous?.transactions);
+          syncItems('goals', state.goals, previous?.goals);
+          syncItems('tasks', state.tasks, previous?.tasks);
+          syncItems('habits', state.habits, previous?.habits);
+
+          if (hasWrites) await batch.commit();
+          lastSyncedStateRef.current = { uid: user.uid, state };
           if (localThemeOverrideRef.current === state.settings.theme) {
             localThemeOverrideRef.current = null;
           }
