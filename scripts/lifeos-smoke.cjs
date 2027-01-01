@@ -23,6 +23,8 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
   const comparison = await context.newPage();
   const comparisonConsoleErrors = [];
   comparison.on('console', (message) => { if (message.type() === 'error') comparisonConsoleErrors.push(message.text()); });
+  // Give the comparison shell the app's origin so Firebase Auth persistence works in its iframe.
+  await comparison.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
   await comparison.setViewportSize({ width: width * 2 + 40, height: 900 });
   await comparison.setContent(`<!doctype html>
     <html><head><style>
