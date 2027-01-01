@@ -41,6 +41,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
   const [endDate, setEndDate] = useState('');
   const [invited, setInvited] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [creatingChallenge, setCreatingChallenge] = useState(false);
   const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
   const [comments, setComments] = useState<ChallengeComment[]>([]);
   const [commentDraft, setCommentDraft] = useState('');
@@ -136,7 +137,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
       const members=[...new Set([user.uid,...invited])];
       const progress=Object.fromEntries(members.map(uid=>[uid,0]));
       await addDoc(collection(db,'socialChallenges'),{title:title.trim().slice(0,80),description:description.trim().slice(0,240),target:amount,unit:unit.trim().slice(0,20)||'days',endDate,createdBy:user.uid,createdByName:'@'+username,members,progress,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
-      setTitle('');setDescription('');setTarget('7');setInvited([]);onShowToast(t.challengeCreated,'green');
+      setTitle('');setDescription('');setTarget('7');setInvited([]);setCreatingChallenge(false);onShowToast(t.challengeCreated,'green');
     } catch { onShowToast(t.error,'red'); } finally { setSaving(false); }
   };
 
@@ -243,7 +244,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
     {tab==='activity' && <section className={card}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Flag className="h-5 w-5 text-beetle-purple"/>{t.challenges}</h2>
-        <button type="button" onClick={()=>setTab('challenges')} className="text-xs font-extrabold text-feather-green-text">{t.create}</button>
+        <button type="button" onClick={()=>{setTab('challenges');setCreatingChallenge(true);}} className="text-xs font-extrabold text-feather-green-text">{t.create}</button>
       </div>
       {challenges.length===0 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.noChallenges}</p> : <div className="mt-3 space-y-2">
         {challenges.slice(0,2).map(challenge=>{const value=Number(challenge.progress?.[user.uid]||0);const percent=Math.min(100,Math.round(value/Math.max(1,challenge.target)*100));return <article key={challenge.id} className="rounded-2xl border-2 border-beetle-purple bg-beetle-purple-tint/40 p-3 dark:bg-slate-800/70 dark:border-beetle-purple/70">
@@ -264,8 +265,8 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
     </section>}
 
     {tab==='challenges' && <>
-      <section className={card}>
-        <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Flag className="h-5 w-5 text-feather-green"/>{t.create}</h2>
+      {creatingChallenge && <section className={card}>
+        <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Flag className="h-5 w-5 text-feather-green"/>{t.create}</h2><button type="button" onClick={()=>setCreatingChallenge(false)} className={`${button} border border-border-subtle text-on-surface`}>{t.close}</button></div>
         <div className="mt-3 space-y-3">
           <input value={title} onChange={e=>setTitle(e.target.value)} maxLength={80} placeholder={t.title} className="min-h-12 w-full rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-sm font-bold text-on-surface"/>
           <textarea value={description} onChange={e=>setDescription(e.target.value)} maxLength={240} placeholder={t.description} className="min-h-20 w-full rounded-2xl border-2 border-border-subtle bg-surface-subtle p-3 text-sm font-semibold text-on-surface"/>
@@ -274,8 +275,8 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
           {friends.length>0 && <div><p className="mb-2 text-xs font-extrabold text-on-surface-muted">{t.invite}</p><div className="grid grid-cols-1 gap-2 sm:grid-cols-2">{friends.map(friend=><label key={friend.uid} className="flex items-center gap-2 rounded-xl bg-surface-subtle p-2 text-sm font-bold text-on-surface"><input type="checkbox" checked={invited.includes(friend.uid)} onChange={e=>setInvited(old=>e.target.checked?[...old,friend.uid]:old.filter(id=>id!==friend.uid))}/><span className="truncate">@{friend.username}</span></label>)}</div></div>}
           <button type="button" disabled={saving} onClick={()=>void createChallenge()} className="min-h-12 w-full rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white disabled:opacity-50">{saving?t.save+'…':t.save}</button>
         </div>
-      </section>
-      <section className={card}><h2 className="text-base font-extrabold text-on-surface">{t.challenges}</h2>
+      </section>}
+      <section className={card}><div className="flex items-center justify-between gap-2"><h2 className="text-base font-extrabold text-on-surface">{t.challenges}</h2><button type="button" onClick={()=>setCreatingChallenge(true)} className={`${button} bg-feather-green text-white`}>{t.create}</button></div>
         {challenges.length===0?<p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noChallenges}</p>:<div className="mt-3 space-y-3">{challenges.map(c=>{const value=Number(c.progress?.[user.uid]||0);return <article key={c.id} className="rounded-2xl border border-border-subtle bg-surface-subtle p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-on-surface">{c.title}</h3><p className="mt-1 text-xs text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></div><span className="rounded-xl bg-bee-gold-tint px-2 py-1 text-xs font-extrabold text-bee-gold-text">{value}/{c.target}</span></div>{c.description&&<p className="mt-2 text-xs font-semibold text-on-surface-muted">{c.description}</p>}<div className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-feather-green" style={{width:`${Math.min(100,value/c.target*100)}%`}}/></div><div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" disabled={value>=c.target} onClick={()=>void updateProgress(c)} className={`${button} bg-feather-green text-white`}>{t.addProgress}</button><button type="button" onClick={()=>void openChallengeDetails(c)} className={`${button} border border-border-subtle text-on-surface`}><MessageCircle className="mr-1 inline h-4 w-4"/>{t.details}</button></div></article>})}</div>}
       </section>
       {selectedChallenge && <section className={card}>
