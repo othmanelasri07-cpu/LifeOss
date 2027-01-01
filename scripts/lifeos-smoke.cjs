@@ -54,7 +54,13 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
     await comparison.waitForTimeout(250);
     await appFrame.locator('body').evaluate((hash) => { window.location.hash = hash; }, appHash);
     const expectedHeading = appHash === 'social' ? /^social$/i : appHash === 'profile' ? /^profile$/i : /^settings$/i;
-    await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
+    try {
+      await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
+    } catch {
+      const routeUi = await appFrame.locator('body').innerText().catch(() => '<unavailable>');
+      const appFrameUrl = comparison.frames().find((frame) => frame.url().includes('127.0.0.1:4173'))?.url() || '<unknown>';
+      throw new Error(`Signed-in route ${appHash} did not render. Frame URL: ${appFrameUrl}. App UI: ${routeUi.slice(0, 1800)}. Browser console: ${comparisonConsoleErrors.join(' || ')}`);
+    }
     if (appHash === 'social') {
       const socialText = await appFrame.locator('body').innerText();
       if (/could not load social hub|impossible de charger le hub social/i.test(socialText)) {
