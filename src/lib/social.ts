@@ -19,6 +19,9 @@ export interface SocialProfile {
   username: string;
   displayName: string;
   photoURL: string;
+  xp?: number;
+  visibility?: 'public' | 'friends' | 'private';
+  allowRequests?: boolean;
 }
 
 export interface FriendRequest {
@@ -104,12 +107,11 @@ export function createSocialService(firestore: Firestore) {
       collection(firestore, 'publicProfiles'),
       where('username', '>=', username),
       where('username', '<=', username + '\uf8ff'),
-      where('visibility', '==', 'public'),
       limit(20),
     ));
     return snap.docs
       .map((item) => ({ ...(item.data() as DocumentData), uid: item.id }) as SocialProfile)
-      .filter((profile) => profile.uid !== currentUid);
+      .filter((profile) => profile.uid !== currentUid && (profile.visibility === undefined || profile.visibility === 'public'));
   }
 
   async function getFriendRequests(uid: string): Promise<FriendRequest[]> {
@@ -143,6 +145,7 @@ export function createSocialService(firestore: Firestore) {
     if (fromUid === to.uid) throw new Error('You cannot add yourself.');
     const senderUsername = validateUsername(fromUsername);
     const targetUsername = validateUsername(to.username);
+    if (to.allowRequests === false) throw new Error('This user is not accepting friend requests.');
     const pendingRequests = await getFriendRequests(fromUid);
     if (pendingRequests.some((item) =>
       (item.fromUid === fromUid && item.toUid === to.uid) ||
