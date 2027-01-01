@@ -858,6 +858,18 @@ export function useLifeOS() {
   }, []);
 
   const enterGuestSession = useCallback(() => {
+    // Coming from a signed-in account, the guest slot starts empty: an account's
+    // data is never carried into guest mode.
+    if (signedInUidRef.current !== null) {
+      signedInUidRef.current = null;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('lifeos_state_v4');
+      } catch { /* storage is optional */ }
+      setState(DEFAULT_STATE);
+      setReminders([]);
+      setShowMergePrompt(false);
+    }
     guestSessionRef.current = true;
     try { localStorage.setItem(GUEST_SESSION_KEY, 'true'); } catch { /* session can continue in memory */ }
     cloudSyncEnabledRef.current = false;
