@@ -15,11 +15,14 @@ import {
 import type { AppState, AuthUserInfo, Currency, Language, Screen, UserSettings, ReminderItem, CookieConsentState } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo, ToggleSwitch } from '../TactileUI';
+import { PublicIdentityCard } from '../PublicIdentityCard';
 
 interface SettingsScreenProps {
   state: AppState;
   t: Translations;
   user: AuthUserInfo | null;
+  username: string;
+  onUpdatePublicIdentity: (username: string, avatar: string) => Promise<void>;
   onBack: () => void;
   onNavigate: (s: Screen) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
@@ -44,6 +47,8 @@ export function SettingsScreen({
   state,
   t,
   user,
+  username,
+  onUpdatePublicIdentity,
   onBack,
   onNavigate,
   onUpdateSettings,
@@ -139,6 +144,8 @@ export function SettingsScreen({
             )}
           </div>
         </section>
+
+        {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
         {/* General */}
         <section className="space-y-2">
