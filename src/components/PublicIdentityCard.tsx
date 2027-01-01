@@ -14,6 +14,7 @@ const AVATARS = [
 ];
 
 interface PublicIdentityCardProps {
+  lang?: 'en' | 'fr' | 'ar';
   userId: string;
   username: string;
   displayName: string;
@@ -22,7 +23,7 @@ interface PublicIdentityCardProps {
   onSave: (username: string, avatar: string) => Promise<void>;
 }
 
-export function PublicIdentityCard({ userId, username, displayName, photoURL, t, onSave }: PublicIdentityCardProps) {
+export function PublicIdentityCard({ lang: langProp, userId, username, displayName, photoURL, t, onSave }: PublicIdentityCardProps) {
   const [handle, setHandle] = useState(username);
   const [avatar, setAvatar] = useState(photoURL || AVATARS[0]);
   const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
@@ -145,7 +146,9 @@ export function PublicIdentityCard({ userId, username, displayName, photoURL, t,
     }
   };
 
-  const lang = (document.documentElement.lang || 'en').toLowerCase();
+  // Follow the app's language, never the DOM attribute: they can disagree and
+  // that is how Arabic leaked into an English screen.
+  const lang = (langProp || 'en').toLowerCase();
   const avatarLabel = lang.startsWith('ar') ? 'الصورة الرمزية' : lang.startsWith('fr') ? 'Avatar' : 'Avatar';
   const availableLabel = lang.startsWith('ar') ? 'اسم المستخدم متاح' : lang.startsWith('fr') ? 'Nom disponible' : 'Username available';
   const takenLabel = lang.startsWith('ar') ? 'اسم المستخدم مستخدم بالفعل' : lang.startsWith('fr') ? 'Nom déjà utilisé' : 'Username is taken';

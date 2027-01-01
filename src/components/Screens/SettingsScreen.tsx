@@ -64,6 +64,8 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const s = state.settings;
+  const language = s.language;
+  const [socialOpen, setSocialOpen] = useState(false);
 
   // Lock the background only while the reset confirmation is open, then restore
   // the exact previous inline styles so another overlay's scroll lock is not lost.
@@ -73,7 +75,7 @@ export function SettingsScreen({
     const previousOverscroll = document.body.style.overscrollBehavior;
     document.body.style.overflow = 'hidden';
     document.body.style.overscrollBehavior = 'none';
-    return () => {
+  return () => {
       document.body.style.overflow = previousOverflow;
       document.body.style.overscrollBehavior = previousOverscroll;
     };
@@ -87,6 +89,45 @@ export function SettingsScreen({
   const cycleCurrency = () => {
     onUpdateSettings({ currency: CURRENCIES[(CURRENCIES.indexOf(s.currency) + 1) % CURRENCIES.length] });
   };
+
+    // Social settings is its own page: the first Settings screen only carries a row.
+  if (socialOpen) {
+    return (
+      <div className="lifeos-settings-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent">
+        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border-subtle bg-white px-4 py-3 dark:bg-[#131F24]">
+          <button
+            type="button"
+            onClick={() => setSocialOpen(false)}
+            aria-label={t.close}
+            className="tactile-btn flex h-11 w-11 items-center justify-center rounded-full border-2 border-b-[3px] border-border-subtle bg-white text-on-surface"
+          >
+            <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
+          </button>
+          <h1 className="text-[19px] font-extrabold text-on-surface">{t.socialSettingsSection}</h1>
+        </header>
+        <div className="space-y-5 px-4 pt-5 pb-[176px] md:px-8 md:pb-10">
+          {user ? (
+            <PublicIdentityCard lang={language} userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />
+          ) : (
+            <section className="rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface-subtle p-4 text-center">
+              <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface-muted">
+                <LockIcon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <p className="mt-2 text-[14px] font-extrabold text-on-surface">{t.socialSettingsLockedTitle}</p>
+              <p className="mt-1 text-[12px] font-semibold text-on-surface-muted">{t.socialSettingsLockedBody}</p>
+              <button
+                type="button"
+                onClick={() => onNavigate('auth')}
+                className="tactile-btn mt-3 min-h-[44px] w-full rounded-[16px] border-b-4 border-feather-green-fill-edge bg-feather-green-fill px-4 text-[14px] font-extrabold text-white"
+              >
+                {t.signInBtn}
+              </button>
+            </section>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="lifeos-settings-screen min-w-0 min-h-[100dvh] bg-white dark:bg-[#131F24] pb-32 md:pb-10">
@@ -119,10 +160,10 @@ export function SettingsScreen({
               </div>
               <div className="text-start min-w-0">
                 <p className="text-[16px] font-extrabold text-on-surface whitespace-normal break-words">
-                  {user ? user.displayName || user.email : document.documentElement.lang.startsWith('ar') ? 'وضع الضيف' : document.documentElement.lang.startsWith('fr') ? 'Mode invité' : 'Guest Mode'}
+                  {user ? user.displayName || user.email : language === 'ar' ? 'وضع الضيف' : language === 'fr' ? 'Mode invité' : 'Guest Mode'}
                 </p>
                 <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
-                  {user ? user.email : document.documentElement.lang.startsWith('ar') ? 'سجّل الدخول للمزامنة عبر أجهزتك' : document.documentElement.lang.startsWith('fr') ? 'Connectez-vous pour synchroniser sur tous vos appareils' : 'Sign in to sync across devices'}
+                  {user ? user.email : language === 'ar' ? 'سجّل الدخول للمزامنة عبر أجهزتك' : language === 'fr' ? 'Connectez-vous pour synchroniser sur tous vos appareils' : 'Sign in to sync across devices'}
                 </p>
               </div>
             </div>
@@ -230,9 +271,9 @@ export function SettingsScreen({
             <div className="p-3.5">
               <p className="text-[13px] font-extrabold text-on-surface">{t.pushNotifications}</p>
               <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">
-                {document.documentElement.lang.startsWith('ar')
+                {language === 'ar'
                   ? 'الإشعارات داخل LifeOS متاحة. إشعارات Push خارج التطبيق غير مفعّلة في النسخة المجانية.'
-                  : document.documentElement.lang.startsWith('fr')
+                  : language === 'fr'
                     ? 'Les notifications dans LifeOS restent disponibles. Les notifications push hors application sont désactivées sur la configuration gratuite.'
                     : 'In-app notifications remain available. Push notifications outside the app are disabled in the free setup.'}
               </p>
@@ -303,7 +344,7 @@ export function SettingsScreen({
 
         <details className="rounded-[20px] border-2 border-border-subtle bg-white p-3 dark:bg-[#1B2B32]">
           <summary className="min-h-[44px] cursor-pointer select-none py-3 text-[13px] font-extrabold text-on-surface">
-            {document.documentElement.lang.startsWith('ar') ? 'خيارات متقدمة' : document.documentElement.lang.startsWith('fr') ? 'Options avancées' : 'Advanced options'}
+            {language === 'ar' ? 'خيارات متقدمة' : language === 'fr' ? 'Options avancées' : 'Advanced options'}
           </summary>
           <div className="mt-3 space-y-4">
         {/* Retained reminder-management controls are existing app functionality not represented in this Stitch settings export. */}
@@ -376,26 +417,25 @@ export function SettingsScreen({
         </section>
           </div>
         </details>
-        {/* Social settings, behind the sign-in gate */}
-        <h2 className="pt-2 text-[15px] font-extrabold text-on-surface text-start px-1">{t.socialSettingsSection}</h2>
-        {user ? (
-          <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />
-        ) : (
-          <section className="rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface-subtle p-4 text-center">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface-muted">
-              <LockIcon className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <p className="mt-2 text-[14px] font-extrabold text-on-surface">{t.socialSettingsLockedTitle}</p>
-            <p className="mt-1 text-[12px] font-semibold text-on-surface-muted">{t.socialSettingsLockedBody}</p>
-            <button
-              type="button"
-              onClick={() => onNavigate('auth')}
-              className="tactile-btn mt-3 min-h-[44px] w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge px-4 text-[14px] font-extrabold text-white"
-            >
-              {t.signInBtn}
-            </button>
-          </section>
-        )}
+        {/* Social settings opens as its own page */}
+        <section className="space-y-2">
+          <button
+            type="button"
+            onClick={() => setSocialOpen(true)}
+            className="tactile-btn flex w-full items-center gap-3 rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface p-3.5 text-start min-h-[60px]"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text">
+              <User className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[14px] font-extrabold text-on-surface">{t.socialSettingsSection}</span>
+              <span className="block text-[12px] font-semibold text-on-surface-muted">
+                {user ? username || t.socialYourUsername : t.socialSettingsLockedTitle}
+              </span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-on-surface-muted rtl:rotate-180" aria-hidden="true" />
+          </button>
+        </section>
       </div>
 
       {/* Confirm Reset Modal */}
