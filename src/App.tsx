@@ -268,6 +268,7 @@ export default function App() {
               onSignOut={handleSignOut}
               onExportCsv={app.exportCsv}
               onShowToast={app.showToast}
+              syncError={app.syncError}
             />
           )}
 

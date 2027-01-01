@@ -163,6 +163,7 @@ export function useLifeOS() {
   const [profileReady, setProfileReady] = useState<boolean>(false);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
   // Keep deliberate local theme/language choices until Firestore confirms those exact values.
@@ -355,7 +356,7 @@ export function useLifeOS() {
         return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
       });
       // Release the optimistic override only after the cloud echoes the selected language.
-      if (localLanguageOverrideRef.current && profile.language === localLanguageOverrideRef.current) {
+      if (!snapshot.metadata.hasPendingWrites && localLanguageOverrideRef.current && profile.language === localLanguageOverrideRef.current) {
         localLanguageOverrideRef.current = null;
       }
       // Keep the selected currency until Firestore echoes the same value.
@@ -529,12 +530,13 @@ export function useLifeOS() {
           syncItems('habits', state.habits, previous?.habits);
 
           if (hasWrites) await batch.commit();
+          setSyncError(null);
           lastSyncedStateRef.current = { uid: user.uid, state };
           if (localThemeOverrideRef.current === state.settings.theme) {
             localThemeOverrideRef.current = null;
           }
         } catch (error) {
-          setAuthError(error instanceof Error ? error.message : 'Cloud sync failed.');
+          setSyncError(error instanceof Error ? error.message : 'Cloud sync failed.');
         }
       });
     }, 350);
@@ -1062,6 +1064,7 @@ export function useLifeOS() {
     authLoading,
     authError,
     setAuthError,
+    syncError,
     permissions,
     notificationPermission: permissions.notifications,
     reminders,

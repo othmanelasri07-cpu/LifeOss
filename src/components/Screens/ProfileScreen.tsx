@@ -33,6 +33,7 @@ interface ProfileScreenProps {
   onSignOut: () => void;
   onExportCsv: () => void;
   onShowToast: (msg: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
+  syncError: string | null;
 }
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
@@ -53,6 +54,7 @@ export function ProfileScreen({
   onSignOut,
   onExportCsv,
   onShowToast,
+  syncError,
 }: ProfileScreenProps) {
   const { currency, language, dailyReminderTime, pushNotifications } = state.settings;
   const totalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
@@ -72,6 +74,16 @@ export function ProfileScreen({
 
   return (
     <div className="lifeos-profile-screen min-w-0 px-3 sm:px-4 md:px-8 pt-4 md:pt-5 pb-32 md:pb-10 space-y-4 md:space-y-5">
+      {syncError && (
+        <div role="alert" className="rounded-xl border-2 border-red-300 bg-red-50 px-3 py-2 text-start text-xs font-bold text-red-800">
+          {language === 'ar'
+            ? 'تعذرت مزامنة تغييراتك مع السحابة. تحقق من الاتصال وحاول مجدداً.'
+            : language === 'en'
+              ? 'Your changes could not sync to the cloud. Check your connection and try again.'
+              : 'Échec de la synchronisation cloud. Vérifiez votre connexion puis réessayez.'}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
