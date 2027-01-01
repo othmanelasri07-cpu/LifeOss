@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
+  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
   getFirestore, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { createSocialService } from '../src/lib/social.ts';
@@ -286,6 +286,21 @@ async function run() {
   });
   assert.equal((await getDoc(challengeRef)).data()?.progress?.[bob.uid], 1,
     'A participant can update their own progress.');
+  const commentRef = await addDoc(collection(alice.db, 'socialChallenges', 'challenge-valid', 'comments'), {
+    authorUid: alice.uid, authorName: '@alice_test', body: 'Let us keep going!', createdAt: serverTimestamp(),
+  });
+  assert((await getDoc(doc(bob.db, 'socialChallenges', 'challenge-valid', 'comments', commentRef.id))).exists(),
+    'An invited participant can read challenge comments.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'socialChallenges', 'challenge-valid', 'comments', commentRef.id)),
+    'A non-member cannot read challenge comments',
+  );
+  await expectPermissionDenied(
+    addDoc(collection(charlie.db, 'socialChallenges', 'challenge-valid', 'comments'), {
+      authorUid: charlie.uid, authorName: '@charlie_test', body: 'Unauthorized', createdAt: serverTimestamp(),
+    }),
+    'A non-member cannot add challenge comments',
+  );
   await expectPermissionDenied(
     updateDoc(doc(bob.db, 'socialChallenges', 'challenge-valid'), {
       progress: { [alice.uid]: 1, [bob.uid]: 1 }, updatedAt: serverTimestamp(),
