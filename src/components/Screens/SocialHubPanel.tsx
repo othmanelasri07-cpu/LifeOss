@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
-import { Activity, Bell, Flag, LockKeyhole, Medal, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
+import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
 import type { FriendRequest, SocialProfile } from '../../lib/social';
 import { db } from '../../lib/firebase';
@@ -8,12 +8,13 @@ import { db } from '../../lib/firebase';
 type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
+type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
 type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; requests: FriendRequest[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void };
 
 const copy = {
-  en: { activity:'Activity', notifications:'Notifications', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'Your social activity', emptyActivity:'Your activity will appear here as you connect and join challenges.', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', you:'You', friendRequest:'Friend request', pending:'Pending', challenge:'Challenge', block:'Block', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
-  fr: { activity:'Activité', notifications:'Notifications', challenges:'Défis', leaderboard:'Classement', profile:'Mon profil', privacy:'Confidentialité', recent:'Votre activité sociale', emptyActivity:'Votre activité apparaîtra ici lorsque vous vous connecterez et rejoindrez des défis.', create:'Créer un défi', title:'Nom du défi', description:'Description (facultatif)', target:'Objectif', unit:'Unité', endDate:'Date de fin', invite:'Inviter des amis', save:'Créer le défi', joined:'Participants', progress:'Progression', addProgress:'+1 progression', noChallenges:'Aucun défi. Créez-en un et invitez vos amis.', rank:'Rang', you:'Vous', friendRequest:'Demande d’ami', pending:'En attente', challenge:'Défi', block:'Bloquer', xp:'XP', noFriends:'Ajoutez des amis pour créer votre classement.', public:'Profil public', friendsOnly:'Amis uniquement', private:'Privé', allowRequests:'Autoriser les demandes', blocked:'Utilisateurs bloqués', noBlocked:'Aucun utilisateur bloqué.', unblock:'Débloquer', savePrivacy:'Enregistrer', profileSub:'Voici comment les autres membres de LifeOS vous voient.', yourHandle:'Votre nom d’utilisateur', currentXp:'XP total', challengeCreated:'Défi créé !', progressSaved:'Progression mise à jour.', privacySaved:'Confidentialité enregistrée.', blockedUser:'Utilisateur bloqué.', unblocked:'Utilisateur débloqué.', error:'Impossible de charger le hub social.', targetRequired:'Saisissez un nom et un objectif supérieur à zéro.' },
-  ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاطك الاجتماعي', emptyActivity:'سيظهر نشاطك هنا عند التواصل والانضمام إلى التحديات.', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', you:'أنت', friendRequest:'طلب صداقة', pending:'قيد الانتظار', challenge:'تحدٍ', block:'حظر', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
+  en: { activity:'Activity', notifications:'Notifications', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'Your social activity', emptyActivity:'Your activity will appear here as you connect and join challenges.', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', you:'You', friendRequest:'Friend request', pending:'Pending', challenge:'Challenge', block:'Block', details:'Details & comments', comments:'Comments', writeComment:'Write a comment…', sendComment:'Post comment', noComments:'No comments yet.', commentSent:'Comment posted.', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
+  fr: { activity:'Activité', notifications:'Notifications', challenges:'Défis', leaderboard:'Classement', profile:'Mon profil', privacy:'Confidentialité', recent:'Votre activité sociale', emptyActivity:'Votre activité apparaîtra ici lorsque vous vous connecterez et rejoindrez des défis.', create:'Créer un défi', title:'Nom du défi', description:'Description (facultatif)', target:'Objectif', unit:'Unité', endDate:'Date de fin', invite:'Inviter des amis', save:'Créer le défi', joined:'Participants', progress:'Progression', addProgress:'+1 progression', noChallenges:'Aucun défi. Créez-en un et invitez vos amis.', rank:'Rang', you:'Vous', friendRequest:'Demande d’ami', pending:'En attente', challenge:'Défi', block:'Bloquer', details:'Détails et commentaires', comments:'Commentaires', writeComment:'Écrire un commentaire…', sendComment:'Publier', noComments:'Aucun commentaire.', commentSent:'Commentaire publié.', xp:'XP', noFriends:'Ajoutez des amis pour créer votre classement.', public:'Profil public', friendsOnly:'Amis uniquement', private:'Privé', allowRequests:'Autoriser les demandes', blocked:'Utilisateurs bloqués', noBlocked:'Aucun utilisateur bloqué.', unblock:'Débloquer', savePrivacy:'Enregistrer', profileSub:'Voici comment les autres membres de LifeOS vous voient.', yourHandle:'Votre nom d’utilisateur', currentXp:'XP total', challengeCreated:'Défi créé !', progressSaved:'Progression mise à jour.', privacySaved:'Confidentialité enregistrée.', blockedUser:'Utilisateur bloqué.', unblocked:'Utilisateur débloqué.', error:'Impossible de charger le hub social.', targetRequired:'Saisissez un nom et un objectif supérieur à zéro.' },
+  ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاطك الاجتماعي', emptyActivity:'سيظهر نشاطك هنا عند التواصل والانضمام إلى التحديات.', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', you:'أنت', friendRequest:'طلب صداقة', pending:'قيد الانتظار', challenge:'تحدٍ', block:'حظر', details:'التفاصيل والتعليقات', comments:'التعليقات', writeComment:'اكتب تعليقاً…', sendComment:'نشر التعليق', noComments:'لا توجد تعليقات بعد.', commentSent:'تم نشر التعليق.', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
 };
 
 export function SocialHubPanel({ user, username, xp, friends, requests, onShowToast }: Props) {
@@ -31,6 +32,10 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
   const [endDate, setEndDate] = useState('');
   const [invited, setInvited] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
+  const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
+  const [comments, setComments] = useState<ChallengeComment[]>([]);
+  const [commentDraft, setCommentDraft] = useState('');
+  const [commentsLoading, setCommentsLoading] = useState(false);
 
   useEffect(() => {
     if (!db) return;
@@ -82,6 +87,38 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
     const current=Number(challenge.progress?.[user.uid]||0);
     try { await updateDoc(doc(db,'socialChallenges',challenge.id),{progress:{...challenge.progress,[user.uid]:Math.min(challenge.target,current+1)},updatedAt:serverTimestamp()}); onShowToast(t.progressSaved,'green'); }
     catch { onShowToast(t.error,'red'); }
+  };
+
+  const selectedChallenge = challenges.find(challenge => challenge.id === selectedChallengeId) ?? null;
+
+  const openChallengeDetails = async (challenge: Challenge) => {
+    if (!db) return;
+    setSelectedChallengeId(challenge.id);
+    setCommentsLoading(true);
+    try {
+      const snapshot = await getDocs(collection(db,'socialChallenges',challenge.id,'comments'));
+      const items = snapshot.docs.map(item=>({id:item.id,...item.data()} as ChallengeComment));
+      items.sort((a,b)=>{
+        const at=(a.createdAt as {seconds?:number}|undefined)?.seconds ?? 0;
+        const bt=(b.createdAt as {seconds?:number}|undefined)?.seconds ?? 0;
+        return at-bt;
+      });
+      setComments(items);
+    } catch { onShowToast(t.error,'red'); }
+    finally { setCommentsLoading(false); }
+  };
+
+  const postComment = async () => {
+    if (!db || !selectedChallengeId || !commentDraft.trim()) return;
+    const body=commentDraft.trim().slice(0,400);
+    try {
+      const created=await addDoc(collection(db,'socialChallenges',selectedChallengeId,'comments'),{
+        authorUid:user.uid, authorName:'@'+username, body, createdAt:serverTimestamp(),
+      });
+      setComments(old=>[...old,{id:created.id,authorUid:user.uid,authorName:'@'+username,body}]);
+      setCommentDraft('');
+      onShowToast(t.commentSent,'green');
+    } catch { onShowToast(t.error,'red'); }
   };
 
   const savePrivacy = async () => {
@@ -152,8 +189,15 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
         </div>
       </section>
       <section className={card}><h2 className="text-base font-extrabold text-on-surface">{t.challenges}</h2>
-        {challenges.length===0?<p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noChallenges}</p>:<div className="mt-3 space-y-3">{challenges.map(c=>{const value=Number(c.progress?.[user.uid]||0);return <article key={c.id} className="rounded-2xl border border-border-subtle bg-surface-subtle p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-on-surface">{c.title}</h3><p className="mt-1 text-xs text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></div><span className="rounded-xl bg-bee-gold-tint px-2 py-1 text-xs font-extrabold text-bee-gold-text">{value}/{c.target}</span></div>{c.description&&<p className="mt-2 text-xs font-semibold text-on-surface-muted">{c.description}</p>}<div className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-feather-green" style={{width:`${Math.min(100,value/c.target*100)}%`}}/></div><button type="button" disabled={value>=c.target} onClick={()=>void updateProgress(c)} className={`${button} mt-3 bg-feather-green text-white`}>{t.addProgress}</button></article>})}</div>}
+        {challenges.length===0?<p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noChallenges}</p>:<div className="mt-3 space-y-3">{challenges.map(c=>{const value=Number(c.progress?.[user.uid]||0);return <article key={c.id} className="rounded-2xl border border-border-subtle bg-surface-subtle p-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="truncate text-sm font-extrabold text-on-surface">{c.title}</h3><p className="mt-1 text-xs text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></div><span className="rounded-xl bg-bee-gold-tint px-2 py-1 text-xs font-extrabold text-bee-gold-text">{value}/{c.target}</span></div>{c.description&&<p className="mt-2 text-xs font-semibold text-on-surface-muted">{c.description}</p>}<div className="mt-3 h-2 overflow-hidden rounded-full bg-border-subtle"><div className="h-full rounded-full bg-feather-green" style={{width:`${Math.min(100,value/c.target*100)}%`}}/></div><div className="mt-3 flex flex-wrap items-center gap-2"><button type="button" disabled={value>=c.target} onClick={()=>void updateProgress(c)} className={`${button} bg-feather-green text-white`}>{t.addProgress}</button><button type="button" onClick={()=>void openChallengeDetails(c)} className={`${button} border border-border-subtle text-on-surface`}><MessageCircle className="mr-1 inline h-4 w-4"/>{t.details}</button></div></article>})}</div>}
       </section>
+      {selectedChallenge && <section className={card}>
+        <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><MessageCircle className="h-5 w-5 text-feather-green"/>{selectedChallenge.title}</h2><button type="button" onClick={()=>setSelectedChallengeId(null)} className={button+' border border-border-subtle text-on-surface'}>{t.close}</button></div>
+        <p className="mt-2 text-xs font-semibold text-on-surface-muted">{selectedChallenge.description || selectedChallenge.target+' '+selectedChallenge.unit}</p>
+        <h3 className="mt-4 text-sm font-extrabold text-on-surface">{t.comments} · {comments.length}</h3>
+        {commentsLoading ? <p className="mt-2 text-xs text-on-surface-muted">{t.socialLoading}</p> : comments.length===0 ? <p className="mt-2 rounded-xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.noComments}</p> : <div className="mt-2 max-h-56 space-y-2 overflow-y-auto">{comments.map(comment=><article key={comment.id} className="rounded-xl bg-surface-subtle p-3"><p className="text-xs font-extrabold text-on-surface">{comment.authorName}</p><p className="mt-1 break-words text-sm font-semibold text-on-surface-muted">{comment.body}</p></article>)}</div>}
+        <div className="mt-3 flex items-end gap-2"><textarea value={commentDraft} onChange={event=>setCommentDraft(event.target.value)} maxLength={400} rows={2} placeholder={t.writeComment} className="min-h-12 min-w-0 flex-1 rounded-2xl border-2 border-border-subtle bg-surface-subtle p-3 text-sm font-semibold text-on-surface"/><button type="button" disabled={!commentDraft.trim()} onClick={()=>void postComment()} className={button+' bg-feather-green text-white'}>{t.sendComment}</button></div>
+      </section>}
     </>}
 
     {tab==='leaderboard' && <section className={card}>
