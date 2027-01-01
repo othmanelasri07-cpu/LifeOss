@@ -19,6 +19,16 @@ Project-scoped design reference for OpenCode. This document unifies the installe
 | `threejs-*`, `r3f-*`, `blender-web-pipeline`, `spline-interactive` | 3D interfaces, WebGL, React Three Fiber, Blender-to-web pipeline | 3D interface work |
 | `qa-review` / `review-loop` | Visual QA, evidence-backed review-and-improvement loop | Pre-ship QA |
 
+
+## LifeOS implementation notes (source of truth)
+
+For the LifeOS app, the Stitch exports and the current implementation take precedence over generic rules above:
+- Light app canvas and subtle surface: `#F7F7F7`; white is reserved for elevated cards.
+- Typography: Nunito for Latin scripts, Cairo for Arabic RTL. Do not replace Nunito with a generic geometric sans-serif.
+- Keep the app's Duolingo-inspired tactile controls, 2px structural borders, rounded cards, and mobile-first layout; use Liquid Glass only for the navigation/header surfaces where implemented.
+- Quick Add intentionally exposes three primary tiles (Transaction, Task, Habit). Savings Goals are created from Finance, not a fourth Quick Add tile.
+- Preserve the dynamic English/French/Arabic localization, RTL behavior, and light/dark themes. Do not edit canonical Stitch exports while implementing the app.
+
 ## Core design standards
 
 ### 1. Design according to purpose (no uniformity mandate)
