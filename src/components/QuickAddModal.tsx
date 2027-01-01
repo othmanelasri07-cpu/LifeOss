@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Calendar, CalendarDays, Flame, Target, Wallet, X } from 'lucide-react';
+import { Calendar, CalendarDays, Flame, Wallet, X } from 'lucide-react';
 import type {
   Currency,
   HabitColor,
