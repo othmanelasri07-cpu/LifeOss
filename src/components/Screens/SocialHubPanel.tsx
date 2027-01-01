@@ -54,8 +54,15 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
   useEffect(() => {
     if (!db || !username) return;
-    void setDoc(doc(db,'publicProfiles',user.uid), { xp: Math.max(0, Math.floor(xp)), visibility, allowRequests, updatedAt: serverTimestamp() }, {merge:true}).catch(() => undefined);
-  }, [user.uid, username, xp]);
+    void setDoc(doc(db,'publicProfiles',user.uid), {
+      displayName: user.displayName || 'LifeOS user',
+      photoURL: user.photoURL || '',
+      xp: Math.max(0, Math.floor(xp)),
+      visibility,
+      allowRequests,
+      updatedAt: serverTimestamp(),
+    }, {merge:true}).catch(() => undefined);
+  }, [user.uid, user.displayName, user.photoURL, username, xp]);
 
   const leaderboard = useMemo(() => [{uid:user.uid,username,displayName:'You',xp}, ...friends.map(f=>({uid:f.uid,username:f.username,displayName:f.displayName,xp:Number((f as SocialProfile & {xp?:number}).xp)||0}))].sort((a,b)=>b.xp-a.xp),[friends,user.uid,username,xp]);
 
