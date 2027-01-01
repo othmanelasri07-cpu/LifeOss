@@ -3,7 +3,7 @@ import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
 import {
   collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
-  getFirestore, query, serverTimestamp, setDoc, updateDoc, where,
+  getFirestore, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { createSocialService } from '../src/lib/social.ts';
 
@@ -52,6 +52,23 @@ async function run() {
     createPublicProfile(bob, 'bob_test'),
     createPublicProfile(charlie, 'charlie_test'),
   ]);
+
+  // The imported shared Firebase singleton must also target the demo emulator project.
+  const { app: configuredFirebaseApp } = await import('../src/lib/firebase.ts');
+  assert.equal(configuredFirebaseApp?.options.projectId, 'demo-lifeos',
+    'The emulator test process must never initialize the production Firebase project.');
+
+  // A modified client cannot bypass the reserved-name validator with paired raw writes.
+  const reservedBatch = writeBatch(alice.db);
+  reservedBatch.set(doc(alice.db, 'publicProfiles', alice.uid), {
+    uid: alice.uid, username: 'lifeos', displayName: 'ALICE', photoURL: '', updatedAt: serverTimestamp(),
+  });
+  reservedBatch.set(doc(alice.db, 'usernames', 'lifeos'), {
+    uid: alice.uid, username: 'lifeos', updatedAt: serverTimestamp(),
+  });
+  await expectPermissionDenied(reservedBatch.commit(),
+    'A client cannot claim a reserved username by bypassing validateUsername');
+  await createPublicProfile(alice, 'alice_test');
 
   const found = await alice.social.searchProfiles('bob', alice.uid);
   assert(found.some((item) => item.uid === bob.uid), 'Real client searchProfiles finds a public username.');
