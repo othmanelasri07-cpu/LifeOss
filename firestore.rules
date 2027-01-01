@@ -432,7 +432,7 @@ service cloud.firestore {
       );
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'xp'])
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'xp'])
         && request.resource.data.uid == uid
         && request.resource.data.username is string
         && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
@@ -443,6 +443,8 @@ service cloud.firestore {
         && request.resource.data.photoURL.size() <= 2048
         && (!('visibility' in request.resource.data) || request.resource.data.visibility in ['public', 'friends', 'private'])
         && (!('allowRequests' in request.resource.data) || request.resource.data.allowRequests is bool)
+        && (!('showStats' in request.resource.data) || request.resource.data.showStats is bool)
+        && (!('allowChallenges' in request.resource.data) || request.resource.data.allowChallenges is bool)
         && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000))
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isOwner(uid);
@@ -451,11 +453,13 @@ service cloud.firestore {
     match /socialSettings/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasAll(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['ownerUid', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
         && request.resource.data.ownerUid == uid
         && request.resource.data.visibility in ['public', 'friends', 'private']
         && request.resource.data.allowRequests is bool
+        && (!('showStats' in request.resource.data) || request.resource.data.showStats is bool)
+        && (!('allowChallenges' in request.resource.data) || request.resource.data.allowChallenges is bool)
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isOwner(uid);
     }
