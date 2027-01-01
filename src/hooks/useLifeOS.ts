@@ -5,6 +5,7 @@ import { auth, db, googleProvider, isFirebaseConfigured } from '../lib/firebase'
 import type {
   AppState,
   AuthUserInfo,
+  Currency,
   HabitItem,
   Language,
   SavingsGoal,
@@ -167,6 +168,7 @@ export function useLifeOS() {
   // Keep deliberate local theme/language choices until Firestore confirms those exact values.
   const localThemeOverrideRef = useRef<ThemeMode | null>(null);
   const localLanguageOverrideRef = useRef<Language | null>(null);
+  const localCurrencyOverrideRef = useRef<Currency | null>(null);
   const lastSyncedStateRef = useRef<{ uid: string; state: AppState } | null>(null);
   const syncQueueRef = useRef<Promise<void>>(Promise.resolve());
   const stateRef = useRef(state);
@@ -329,7 +331,7 @@ export function useLifeOS() {
           },
           settings: {
             ...prev.settings,
-            currency: profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : profile.currency === 'MAD' ? 'MAD' : prev.settings.currency,
+            currency: localCurrencyOverrideRef.current ?? (profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : profile.currency === 'MAD' ? 'MAD' : prev.settings.currency),
             language: localLanguageOverrideRef.current ?? (profile.language === 'fr' || profile.language === 'ar' ? profile.language : profile.language === 'en' ? 'en' : prev.settings.language),
             timeFormat: profile.timeFormat === '12h' ? '12h' : profile.timeFormat === '24h' ? '24h' : prev.settings.timeFormat,
             theme: localThemeOverrideRef.current ?? (profile.theme === 'dark' ? 'dark' : profile.theme === 'light' ? 'light' : prev.settings.theme),
@@ -355,6 +357,10 @@ export function useLifeOS() {
       // Release the optimistic override only after the cloud echoes the selected language.
       if (localLanguageOverrideRef.current && profile.language === localLanguageOverrideRef.current) {
         localLanguageOverrideRef.current = null;
+      }
+      // Keep the selected currency until Firestore echoes the same value.
+      if (localCurrencyOverrideRef.current && profile.currency === localCurrencyOverrideRef.current) {
+        localCurrencyOverrideRef.current = null;
       }
     }, (error) => setAuthError(error.message));
 
@@ -765,6 +771,9 @@ export function useLifeOS() {
     }
     if (patch.language === 'en' || patch.language === 'fr' || patch.language === 'ar') {
       localLanguageOverrideRef.current = patch.language;
+    }
+    if (patch.currency === 'MAD' || patch.currency === 'EUR' || patch.currency === 'USD') {
+      localCurrencyOverrideRef.current = patch.currency;
     }
     setState((prev) => ({
       ...prev,
