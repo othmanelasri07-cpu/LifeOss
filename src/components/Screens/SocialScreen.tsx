@@ -32,12 +32,13 @@ interface SocialScreenProps {
   username: string;
   xp: number;
   streak: number;
+  weeklyXp: number[];
   onUsernameUpdated: (username: string) => void;
   onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
   t: Translations;
 }
 
-export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
+export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
   const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
   const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
