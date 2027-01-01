@@ -113,11 +113,11 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-extrabold text-on-surface">{name}</p>
           <p dir="ltr" className="truncate text-[11px] font-semibold text-on-surface-muted">@{friend.username || profileLabel(friend)} · {isOnline ? t.socialOnline : t.socialOffline}</p>
-          <p className="truncate text-[10px] font-bold text-on-surface-muted">{t.chatRetention}</p>
+          <p dir="auto" className="truncate text-[10px] font-bold text-on-surface-muted">{t.chatRetention}</p>
         </div>
       </header>
 
-      <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+      <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain px-[18px] py-3">
         {!loaded ? null : visible.length === 0 ? (
           <p className="mx-auto mt-6 max-w-xs rounded-2xl bg-surface-subtle p-4 text-center text-xs font-semibold text-on-surface-muted">{t.chatEmpty}</p>
         ) : (
