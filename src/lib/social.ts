@@ -55,17 +55,18 @@ export async function blockSocialUser(ownerUid: string, target: Pick<SocialProfi
     doc(firestore, 'friendships', target.uid + '_' + ownerUid),
   ];
   const [blockSnapshot, ...friendshipSnapshots] = await Promise.all([getDoc(blockRef), ...friendshipRefs.map((ref) => getDoc(ref))]);
-  if (blockSnapshot.exists()) return;
   const batch = writeBatch(firestore);
-  batch.set(blockRef, {
-    ownerUid,
-    blockedUid: target.uid,
-    username: target.username,
-    displayName: target.displayName,
-    createdAt: serverTimestamp(),
-  });
+  if (!blockSnapshot.exists()) {
+    batch.set(blockRef, {
+      ownerUid,
+      blockedUid: target.uid,
+      username: target.username,
+      displayName: target.displayName,
+      createdAt: serverTimestamp(),
+    });
+  }
   friendshipSnapshots.forEach((snapshot, index) => { if (snapshot.exists()) batch.delete(friendshipRefs[index]); });
-  await batch.commit();
+  if (!blockSnapshot.exists() || friendshipSnapshots.some((snapshot) => snapshot.exists())) await batch.commit();
 }
 
 export function normalizeUsername(value: string) {
