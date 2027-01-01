@@ -335,20 +335,238 @@ service cloud.firestore {
 
     // Public social identity: only these explicitly public fields are readable by signed-in users.
     match /publicProfiles/{uid} {
+      // Public profile documents contain no private account data; visibility controls app discovery.
       allow read: if isAuthenticated();
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'xp'])
         && request.resource.data.uid == uid
         && request.resource.data.username is string
-        && request.resource.data.username.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.username.matches('^[a-z0-9_]{3,20}
+
+    // Username reservations expose only the username-to-UID mapping to signed-in users.
+    match /usernames/{username} {
+      // Exact username lookups are needed for claims; collection enumeration is not.
+      allow get: if isAuthenticated();
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['uid', 'username', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == username
+        && username.matches('^[a-z0-9_]{3,20}$')
+        && !isReservedUsername(username)
+        && request.resource.data.updatedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == username;
+      allow update: if isAuthenticated()
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.username == username
+        && !isReservedUsername(username)
+        && request.resource.data.keys().hasOnly(['uid', 'username', 'updatedAt'])
+        && request.resource.data.updatedAt is timestamp
+        && existsAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == username;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Requests are visible only to their sender and recipient.
+    match /friendRequests/{requestId} {
+      // A missing-document get is harmless and must return "not found", not a rules null error.
+      // Existing documents remain readable only by their sender or recipient.
+      allow read: if isAuthenticated() && (
+        resource == null ||
+        resource.data.fromUid == request.auth.uid ||
+        resource.data.toUid == request.auth.uid
+      );
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
+        && request.resource.data.fromUid == request.auth.uid
+        && request.resource.data.toUid is string
+        && request.resource.data.toUid != request.auth.uid
+        && request.resource.data.fromUsername is string
+        && request.resource.data.toUsername is string
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.updatedAt is timestamp
+        && (
+          requestId == request.resource.data.fromUid + '_' + request.resource.data.toUid ||
+          requestId == request.resource.data.toUid + '_' + request.resource.data.fromUid
+        )
+        && existsAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.requestId == requestId
+        && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.lastRequestAt == request.time
+        && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+        && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
+        && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
+        && get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.username == request.resource.data.toUsername;
+      allow update: if isAuthenticated() && (
+        (
+          resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+          && request.resource.data.updatedAt is timestamp
+          && (
+            (resource.data.toUid == request.auth.uid && request.resource.data.status in ['accepted', 'declined']) ||
+            (resource.data.fromUid == request.auth.uid && request.resource.data.status == 'cancelled')
+          )
+        ) ||
+        (
+          resource.data.status in ['declined', 'cancelled', 'accepted']
+          // An accepted pair may be reopened only after its friendship document
+          // has been removed. This prevents bypassing the active friendship.
+          && !existsAfter(/databases/$(database)/documents/friendships/$(requestId))
+          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'fromUsername', 'toUsername', 'status', 'createdAt', 'updatedAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.toUid is string
+          && request.resource.data.toUid != request.auth.uid
+          && request.resource.data.status == 'pending'
+          && request.resource.data.createdAt is timestamp
+          && request.resource.data.updatedAt is timestamp
+          && (
+            requestId == request.resource.data.fromUid + '_' + request.resource.data.toUid ||
+            requestId == request.resource.data.toUid + '_' + request.resource.data.fromUid
+          )
+          && existsAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.requestId == requestId
+          && getAfter(/databases/$(database)/documents/socialRequestRateLimits/$(request.auth.uid)).data.lastRequestAt == request.time
+          && exists(/databases/$(database)/documents/publicProfiles/$(request.auth.uid))
+          && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
+          && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
+          && get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.username == request.resource.data.toUsername
+        )
+      );
+      allow delete: if false;
+    }
+
+    // A short per-sender cooldown is committed atomically with each new request.
+    // getAfter ties this write to the corresponding friendRequests write.
+    match /socialRequestRateLimits/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['requestId', 'lastRequestAt'])
+        && request.resource.data.keys().hasOnly(['requestId', 'lastRequestAt'])
+        && request.resource.data.requestId is string
+        && request.resource.data.lastRequestAt == request.time
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.fromUid == uid
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.createdAt == request.time;
+      allow update: if isOwner(uid)
+        && resource.data.lastRequestAt is timestamp
+        && request.time > resource.data.lastRequestAt + duration.value(10, 's')
+        && request.resource.data.keys().hasAll(['requestId', 'lastRequestAt'])
+        && request.resource.data.keys().hasOnly(['requestId', 'lastRequestAt'])
+        && request.resource.data.requestId is string
+        && request.resource.data.lastRequestAt == request.time
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.fromUid == uid
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.requestId)).data.createdAt == request.time;
+      allow delete: if false;
+    }
+
+    // Friendship records contain only the two member UIDs and are visible to those members.
+    match /friendships/{friendshipId} {
+      // As with requests, reads of an absent deterministic pair document must be allowed.
+      allow read: if isAuthenticated() && (resource == null || request.auth.uid in resource.data.members);
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['members', 'friendRequestId', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['members', 'friendRequestId', 'createdAt'])
+        && request.resource.data.members is list
+        && request.resource.data.members.size() == 2
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.members[0] != request.resource.data.members[1]
+        && request.resource.data.friendRequestId is string
+        && request.resource.data.createdAt is timestamp
+        && existsAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId))
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.status == 'accepted'
+        && getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.toUid == request.auth.uid
+        && request.resource.data.members.hasAll([
+          getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.fromUid,
+          getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.toUid
+        ])
+        && (
+          friendshipId == getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.fromUid + '_' + getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.toUid ||
+          friendshipId == getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.toUid + '_' + getAfter(/databases/$(database)/documents/friendRequests/$(request.resource.data.friendRequestId)).data.fromUid
+        );
+      allow update: if false;
+      allow delete: if isAuthenticated() && request.auth.uid in resource.data.members;
+    }
+
+    // Deny every path not explicitly granted above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+)
         && !isReservedUsername(request.resource.data.username)
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 80
         && request.resource.data.photoURL is string
         && request.resource.data.photoURL.size() <= 2048
+        && (!('visibility' in request.resource.data) || request.resource.data.visibility in ['public', 'friends', 'private'])
+        && (!('allowRequests' in request.resource.data) || request.resource.data.allowRequests is bool)
+        && (!('xp' in request.resource.data) || (request.resource.data.xp is int && request.resource.data.xp >= 0 && request.resource.data.xp <= 10000000))
         && request.resource.data.updatedAt is timestamp;
       allow delete: if isOwner(uid);
+    }
+
+    match /socialSettings/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasAll(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
+        && request.resource.data.ownerUid == uid
+        && request.resource.data.visibility in ['public', 'friends', 'private']
+        && request.resource.data.allowRequests is bool
+        && request.resource.data.updatedAt is timestamp;
+      allow delete: if isOwner(uid);
+    }
+
+    match /socialBlocks/{blockId} {
+      allow read: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['ownerUid', 'blockedUid', 'username', 'displayName', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'blockedUid', 'username', 'displayName', 'createdAt'])
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.blockedUid is string
+        && request.resource.data.blockedUid != request.auth.uid
+        && request.resource.data.username is string
+        && request.resource.data.displayName is string
+        && request.resource.data.createdAt == request.time
+        && blockId == request.auth.uid + '_' + request.resource.data.blockedUid;
+      allow delete: if isAuthenticated() && resource.data.ownerUid == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /socialChallenges/{challengeId} {
+      allow read: if isAuthenticated() && request.auth.uid in resource.data.members;
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll(['title', 'description', 'target', 'unit', 'endDate', 'createdBy', 'createdByName', 'members', 'progress', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['title', 'description', 'target', 'unit', 'endDate', 'createdBy', 'createdByName', 'members', 'progress', 'createdAt', 'updatedAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdByName is string
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 80
+        && request.resource.data.description is string && request.resource.data.description.size() <= 240
+        && request.resource.data.target is number && request.resource.data.target > 0 && request.resource.data.target <= 100000
+        && request.resource.data.unit is string && request.resource.data.unit.size() <= 20
+        && request.resource.data.endDate is string && request.resource.data.endDate.size() <= 20
+        && request.resource.data.members is list && request.resource.data.members.size() >= 1 && request.resource.data.members.size() <= 31
+        && request.auth.uid in request.resource.data.members
+        && request.resource.data.progress is map
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isAuthenticated()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['progress', 'updatedAt'])
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.progress is map
+        && request.resource.data.progress.diff(resource.data.progress).affectedKeys().hasOnly([request.auth.uid])
+        && request.resource.data.progress[request.auth.uid] is number
+        && request.resource.data.progress[request.auth.uid] >= resource.data.progress[request.auth.uid]
+        && request.resource.data.progress[request.auth.uid] <= resource.data.target;
+      allow delete: if isAuthenticated() && resource.data.createdBy == request.auth.uid;
     }
 
     // Username reservations expose only the username-to-UID mapping to signed-in users.
