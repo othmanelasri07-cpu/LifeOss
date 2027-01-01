@@ -8,8 +8,61 @@
   navFinance: string;
   navPlans: string;
   navHabits: string;
+  navFriends: string;
+
+  // Social / Friends
+  socialCommunity: string;
+  socialFriends: string;
+  socialConnectSubtitle: string;
+  socialSignInPrompt: string;
+  socialSignIn: string;
+  socialYourUsername: string;
+  socialUsernameHelp: string;
+  socialUsernameLabel: string;
+  socialSave: string;
+  socialSaving: string;
+  socialLettersOnly: string;
+  socialFindPeople: string;
+  socialSearchPlaceholder: string;
+  socialSearchMinHint: string;
+  socialSearching: string;
+  socialNoResults: string;
+  socialSearchPrompt: string;
+  socialOnline: string;
+  socialOffline: string;
+  socialStreak: (days: number) => string;
+  socialLastActive: (time: string) => string;
+  socialRequests: string;
+  socialRemove: string;
+  socialEmptyFriendsTitle: string;
+  socialEmptyFriendsBody: string;
+  socialIncoming: string;
+  socialOutgoing: string;
+  socialWantsConnect: string;
+  socialAccept: string;
+  socialDecline: string;
+  socialNoIncoming: string;
+  socialNoOutgoing: string;
+  socialCancel: string;
+  socialRemoveTitle: string;
+  socialRemoveBody: string;
+  socialKeepFriend: string;
+  socialRemoving: string;
+  socialUsernameSaved: string;
+  socialRequestSent: string;
+  socialRequestAccepted: string;
+  socialRequestDeclined: string;
+  socialFriendRemoved: string;
+  socialActionError: string;
+  socialSearchError: string;
+  socialAdd: string;
+  socialUsernameAria: string;
+  socialSearchAria: string;
+  socialClearSearchAria: string;
+  socialLoading: string;
   seeAll: string;
   today: string;
+  guestModeLabel: string;
   yesterday: string;
   daysShort: string[]; // Mon..Sun 1-letter
   weekdaysShort: string[]; // Mon..Sun 3-letter
@@ -26,6 +79,7 @@
   // Today Dashboard
   greetingMorning: string;
   greetingAfternoon: string;
+  greetingEvening: string;
   currencyName: string;
   amountLabel: string;
   emptyStateTitle: string;
@@ -72,6 +126,7 @@
   noHabits: string;
   streak: string;
   streakDays: (n: number) => string;
+  streakFreezeCount: (n: number) => string;
   tasksCount: (n: number) => string;
   upNextReminders: string;
   noRemindersToday: string;
@@ -140,9 +195,17 @@
   forgotPassword: string;
   orDivider: string;
   continueAsGuestFooter: string;
+  skipForNow: string;
   firebaseNotConfigured: string;
   authResetSent: string;
   authErrorGeneric: string;
+  authInvalidEmail: string;
+  authPasswordTooShort: string;
+  authNameRequired: string;
+  authInvalidCredentials: string;
+  authEmailInUse: string;
+  authWeakPassword: string;
+  authNetworkError: string;
   signedInToast: string;
   migratedToast: string;
 
@@ -183,6 +246,47 @@
   // Arabic
   arabicTitle: string;
   arabicDescription: string;
+
+  // Screen labels restored for the current app UI
+  accountSection: string; activeStreak: string; appUpdatesSection: string;
+  appearanceLabel: string; bestStreakBadge: (n: number) => string;
+  budgetLeft: string; catBills: string; catFood: string; catHealth: string;
+  catIncome: string; catOther: string; catShopping: string; catTransport: string;
+  checkBtn: string; continueWithGoogle: string; createAccountTitle: string;
+  createNewHabit: string; currencyLabel: string; dailyReminderLabel: string;
+  dailyReminderTime: string; darkTheme: string; dataSection: string;
+  defaultCurrency: string; dueToday: string; exportCsv: string;
+  filterAll: string; filterBills: string; filterDone: string; filterHigh: string;
+  filterToday: string; generalSection: string;
+  guestLocalHint: string; guestMode: string; guestSignInSub: string;
+  habitsCompletedWeek: (n: number) => string; habitsTitle: string;
+  inlineAddPlaceholder: string; keepSafeSub: string; keepSafeTitle: string;
+  languageLabel: string; lightTheme: string; mergeBtn: string;
+  mergePromptBody: string; mergePromptTitle: string; noRemindersFound: string;
+  noTasksMatch: string; noTasksYet: string; noTasksForDay: string; notifications: string; notificationsEnabled: string;
+  notificationsEnabledToast: string; notificationsHabitsSection: string;
+  notificationsPermissionDenied: string; ofTodayDone: string;
+  periodAfternoon: string; periodEvening: string; periodMorning: string;
+  periodRecurringBills: string; plansTitle: string; preferencesSection: string;
+  priorityHigh: string; priorityLow: string; priorityMedium: string;
+  privacyNote: string; profileTitle: string; pushNotifications: string;
+  qaAmountOptionalPlaceholder: string; qaCategoryLabel: string; qaColorLabel: string;
+  qaExpense: string; qaHabitTab: string; qaHabitTitlePlaceholder: string;
+  qaIconLabel: string; qaIncome: string; qaNotePlaceholder: string;
+  qaPriorityLabel: string; qaRecurringLabel: string; qaSaveHabit: string;
+  qaSaveTask: string; qaSaveTransaction: string; qaTaskTab: string;
+  qaTaskTitlePlaceholder: string; qaTransactionTab: string; recurringMonthly: string;
+  reminders: string; remindersFound: string; resetConfirmBody: string;
+  resetConfirmTitle: string; resetLocalData: string; savedLabel: string;
+  searchPlaceholder: string; settingsTitle: string; signInBtn: string;
+  signInWithEmail: string; signOut: string; signedInAs: string;
+  signedInCloudSub: string; signedInCloudTitle: string; skipMergeBtn: string;
+  soundHaptics: string; streakFreezeAlerts: string; syncBannerSub: string;
+  syncWithGoogle: string; tagBill: string; tagPersonal: string; tagPlan: string;
+  tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
+  totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
+  weeklyXpMomentum: string; welcomeBack: string;
+
 }
 
 export const TRANSLATIONS: Translations = {
@@ -195,8 +299,59 @@ export const TRANSLATIONS: Translations = {
   navFinance: 'Finance',
   navPlans: 'Plans',
   navHabits: 'Habits',
-  seeAll: 'See All',
+  navFriends: 'Friends',
+  socialCommunity: 'LifeOS community',
+  socialFriends: 'Friends',
+  socialConnectSubtitle: 'Connect using a public username. Your email and private LifeOS data stay private.',
+  socialSignInPrompt: 'Sign in to create a username, find friends, and manage requests.',
+  socialSignIn: 'Sign in',
+  socialYourUsername: 'Your public username',
+  socialUsernameHelp: 'This is how friends find you.',
+  socialUsernameLabel: 'USERNAME · 3–20 CHARACTERS',
+  socialSave: 'Save',
+  socialSaving: 'Saving…',
+  socialLettersOnly: 'Use 3–20 letters, numbers or underscores.',
+  socialFindPeople: 'Find people',
+  socialSearchPlaceholder: 'Search by username…',
+  socialSearchMinHint: 'Enter at least 3 characters to search public usernames.',
+  socialSearching: 'Searching…',
+  socialNoResults: 'No matching users found. Check the username and try again.',
+  socialSearchPrompt: 'Search for someone by their public username.',
+  socialOnline: 'Online',
+  socialOffline: 'Offline',
+  socialStreak: (days: number) => days + ' day streak',
+  socialLastActive: (time: string) => 'Last active ' + time,
+  socialRequests: 'Requests',
+  socialRemove: 'Remove',
+  socialEmptyFriendsTitle: 'Your friends will appear here',
+  socialEmptyFriendsBody: 'Search for a username above to connect.',
+  socialIncoming: 'Incoming requests',
+  socialOutgoing: 'Sent requests',
+  socialWantsConnect: 'Wants to connect',
+  socialAccept: 'Accept',
+  socialDecline: 'Decline',
+  socialNoIncoming: 'No incoming requests.',
+  socialNoOutgoing: 'No sent requests.',
+  socialCancel: 'Cancel',
+  socialRemoveTitle: 'Remove friend?',
+  socialRemoveBody: 'Remove this person from your friends list?',
+  socialKeepFriend: 'Keep friend',
+  socialRemoving: 'Removing…',
+  socialUsernameSaved: 'Username saved!',
+  socialRequestSent: 'Friend request sent.',
+  socialRequestAccepted: 'Friend request accepted.',
+  socialRequestDeclined: 'Request declined.',
+  socialFriendRemoved: 'Friend removed.',
+  socialActionError: 'Could not complete this action. Please try again.',
+  socialSearchError: 'Search failed. Please try again.',
+  socialAdd: 'Add',
+  socialUsernameAria: 'Username',
+  socialSearchAria: 'Search username',
+  socialClearSearchAria: 'Clear search',
+  socialLoading: 'Loading social data',
+  seeAll: 'See all',
   today: 'Today',
+  guestModeLabel: 'Guest Mode',
   yesterday: 'Yesterday',
   daysShort: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
   weekdaysShort: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -213,6 +368,7 @@ export const TRANSLATIONS: Translations = {
   // Today Dashboard
   greetingMorning: 'Good morning!',
   greetingAfternoon: 'Good afternoon!',
+  greetingEvening: 'Good evening!',
   currencyName: 'MAD',
   amountLabel: 'Amount',
   emptyStateTitle: 'No data yet',
@@ -262,8 +418,9 @@ export const TRANSLATIONS: Translations = {
     n === 0
       ? "Commence ta première série aujourd'hui"
       : `${n} ${n === 1 ? 'jour' : 'jours'}`,
+  streakFreezeCount: (n: number) => `Protection de série · ${n}`,
   tasksCount: (n: number) => `${n} ${n === 1 ? 'tâche' : 'tâches'}`,
-  upNextReminders: 'Upcoming reminders',
+  upNextReminders: 'Up Next Reminders',
   noRemindersToday: 'Everything is up to date!',
 
   // Finance
@@ -320,10 +477,7 @@ export const TRANSLATIONS: Translations = {
   deleteAccount: 'Supprimer le compte',
 
   // Auth
-  authSubtitle: (streak: number) =>
-    streak === 0
-      ? "Commence ta première série aujourd'hui"
-      : `Synchronisez votre budget, vos rappels et votre série de ${streak} jours sur tous vos appareils.`,
+  authSubtitle: (_streak: number) => 'Sync your budget, reminders, and 12-day streak across all devices',
   signInTab: 'Connexion',
   signUpTab: 'Inscription',
   fullNameLabel: 'Nom complet',
@@ -333,11 +487,18 @@ export const TRANSLATIONS: Translations = {
   passwordLabel: 'Mot de passe',
   forgotPassword: 'Mot de passe oublié ?',
   orDivider: 'OU',
-  continueAsGuestFooter: 'Continuer en invité — données enregistrées localement',
+  continueAsGuestFooter: 'All data stays on your device',
   firebaseNotConfigured:
     "Clés Firebase manquantes. Copiez .env.example vers .env.local et ajoutez votre configuration Web Firebase pour activer l'authentification et Firestore.",
   authResetSent: 'E-mail de réinitialisation envoyé !',
   authErrorGeneric: 'Échec de connexion. Vérifiez vos informations.',
+  authInvalidEmail: 'Saisissez une adresse e-mail valide.',
+  authPasswordTooShort: 'Le mot de passe doit contenir au moins 6 caractères.',
+  authNameRequired: 'Saisissez votre nom.',
+  authInvalidCredentials: 'Adresse e-mail ou mot de passe incorrect.',
+  authEmailInUse: 'Un compte existe déjà avec cette adresse e-mail.',
+  authWeakPassword: 'Choisissez un mot de passe plus sûr.',
+  authNetworkError: 'Erreur réseau. Vérifiez votre connexion puis réessayez.',
   signedInToast: 'Connecté et synchronisé !',
   migratedToast: 'Données invité synchronisées !',
 
@@ -381,4 +542,122 @@ export const TRANSLATIONS: Translations = {
   arabicTitle: 'الحياة المالية',
   arabicDescription:
     'Organisez vos finances, construisez de bonnes habitudes et suivez votre série',
+
+  accountSection: 'Account',
+  activeStreak: 'Active streak',
+  appUpdatesSection: 'App updates',
+  appearanceLabel: 'Appearance',
+  bestStreakBadge: (n: number) => `Best streak: ${n} days`,
+  budgetLeft: 'Budget left',
+  catBills: 'Bills',
+  catFood: 'Food',
+  catHealth: 'Health',
+  catIncome: 'Income',
+  catOther: 'Other',
+  catShopping: 'Shopping',
+  catTransport: 'Transport',
+  checkBtn: 'Check',
+  continueWithGoogle: 'Continue with Google',
+  createAccountTitle: 'Create your account',
+  createNewHabit: 'Create new habit',
+  currencyLabel: 'Currency',
+  dailyReminderLabel: 'Daily reminder',
+  dailyReminderTime: 'Daily reminder time',
+  darkTheme: 'Dark',
+  dataSection: 'Data',
+  defaultCurrency: 'Default currency',
+  dueToday: 'Due today',
+  exportCsv: 'Export Data (CSV)',
+  filterAll: 'All',
+  filterBills: 'Bills',
+  filterDone: 'Completed',
+  filterHigh: 'High Priority',
+  filterToday: 'Today',
+  generalSection: 'General',
+  guestLocalHint: 'Guest data is stored on this device.',
+  guestMode: 'Continue as guest',
+  skipForNow: 'Skip for now',
+  guestSignInSub: 'Sign in to sync your data',
+  habitsCompletedWeek: (n: number) => `${n} habits completed this week`,
+  habitsTitle: 'Habits',
+  inlineAddPlaceholder: 'Add a task or reminder...',
+  keepSafeSub: 'Sign in to keep your progress synced across devices.',
+  keepSafeTitle: 'Keep your LifeOS safe!',
+  languageLabel: 'Language',
+  lightTheme: 'Light',
+  mergeBtn: 'Merge data',
+  mergePromptBody: 'Add your guest data to your account?',
+  mergePromptTitle: 'Sync your guest progress',
+  noRemindersFound: 'No reminders found',
+  noTasksMatch: 'No tasks match these filters',
+  noTasksYet: 'No tasks yet — add your first task or reminder.',
+  noTasksForDay: 'No tasks scheduled for this day.',
+  notifications: 'Notifications',
+  notificationsEnabled: 'Notifications enabled',
+  notificationsEnabledToast: 'Notifications enabled',
+  notificationsHabitsSection: 'Notifications and habits',
+  notificationsPermissionDenied: 'Notifications are blocked in your browser settings.',
+  ofTodayDone: 'of today completed',
+  periodAfternoon: 'Afternoon',
+  periodEvening: 'Evening',
+  periodMorning: 'Morning',
+  periodRecurringBills: 'Recurring bills',
+  plansTitle: 'Plans',
+  preferencesSection: 'Preferences',
+  priorityHigh: 'High',
+  priorityLow: 'Low',
+  priorityMedium: 'Medium',
+  privacyNote: 'Your data stays associated with your account.',
+  profileTitle: 'Profile',
+  pushNotifications: 'Push notifications',
+  qaAmountOptionalPlaceholder: 'Amount (optional)',
+  qaCategoryLabel: 'Category',
+  qaColorLabel: 'Color',
+  qaExpense: 'Expense',
+  qaHabitTab: 'Add Habit',
+  qaHabitTitlePlaceholder: 'Habit name',
+  qaIconLabel: 'Icon',
+  qaIncome: 'Income',
+  qaNotePlaceholder: 'Add a note (optional)',
+  qaPriorityLabel: 'Priority',
+  qaRecurringLabel: 'Repeat',
+  qaSaveHabit: 'Save habit',
+  qaSaveTask: 'Save task',
+  qaSaveTransaction: 'Save transaction',
+  qaTaskTab: 'Add Reminder / Task',
+  qaTaskTitlePlaceholder: 'Task title',
+  qaTransactionTab: 'Add Expense / Income',
+  recurringMonthly: 'Monthly',
+  reminders: 'Reminders',
+  remindersFound: 'Reminders found',
+  resetConfirmBody: 'This will remove locally stored app data from this device.',
+  resetConfirmTitle: 'Reset local data?',
+  resetLocalData: 'Reset local data',
+  savedLabel: 'saved',
+  searchPlaceholder: 'Search tasks...',
+  settingsTitle: 'Settings',
+  signInBtn: 'Sign in',
+  signInWithEmail: 'Sign in with email',
+  signOut: 'Sign out',
+  signedInAs: 'Signed in as',
+  signedInCloudSub: 'Your progress is synced to the cloud.',
+  signedInCloudTitle: 'Connected account',
+  skipMergeBtn: 'Not now',
+  soundHaptics: 'Sounds and haptics',
+  streakFreezeAlerts: 'Streak freeze alerts',
+  syncBannerSub: 'Sign in to sync your progress.',
+  syncWithGoogle: 'Sync with Google',
+  tagBill: 'Bill',
+  tagPersonal: 'Personal',
+  tagPlan: 'Plan',
+  tagWork: 'Work',
+  tasksCompletedSuffix: 'tasks completed',
+  timeFormatLabel: 'Time format',
+  totalXp: 'Total XP',
+  upToDate: 'Up to date',
+  upToDateToast: 'Your app is up to date.',
+  versionLatest: 'Latest version',
+  weeklyXpMomentum: 'Weekly XP momentum',
+  welcomeBack: 'Welcome back!',
+
 };

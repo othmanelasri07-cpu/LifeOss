@@ -1,18 +1,21 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { CloudUpload } from 'lucide-react';
 import { useLifeOS } from './hooks/useLifeOS';
 import type { QuickAddTab, Screen } from './types';
 import { getTodayIso } from './utils/format';
 import { BottomNav, DesktopSidebar, TopBar } from './components/TactileUI';
-import { QuickAddModal } from './components/QuickAddModal';
-import { TodayScreen } from './components/Screens/TodayScreen';
-import { FinanceScreen } from './components/Screens/FinanceScreen';
-import { PlansScreen } from './components/Screens/PlansScreen';
-import { HabitsScreen } from './components/Screens/HabitsScreen';
-import { ProfileScreen } from './components/Screens/ProfileScreen';
-import { SettingsScreen } from './components/Screens/SettingsScreen';
-import { AuthScreen } from './components/Screens/AuthScreen';
-import { OnboardingWalkthrough } from './components/Screens/OnboardingWalkthrough';
+const QuickAddModal = lazy(() => import('./components/QuickAddModal').then((m) => ({ default: m.QuickAddModal })));
+// Load screens on demand so the initial app shell stays small.
+const TodayScreen = lazy(() => import('./components/Screens/TodayScreen').then((m) => ({ default: m.TodayScreen })));
+const FinanceScreen = lazy(() => import('./components/Screens/FinanceScreen').then((m) => ({ default: m.FinanceScreen })));
+const PlansScreen = lazy(() => import('./components/Screens/PlansScreen').then((m) => ({ default: m.PlansScreen })));
+const HabitsScreen = lazy(() => import('./components/Screens/HabitsScreen').then((m) => ({ default: m.HabitsScreen })));
+const ProfileScreen = lazy(() => import('./components/Screens/ProfileScreen').then((m) => ({ default: m.ProfileScreen })));
+const SocialScreen = lazy(() => import('./components/Screens/SocialScreen').then((m) => ({ default: m.SocialScreen })));
+const SettingsScreen = lazy(() => import('./components/Screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen })));
+const AuthScreen = lazy(() => import('./components/Screens/AuthScreen').then((m) => ({ default: m.AuthScreen })));
+const OnboardingWalkthrough = lazy(() => import('./components/Screens/OnboardingWalkthrough').then((m) => ({ default: m.OnboardingWalkthrough })));
+const TutorialScreen = lazy(() => import('./components/Screens/TutorialScreen').then((m) => ({ default: m.TutorialScreen })));
 
 const TOAST_TONES = {
   green: 'bg-feather-green border-feather-green-edge text-white',
@@ -23,7 +26,7 @@ const TOAST_TONES = {
 };
 
 // Screens that can be reopened from the URL; auth and onboarding are decided by state
-const URL_SCREENS = ['today', 'finance', 'plans', 'habits', 'profile', 'settings'];
+const URL_SCREENS = ['today', 'finance', 'plans', 'habits', 'social', 'profile', 'settings'];
 
 export default function App() {
   const app = useLifeOS();
@@ -38,20 +41,22 @@ export default function App() {
   const [quickAddTab, setQuickAddTab] = useState<QuickAddTab>('transaction');
   const [plansQuickFocused, setPlansQuickFocused] = useState(false);
 
-  // URL routing: follow the hash (browser back button) and keep it in step with the screen
+  // URL routing: signed-out visitors must not be sent back to a stale dashboard hash.
   useEffect(() => {
     const onHashChange = () => {
       const hash = window.location.hash.slice(1);
-      if (URL_SCREENS.includes(hash)) setScreen(hash as Screen);
+      if (hasSession && URL_SCREENS.includes(hash)) setScreen(hash as Screen);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
+  }, [hasSession]);
 
   useEffect(() => {
-    if (!app.profileReady) return;
+    if (!app.profileReady || !hasSession) return;
+    // Auth/onboarding are state-driven flow screens, not URL destinations.
+    if (screen === 'auth' || screen === 'onboarding' || screen === 'tutorial') return;
     if (window.location.hash.slice(1) !== screen) window.location.hash = screen;
-  }, [screen, app.profileReady]);
+  }, [screen, app.profileReady, hasSession]);
 
   // Sync auth / onboarding transitions automatically
   useEffect(() => {
@@ -64,6 +69,10 @@ export default function App() {
     if (screen === 'auth' && !app.user) return;
     if (!app.onboarded) {
       if (screen !== 'onboarding') setScreen('onboarding');
+      return;
+    }
+    if (app.user && !app.state.profile.tutorialCompleted) {
+      if (screen !== 'tutorial') setScreen('tutorial');
       return;
     }
     if (screen === 'auth' || screen === 'onboarding' || screen === 'tutorial') {
@@ -124,19 +133,8 @@ export default function App() {
   // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
 
   return (
-    <div className="min-h-[100dvh] bg-[#F2F4F2] dark:bg-slate-950 flex w-full">
-      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-slate-900 md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
-        {/* XP / Feedback Toast */}
-        {app.toast && (
-          <div
-            key={app.toast.id}
-            role="status"
-            className={`fixed top-16 left-1/2 z-[60] -translate-x-1/2 rounded-full border-b-4 px-4 py-2 text-[13px] font-extrabold whitespace-nowrap animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}
-          >
-            {app.toast.text}
-          </div>
-        )}
-
+    <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full">
+      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
         {/* Desktop Sidebar (Left in LTR, Right in Arabic RTL) */}
         {showChrome && (
           <DesktopSidebar
@@ -163,7 +161,16 @@ export default function App() {
           />
         )}
 
+        {app.toast && (
+          <div className="w-full px-4 pt-3" aria-live="polite">
+            <div key={app.toast.id} role="status" className={`mx-auto w-fit max-w-full rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}>
+              {app.toast.text}
+            </div>
+          </div>
+        )}
+
         {/* Screens */}
+        <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>
         <main>
           {screen === 'today' && (
             <TodayScreen
@@ -187,6 +194,7 @@ export default function App() {
               lang={app.lang}
               onChangeCurrency={(currency) => app.updateSettings({ currency })}
               onOpenAddTransaction={() => openQuickAdd('transaction')}
+              onOpenAddGoal={() => openQuickAdd('goal')}
               onTopUpGoal={app.topUpGoal}
               onDeleteTransaction={app.deleteTransaction}
             />
@@ -224,11 +232,29 @@ export default function App() {
             />
           )}
 
+          {screen === 'social' && (
+            <SocialScreen
+              user={app.user}
+              onNavigate={navigate}
+              username={app.state.profile.username}
+              xp={app.state.stats.xp}
+              streak={app.state.stats.streak}
+              weeklyXp={app.state.stats.weeklyXp}
+              isDark={app.state.settings.theme === 'dark'}
+              onToggleTheme={() => app.updateSettings({ theme: app.state.settings.theme === 'dark' ? 'light' : 'dark' })}
+              onUsernameUpdated={(username) => app.updateProfile({ username })}
+              onShowToast={app.showToast}
+              t={app.t}
+            />
+          )}
+
           {screen === 'profile' && (
             <ProfileScreen
               state={app.state}
               t={app.t}
               user={app.user}
+              username={app.state.profile.username}
+              onUpdatePublicIdentity={app.updatePublicIdentity}
               onNavigate={navigate}
               onUpdateSettings={app.updateSettings}
               onGoogleSignIn={() => {
@@ -239,6 +265,7 @@ export default function App() {
               onSignOut={handleSignOut}
               onExportCsv={app.exportCsv}
               onShowToast={app.showToast}
+              syncError={app.syncError}
             />
           )}
 
@@ -247,12 +274,19 @@ export default function App() {
               state={app.state}
               t={app.t}
               user={app.user}
+              username={app.state.profile.username}
+              onUpdatePublicIdentity={app.updatePublicIdentity}
               onBack={() => navigate(prevScreen === 'settings' ? 'profile' : prevScreen)}
               onNavigate={navigate}
               onUpdateSettings={app.updateSettings}
               onExportCsv={app.exportCsv}
               onResetLocalData={app.resetLocalData}
               onSignOut={handleSignOut}
+              reminders={app.reminders}
+              cookieConsent={app.cookieConsent}
+              acceptAllCookies={app.acceptAllCookies}
+              rejectOptionalCookies={app.rejectOptionalCookies}
+              customizeCookies={app.customizeCookies}
             />
           )}
 
@@ -281,18 +315,36 @@ export default function App() {
             <OnboardingWalkthrough
               lang={app.lang}
               initialCurrency={app.state.settings.currency}
+              requiresIdentity={Boolean(app.user)}
+              userId={app.user?.uid}
+              initialUsername={app.state.profile.username}
+              initialAvatar={app.user?.photoURL || ''}
               onChangeLanguage={(language) => void app.updateSettings({ language })}
               onChangeCurrency={(currency) => void app.updateSettings({ currency })}
-              onComplete={(monthlyBudgetMad) => {
-                void app.updateProfileInfo({
+              onComplete={async (monthlyBudgetMad, identity) => {
+                if (identity) await app.updatePublicIdentity(identity.username, identity.avatar);
+                app.updateProfileInfo({
                   monthlyBudget: monthlyBudgetMad,
                   onboardingCompleted: true,
+                  tutorialCompleted: !identity,
                 });
+                navigate(identity ? 'tutorial' : 'today');
+              }}
+            />
+          )}
+
+          {screen === 'tutorial' && (
+            <TutorialScreen
+              lang={app.lang}
+              username={app.state.profile.username}
+              onFinish={() => {
+                app.updateProfileInfo({ tutorialCompleted: true });
                 navigate('today');
               }}
             />
           )}
         </main>
+        </Suspense>
         </div>
 
         {/* Bottom Navigation Bar + Detached Green "+" Orb */}
@@ -308,16 +360,19 @@ export default function App() {
         )}
 
         {/* Quick-Add Bottom Sheet */}
-        <QuickAddModal
-          open={quickAddOpen}
-          initialTab={quickAddTab}
-          currency={app.state.settings.currency}
-          t={app.t}
-          onClose={() => setQuickAddOpen(false)}
-          onAddTransaction={app.addTransaction}
-          onAddTask={app.addTask}
-          onAddHabit={app.addHabit}
-        />
+        <Suspense fallback={null}>
+          <QuickAddModal
+            open={quickAddOpen}
+            initialTab={quickAddTab}
+            currency={app.state.settings.currency}
+            t={app.t}
+            onClose={() => setQuickAddOpen(false)}
+            onAddTransaction={app.addTransaction}
+            onAddTask={app.addTask}
+            onAddHabit={app.addHabit}
+            onAddGoal={app.addGoal}
+          />
+        </Suspense>
 
         {/* Guest-to-Cloud Merge Prompt Modal */}
         {app.showMergePrompt && (

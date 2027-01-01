@@ -90,9 +90,9 @@ export function PlansScreen({
   };
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-4">
+    <div className="lifeos-plans-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="lifeos-plans-header flex items-center justify-between gap-2">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
           {t.plansTitle}
         </h1>
@@ -129,7 +129,7 @@ export function PlansScreen({
       )}
 
       {/* 7-Day Horizontal Strip */}
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="lifeos-plans-week grid grid-cols-7 gap-1.5">
         {weekDates.map((iso, idx) => {
           const dayNum = Number(iso.slice(8, 10));
           const active = selectedDay === iso && filter === 'all';
@@ -171,7 +171,7 @@ export function PlansScreen({
       </div>
 
       {/* Filter Chips Row — Polish #2: clean horizontal scroll + right padding + subtle fade edge */}
-      <div className="relative -mx-4">
+      <div className="lifeos-plans-filters relative -mx-4">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar ps-4 pe-10 py-0.5">
           {filterChips.map((chip) => {
             const active = filter === chip.id;
@@ -204,10 +204,10 @@ export function PlansScreen({
       {/* Grouped Task Sections */}
       {sections.length === 0 ? (
         <div className="tactile-card p-6 text-center text-[14px] font-semibold text-on-surface-muted">
-          {t.noTasksMatch}
+          {state.tasks.length === 0 ? t.noTasksYet : (filter !== 'all' || searchQuery.trim() ? t.noTasksMatch : t.noTasksForDay)}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="lifeos-plans-sections space-y-4">
           {sections.map((section) => (
             <section key={section.key} className="space-y-2">
               <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
@@ -226,6 +226,8 @@ export function PlansScreen({
                       <button
                         type="button"
                         onClick={() => onToggleTask(task.id)}
+                        role="checkbox"
+                        aria-checked={task.completed}
                         aria-label={task.title}
                         className={`w-7 h-7 rounded-[9px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
                           task.completed

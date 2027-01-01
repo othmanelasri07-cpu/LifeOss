@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Eye, EyeOff, Info } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Info, LoaderCircle } from 'lucide-react';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo } from '../TactileUI';
 import { GoogleGlyph } from './ProfileScreen';
@@ -40,30 +40,49 @@ export function AuthScreen({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+  const [localAuthMessage, setLocalAuthMessage] = useState<string | null>(null);
+  const [localAuthIsSuccess, setLocalAuthIsSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setLocalAuthMessage(null);
+    setLocalAuthIsSuccess(false);
+    onClearError();
+    const normalizedEmail = email.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (mode === 'signup' && !fullName.trim()) {
+      setLocalAuthMessage(t.authNameRequired);
+      return;
+    }
+    if (!emailRegex.test(normalizedEmail)) {
+      setLocalAuthMessage(t.authInvalidEmail);
+      return;
+    }
+    if (password.length < 6) {
+      setLocalAuthMessage(t.authPasswordTooShort);
+      return;
+    }
     const ok =
       mode === 'signin'
-        ? await onEmailSignIn(email, password)
-        : await onEmailSignUp(fullName, email, password);
+        ? await onEmailSignIn(normalizedEmail, password)
+        : await onEmailSignUp(fullName.trim(), normalizedEmail, password);
     if (ok) onBack();
   };
 
   const handleForgotPassword = async () => {
-    if (!email?.trim()) {
-      setAuthError('Please enter your email address first.');
-      return;
-    }
+    setLocalAuthMessage(null);
+    setLocalAuthIsSuccess(false);
+    onClearError();
+    const normalizedEmail = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      setAuthError('Please enter a valid email address.');
+    if (!emailRegex.test(normalizedEmail)) {
+      setLocalAuthMessage(t.authInvalidEmail);
       return;
     }
-    setAuthError('');
-    const ok = await onForgotPassword(email);
+    const ok = await onForgotPassword(normalizedEmail);
     if (ok) {
-      setAuthError('A password reset link has been sent to ' + email);
+      setLocalAuthMessage(t.authResetSent);
+      setLocalAuthIsSuccess(true);
     }
   };
 
@@ -73,36 +92,31 @@ export function AuthScreen({
   };
 
   return (
-    <div className="min-h-[100dvh] bg-white dark:bg-slate-900 md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-between pt-safe pb-safe md:justify-center">
+    <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-start md:justify-center pt-safe pb-safe">
       <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
-          {canGoBack ? (
+          {(
             <button
               type="button"
               onClick={onBack}
               aria-label={t.close}
+              data-can-go-back={canGoBack}
               className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
             >
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
             </button>
-          ) : (
-            <div />
           )}
           <button
             type="button"
             onClick={onContinueAsGuest}
             className="rounded-full border-2 border-border-subtle bg-surface-subtle px-4 py-2 text-[13px] font-extrabold text-on-surface-muted min-h-[40px]"
           >
-            {t.guestMode}
+            {t.skipForNow}
           </button>
         </div>
 
-        {authLoading && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 md:p-4 animate-fade-in">
-            <div className="animate-pulse rounded-full h-8 w-8 bg-feather-green"></div>
-          </div>
-        )}
+
 
         {/* Brand Logo + Polish #5 clean "Welcome back!" heading */}
         <div className="text-center space-y-1.5 mb-4">
@@ -123,6 +137,8 @@ export function AuthScreen({
             type="button"
             onClick={() => {
               setMode('signin');
+              setLocalAuthMessage(null);
+              setLocalAuthIsSuccess(false);
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
@@ -135,6 +151,8 @@ export function AuthScreen({
             type="button"
             onClick={() => {
               setMode('signup');
+              setLocalAuthMessage(null);
+              setLocalAuthIsSuccess(false);
               onClearError();
             }}
             className={`rounded-full py-2.5 text-[14px] font-extrabold transition-colors min-h-[44px] ${
@@ -155,13 +173,21 @@ export function AuthScreen({
           </div>
         )}
 
-        {authError && (
-          <div className="mb-4 rounded-[16px] border-2 border-cardinal-red bg-cardinal-red-tint p-3 text-[13px] font-bold text-cardinal-red-text text-start">
-            {authError}
+        {(localAuthMessage || authError) && (
+          <div
+            role={localAuthIsSuccess ? 'status' : 'alert'}
+            aria-live="polite"
+            className={`mb-4 rounded-[16px] border-2 p-3 text-[13px] font-bold text-start ${
+              localAuthIsSuccess
+                ? 'border-feather-green bg-feather-green-tint text-feather-green-text'
+                : 'border-cardinal-red bg-cardinal-red-tint text-cardinal-red-text'
+            }`}
+          >
+            {localAuthMessage || authError}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-2.5 text-start">
+        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 text-start">
           {mode === 'signup' && (
             <label className="block space-y-1">
               <span className="text-[13px] font-extrabold text-on-surface">{t.fullNameLabel}</span>
@@ -171,7 +197,7 @@ export function AuthScreen({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder={t.fullNamePlaceholder}
-                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[44px]"
+                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
               />
             </label>
           )}
@@ -184,7 +210,7 @@ export function AuthScreen({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={t.emailPlaceholder}
-              className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[44px]"
+              className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
             />
           </label>
 
@@ -204,12 +230,13 @@ export function AuthScreen({
             <div className="relative">
               <input
                 type={showPass ? 'text' : 'password'}
+                aria-label={t.passwordLabel}
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 pe-12 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white min-h-[50px]"
+                className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 pe-12 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[50px]"
               />
               <button
                 type="button"
@@ -227,7 +254,7 @@ export function AuthScreen({
             disabled={authLoading}
             className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3 text-[15px] font-extrabold text-white min-h-[44px] mt-2 disabled:opacity-60"
           >
-            {mode === 'signin' ? t.signInTab : t.signUpTab}
+            {authLoading ? <LoaderCircle className="w-5 h-5 mx-auto animate-spin" aria-hidden="true" /> : (mode === 'signin' ? t.signInTab : t.signUpTab)}
           </button>
         </form>
 
@@ -244,20 +271,13 @@ export function AuthScreen({
           disabled={authLoading}
           className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
         >
-          <GoogleGlyph />
-          <span>{t.continueWithGoogle}</span>
+          {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <><GoogleGlyph /><span>{t.continueWithGoogle}</span></>}
         </button>
       </div>
 
-      <div className="pt-3 text-center">
-        <button
-          type="button"
-          onClick={onContinueAsGuest}
-          className="text-[13px] font-extrabold text-macaw-blue-text hover:underline"
-        >
-          {t.continueAsGuestFooter}
-        </button>
-      </div>
+      <p className="pt-3 text-center text-[13px] font-semibold text-on-surface-muted">
+        {t.continueAsGuestFooter}
+      </p>
     </div>
   );
 }

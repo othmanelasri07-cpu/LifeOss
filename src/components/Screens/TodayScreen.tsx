@@ -7,6 +7,7 @@ import {
   Flame,
   Sprout,
   Wallet,
+  Users,
   X,
 } from 'lucide-react';
 import type { AppState, Language, QuickAddTab, Screen } from '../../types';
@@ -56,13 +57,8 @@ export function TodayScreen({
   const currentMonth = getMonthKey(today);
   const { currency, timeFormat } = state.settings;
 
-  const hour = new Date().getHours();
   const displayName = state.profile.username || userName || '';
-  const greetingBase =
-    hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening;
-  const greeting = displayName
-    ? `${greetingBase.replace(/[!！]$/, '')}, ${displayName}!`
-    : greetingBase;
+  const greeting = t.greetingMorning;
 
   const todayTasks = state.tasks.filter((task) => task.dueDate === today);
   const completedTodayCount = todayTasks.filter((task) => task.completed).length;
@@ -91,33 +87,33 @@ export function TodayScreen({
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-today-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-5">
       {/* Greeting */}
-      <div className="text-start">
+      <div className="lifeos-today-greeting text-start">
         <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight text-on-surface">
           {greeting}
         </h1>
         <p className="text-[14px] font-semibold text-on-surface-muted mt-0.5">
-          {formatReadableDate(today, lang, true)} • {isSignedIn ? (userName || t.signedInAs) : t.guestMode}
+          {formatReadableDate(today, lang, true)} • {isSignedIn ? (displayName || t.signedInAs) : t.guestModeLabel}
         </p>
       </div>
 
       {/* Dismissable Guest Sync Banner */}
       {!isSignedIn && !state.stats.guestBannerDismissed && (
-        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint p-3.5 flex items-center gap-3">
+        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint dark:bg-slate-800 dark:border-slate-700 p-3.5 flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('auth')}
             className="flex items-center gap-3 flex-1 text-start min-w-0"
           >
-            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue bg-white flex items-center justify-center text-macaw-blue shrink-0">
+            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue dark:border-slate-600 bg-white dark:bg-slate-700 flex items-center justify-center text-macaw-blue shrink-0">
               <CloudUpload className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-extrabold text-macaw-blue-text truncate">
+              <p className="text-[14px] font-extrabold text-macaw-blue-text whitespace-normal break-words">
                 {t.syncWithGoogle}
               </p>
-              <p className="text-[12px] font-semibold text-on-surface-muted truncate">
+              <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
                 {t.syncBannerSub}
               </p>
             </div>
@@ -126,7 +122,7 @@ export function TodayScreen({
             type="button"
             onClick={onDismissGuestBanner}
             aria-label={t.close}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 dark:hover:bg-slate-700 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -136,7 +132,7 @@ export function TodayScreen({
       {/* Top Row: Progress Ring + KPIs (2-col on Desktop) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         {/* Daily Progress Ring Card */}
-        <div className="tactile-card p-4 flex items-center gap-4">
+        <div className="lifeos-today-progress tactile-card p-4 flex items-center gap-4">
           <ProgressRing percent={completionPct} size={76} />
           <div className="flex-1 min-w-0 text-start">
             <div className="flex items-start justify-between gap-2">
@@ -162,7 +158,7 @@ export function TodayScreen({
         </div>
 
         {/* 3 KPI Tiles */}
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="lifeos-today-kpis grid grid-cols-3 gap-2.5">
           <button
             type="button"
             onClick={() => onNavigate('finance')}
@@ -212,7 +208,7 @@ export function TodayScreen({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
       {/* Up Next Reminders */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-reminders space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.upNextReminders}</h2>
           <button
@@ -226,8 +222,9 @@ export function TodayScreen({
         </div>
 
         {upcomingTasks.length === 0 ? (
-          <div className="tactile-card p-5 text-center">
-            <p className="text-[14px] font-bold text-on-surface-muted">{t.noRemindersToday}</p>
+          <div className="tactile-card flex flex-col items-center gap-2 p-5 text-center" aria-live="polite">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-macaw-blue-tint text-macaw-blue-text"><CalendarCheck className="h-5 w-5" aria-hidden="true" /></span>
+            <p className="text-[14px] font-bold text-on-surface-muted">{t.noRemindersFound}</p>
             <button
               type="button"
               onClick={() => onOpenQuickAdd('task')}
@@ -309,13 +306,13 @@ export function TodayScreen({
       {/* Right column wrapper on Desktop for Quick Habits + Recent Spending */}
       <div className="space-y-5">
       {/* Quick Habit Check-in */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-habits space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.quickHabitCheckIn}</h2>
           <button
             type="button"
             onClick={() => onNavigate('habits')}
-            className="flex items-center gap-1 text-[13px] font-extrabold text-feather-green-text"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 px-2 text-[13px] font-extrabold text-feather-green-text"
           >
             <span>{t.allHabitsLink}</span>
             <ArrowIcon className="w-3.5 h-3.5" />
@@ -327,7 +324,7 @@ export function TodayScreen({
             <button
               type="button"
               onClick={() => onOpenQuickAdd('habit')}
-              className="text-[13px] font-extrabold text-beetle-purple-text"
+              className="min-h-[44px] min-w-[44px] rounded-full px-3 text-[13px] font-extrabold text-beetle-purple-text"
             >
               {t.createNewHabit}
             </button>
@@ -373,7 +370,7 @@ export function TodayScreen({
       </section>
 
       {/* Recent Spending */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-spending space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.recentSpending}</h2>
           <button
@@ -402,7 +399,7 @@ export function TodayScreen({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0 text-start">
-                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.title}</p>
+                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.note?.trim() || meta.label}</p>
                     <p className="text-[12px] font-semibold text-on-surface-muted truncate">
                       {meta.label} • {formatShortDateLabel(tx.date, lang, t.today, t.yesterday)}
                       {tx.time ? `, ${formatTime(tx.time, timeFormat)}` : ''}
@@ -422,6 +419,16 @@ export function TodayScreen({
           )}
         </div>
       </section>
+
+      {/* Social streak nudge */}
+      <button type="button" onClick={() => onNavigate('social')} className="lifeos-today-social flex w-full min-w-0 flex-wrap items-center gap-3 rounded-[22px] border-2 border-macaw-blue bg-macaw-blue-tint/55 p-3.5 text-start transition-transform active:translate-y-[2px] dark:bg-slate-800">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-macaw-blue text-white"><Users className="h-5 w-5"/></span>
+        <span className="min-w-0 flex-1 basis-[140px] break-words">
+          <span className="block break-words text-sm font-extrabold text-macaw-blue-text [overflow-wrap:anywhere]">{lang === 'ar' ? 'حافظ على سلسلة إنجازك مع أصدقائك' : lang === 'fr' ? 'Gardez votre série avec vos amis' : 'Keep your streak going with friends'}</span>
+          <span className="mt-1 block break-words text-xs font-semibold text-on-surface-muted [overflow-wrap:anywhere]">{lang === 'ar' ? 'شجّع أصدقاءك وتابعوا تقدمكم معاً.' : lang === 'fr' ? 'Encouragez vos amis et progressez ensemble.' : 'Cheer on your friends and make progress together.'}</span>
+        </span>
+        <span className="ms-auto max-w-full shrink-0 whitespace-normal rounded-xl bg-white/80 px-3 py-2 text-xs font-extrabold text-macaw-blue-text dark:bg-slate-700">{t.socialCommunity} ›</span>
+      </button>
       </div>
       </div>
     </div>

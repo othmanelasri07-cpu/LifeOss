@@ -1,0 +1,65 @@
+name: LifeOS CI
+
+on:
+  push:
+    branches: ["main", "lifeos-repair"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Validate Firestore rules with the local emulator
+        run: npx --yes firebase-tools@latest emulators:exec --only firestore --project demo-lifeos "node -e 'console.log(\"Firestore rules parsed by emulator\")'"
+      - name: Verify authenticated Social and Friends flows against local emulators
+        run: |
+          cat > firebase.emulators.json <<'EOF'
+          {
+            "firestore": { "rules": "firestore.rules" },
+            "emulators": {
+              "auth": { "port": 9099 },
+              "firestore": { "port": 8080 },
+              "ui": { "enabled": false }
+            }
+          }
+          EOF
+          npx --yes firebase-tools@latest emulators:exec --config firebase.emulators.json --only auth,firestore --project demo-lifeos "LIFEOS_USE_FIREBASE_EMULATORS=true node --experimental-strip-types scripts/lifeos-social-emulator-test.mjs"
+          rm -f firebase.emulators.json
+      - name: TypeScript check
+        run: npx tsc --noEmit -p tsconfig.app.json
+      - name: Production build
+        run: npm run build
+      - name: Install Chromium for smoke test
+        run: npx playwright install --with-deps chromium
+      - name: Browser smoke test twice from the clean install
+        run: npm test && npm test
+      - name: Package source ZIP and branch patch
+        if: success()
+        run: |
+          mkdir -p deliverables
+          git archive --format=zip --output=deliverables/lifeos-repair.zip HEAD
+          git diff --binary 68c683a10621a9edd1c2cd8289a8aeaf9874edc1...HEAD > deliverables/lifeos-repair.patch
+          cp REPAIR_REPORT.md deliverables/REPAIR_REPORT.md
+      - name: Upload repair deliverables
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lifeos-repair-deliverables
+          path: deliverables/*
+          if-no-files-found: error
+          retention-days: 30

@@ -3,10 +3,26 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --life-app-surface: #f7f7f7;
+    --life-surface: #ffffff;
+    --life-surface-subtle: #f7f7f7;
+    --life-border-subtle: #e5e5e5;
+    --life-on-surface: #3c3c3c;
+    --life-on-surface-muted: #757575;
+    --life-feather-green-text: #2b6c00;
+    --life-macaw-blue-text: #006590;
+    --life-bee-gold-text: #7a5a00;
+    --life-cardinal-red-text: #ba1a1a;
+    --life-beetle-purple-text: #6a1c9a;
+    --life-fox-orange-text: #8f4e00;
+  }
+
   html {
     font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-tap-highlight-color: transparent;
-    background-color: #f2f4f2;
+    background-color: var(--life-app-surface);
   }
 
   html[dir='rtl'] {
@@ -14,18 +30,33 @@
   }
 
   html.dark {
-    background-color: #0f172a;
+    color-scheme: dark;
+    background-color: #0f191e;
+    --life-app-surface: #0f191e;
+    --life-surface: #131f24;
+    --life-surface-subtle: #1b2a32;
+    --life-border-subtle: #2b3b45;
+    --life-on-surface: #f5f8f9;
+    --life-on-surface-muted: #9cb0bd;
+    --life-feather-green-text: #7fe828;
+    --life-macaw-blue-text: #6ad1ff;
+    --life-bee-gold-text: #ffda55;
+    --life-cardinal-red-text: #ff8e8e;
+    --life-beetle-purple-text: #d9a6ff;
+    --life-fox-orange-text: #ffb45e;
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
     color: #3c3c3c;
+    background-color: var(--life-app-surface);
     overflow-x: hidden;
   }
 
   html.dark body {
-    color: #f1f5f9;
+    color: #f5f8f9;
+    background-color: #0f191e;
   }
 
   input,
@@ -66,9 +97,56 @@
     border-radius: 20px;
   }
 
-  html.dark .tactile-card {
+  html.dark .bg-white,
+  html.dark .bg-white\/50 {
     background-color: #1e293b;
-    border-color: #334155;
+  }
+
+  html.dark .tactile-card {
+    background-color: #1b2b32;
+    border-color: #344b55;
+  }
+
+  /* Stitch dark palette: deep blue-green canvas, raised slate cards and crisp text. */
+  html.dark .bg-white,
+  html.dark .bg-white\/50 {
+    background-color: #1b2b32;
+  }
+
+  html.dark .bg-gray-50,
+  html.dark .bg-gray-100,
+  html.dark .hover\:bg-gray-50:hover,
+  html.dark .hover\:bg-gray-100:hover {
+    background-color: #17262c;
+  }
+
+  html.dark .text-gray-900,
+  html.dark .text-gray-800,
+  html.dark .text-gray-700 {
+    color: #f3f7f8;
+  }
+
+  html.dark .text-gray-600,
+  html.dark .text-gray-500,
+  html.dark .text-gray-400 {
+    color: #a9bbc2;
+  }
+
+  html.dark .border-gray-100,
+  html.dark .border-gray-200,
+  html.dark .border-gray-300 {
+    border-color: #344b55;
+  }
+
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    color-scheme: dark;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #8da2ab;
   }
 
   .pb-safe {
@@ -142,5 +220,1207 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* Mobile-only Stitch surface tuning. Desktop styles remain unchanged. */
+@media (max-width: 767.98px) {
+  html,
+  body {
+    background-color: #ffffff;
+  }
+
+  :root {
+    --life-surface: #ffffff;
+    --life-surface-subtle: #f7f8f7;
+    --life-border-subtle: #e4e7e5;
+    --life-on-surface: #3c3c3c;
+    --life-on-surface-muted: #737b77;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    background-color: #0f191e;
+    --life-surface: #131f24;
+    --life-surface-subtle: #1b2a32;
+    --life-border-subtle: #2b3b45;
+    --life-on-surface: #f5f8f9;
+    --life-on-surface-muted: #9cb0bd;
+    --life-feather-green-text: #7fe828;
+    --life-macaw-blue-text: #6ad1ff;
+    --life-bee-gold-text: #ffda55;
+    --life-cardinal-red-text: #ff8e8e;
+    --life-beetle-purple-text: #d9a6ff;
+    --life-fox-orange-text: #ffb45e;
+  }
+
+  html.dark body {
+    color: #f5f8f9;
+    background-color: #0f191e;
+  }
+
+  .lifeos-mobile-topbar {
+    min-height: 60px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(255, 255, 255, 0.88);
+    border-bottom-color: rgba(228, 231, 229, 0.8);
+    box-shadow: 0 4px 18px rgba(15, 25, 30, 0.045);
+  }
+
+  html.dark .lifeos-mobile-topbar {
+    background: rgba(15, 25, 30, 0.9);
+    border-bottom-color: rgba(42, 61, 69, 0.8);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
+  }
+
+  .lifeos-mobile-bottom-nav {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    padding-bottom: 0;
+  }
+
+  .lifeos-mobile-bottom-nav > div {
+    min-width: 0;
+    border-radius: 999px;
+    padding: 5px;
+    box-shadow:
+      0 12px 30px rgba(15, 25, 30, 0.13),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  html.dark .lifeos-mobile-bottom-nav > div {
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.32),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .lifeos-mobile-bottom-nav > div > button {
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 2px;
+  }
+
+  .lifeos-mobile-bottom-nav > div > button span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lifeos-mobile-bottom-nav > button[aria-label="Quick Add"] {
+    width: 54px;
+    height: 54px;
+    box-shadow:
+      0 8px 22px rgba(88, 204, 2, 0.32),
+      inset 0 2px 2px rgba(255, 255, 255, 0.45);
+  }
+}
+
+
+/* Today dashboard: mobile layout tuned against the original Stitch reference. */
+@media (max-width: 767.98px) {
+  .lifeos-today-screen {
+    padding-top: 18px;
+    padding-inline: 16px;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+
+  .lifeos-today-greeting h1 {
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.45px;
+  }
+
+  .lifeos-today-greeting p {
+    font-size: 13px;
+    line-height: 19px;
+  }
+
+  .lifeos-today-screen .lifeos-today-progress {
+    min-height: 132px;
+    padding: 16px;
+    gap: 16px;
+    border-radius: 22px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    box-shadow: 0 2px 0 rgba(15, 25, 30, 0.025);
+  }
+
+  .lifeos-today-progress > :first-child {
+    flex: 0 0 auto;
+  }
+
+  .lifeos-today-progress h2 {
+    font-size: 19px;
+    line-height: 23px;
+    letter-spacing: -0.25px;
+  }
+
+  .lifeos-today-progress p {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .lifeos-today-kpis {
+    gap: 8px;
+  }
+
+  .lifeos-today-kpis > button {
+    min-width: 0;
+    min-height: 112px;
+    padding: 11px 10px;
+    border-radius: 19px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+    overflow: hidden;
+  }
+
+  .lifeos-today-kpis > button > svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .lifeos-today-kpis > button p:first-child {
+    font-size: 10px;
+    line-height: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-today-kpis > button p:nth-child(2) {
+    font-size: clamp(13px, 3.8vw, 16px);
+    line-height: 19px;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-today-kpis > button p:nth-child(3) {
+    font-size: 10px;
+    line-height: 13px;
+  }
+
+  .lifeos-today-reminders,
+  .lifeos-today-habits,
+  .lifeos-today-spending {
+    min-width: 0;
+  }
+
+  .lifeos-today-reminders h2,
+  .lifeos-today-habits h2,
+  .lifeos-today-spending h2 {
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: -0.2px;
+  }
+
+  .lifeos-today-reminders > div:last-child > div > button {
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 19px;
+  }
+
+  .lifeos-today-reminders > div:last-child > button {
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 19px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid {
+    gap: 8px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid > button {
+    min-width: 0;
+    min-height: 132px;
+    padding: 10px 7px;
+    border-radius: 19px;
+    border-width: 2px;
+    border-bottom-width: 4px;
+  }
+
+  .lifeos-today-habits > div:last-child.grid > button > span:first-of-type {
+    overflow-wrap: anywhere;
+    font-size: 11px;
+  }
+
+  .lifeos-today-spending > .tactile-card {
+    border-radius: 20px;
+  }
+
+  .lifeos-today-spending > .tactile-card > div {
+    min-height: 70px;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .lifeos-today-spending > .tactile-card > div > span {
+    font-size: 13px;
+  }
+
+  html.dark .lifeos-today-screen .tactile-card,
+  html.dark .lifeos-today-screen .lifeos-today-habits button,
+  html.dark .lifeos-today-screen .lifeos-today-reminders button {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-today-screen .lifeos-today-progress {
+    background: linear-gradient(145deg, #17262c, #131f24);
+    border-color: #2a3d45;
+  }
+
+  html[dir="rtl"] .lifeos-today-screen {
+    text-align: start;
+  }
+
+  html[dir="rtl"] .lifeos-today-kpis > button,
+  html[dir="rtl"] .lifeos-today-reminders button {
+    text-align: start;
+  }
+
+  .lifeos-today-screen > .grid {
+    min-width: 0;
+  }
+
+  .lifeos-today-progress {
+    min-width: 0;
+  }
+
+  .lifeos-today-progress > div:last-child {
+    min-width: 0;
+  }
+
+  .lifeos-today-reminders > div:last-child > div {
+    display: grid;
+    gap: 10px;
+  }
+
+  .lifeos-today-reminders button:focus-visible,
+  .lifeos-today-habits button:focus-visible,
+  .lifeos-today-kpis button:focus-visible {
+    outline: 3px solid #1cb0f6;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 360px) {
+    .lifeos-today-screen {
+      padding-inline: 12px;
+    }
+
+    .lifeos-today-kpis {
+      gap: 6px;
+    }
+
+    .lifeos-today-kpis > button {
+      padding-inline: 7px;
+      border-radius: 16px;
+    }
+
+    .lifeos-today-kpis > button p:nth-child(2) {
+      font-size: 12px;
+    }
+
+    .lifeos-today-progress {
+      gap: 10px;
+      padding: 12px;
+    }
+
+    .lifeos-today-progress > :first-child {
+      transform: scale(0.9);
+      transform-origin: center;
+    }
+  }
+
+}
+
+
+/* Finance, Plans and Habits: mobile-only Stitch adaptation. */
+@media (max-width: 767.98px) {
+  .lifeos-finance-screen,
+  .lifeos-plans-screen,
+  .lifeos-habits-screen {
+    padding-top: 18px;
+    padding-inline: 16px;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    gap: 20px;
+    min-width: 0;
+  }
+
+  .lifeos-finance-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .lifeos-finance-header > div:last-child {
+    max-width: 100%;
+    min-height: 42px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .lifeos-finance-header > div:last-child button {
+    min-height: 34px;
+    min-width: 34px;
+  }
+
+  .lifeos-finance-overview {
+    padding: 18px;
+    border-radius: 24px;
+    box-shadow: 0 5px 18px rgba(15, 25, 30, 0.045);
+  }
+
+  .lifeos-finance-overview > p:nth-child(2) {
+    overflow-wrap: anywhere;
+    font-size: clamp(25px, 7vw, 32px);
+  }
+
+  .lifeos-finance-panel {
+    padding: 16px;
+    border-radius: 22px;
+    min-width: 0;
+  }
+
+  .lifeos-finance-screen button,
+  .lifeos-plans-screen button,
+  .lifeos-habits-screen button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-plans-header h1,
+  .lifeos-habits-header h1 {
+    min-width: 0;
+  }
+
+  .lifeos-plans-week {
+    gap: 5px;
+  }
+
+  .lifeos-plans-week > button {
+    min-width: 0;
+    min-height: 72px;
+    padding: 8px 2px;
+    border-radius: 15px;
+  }
+
+  .lifeos-plans-week > button span:first-child {
+    font-size: 10px;
+  }
+
+  .lifeos-plans-filters {
+    margin-inline: -16px;
+  }
+
+  .lifeos-plans-filters > div:first-child {
+    padding-inline: 16px;
+    padding-block: 4px;
+    scroll-padding-inline: 16px;
+  }
+
+  .lifeos-plans-sections > section > div > div {
+    min-width: 0;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .lifeos-plans-sections > section > div > div > button[role="checkbox"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lifeos-plans-screen form {
+    position: sticky;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 5;
+    padding: 8px;
+    border: 1px solid var(--life-border-subtle);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--life-surface) 88%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .lifeos-habits-momentum {
+    padding: 16px;
+    border-radius: 23px;
+  }
+
+  .lifeos-habits-momentum > div:last-child {
+    height: 96px;
+    gap: 6px;
+  }
+
+  .lifeos-habits-list {
+    gap: 12px;
+  }
+
+  .lifeos-habits-list > div {
+    padding: 15px;
+    border-radius: 21px;
+  }
+
+  .lifeos-habits-list > div > div:last-child {
+    gap: 8px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > div:first-child {
+    gap: 5px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > div:first-child > div {
+    gap: 4px;
+  }
+
+  .lifeos-habits-list > div > div:last-child > button {
+    min-height: 44px;
+    padding-inline: 16px;
+  }
+
+  .lifeos-habits-screen > button:last-child {
+    min-height: 54px;
+    border-radius: 18px;
+    box-shadow: 0 5px 14px rgba(165, 96, 232, 0.16);
+  }
+
+  html.dark .lifeos-finance-screen .lifeos-finance-overview,
+  html.dark .lifeos-finance-screen .lifeos-finance-panel,
+  html.dark .lifeos-plans-screen .tactile-card,
+  html.dark .lifeos-habits-screen .tactile-card {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-plans-screen form {
+    background: rgba(19, 31, 36, 0.88);
+    border-color: #2a3d45;
+  }
+
+  html[dir="rtl"] .lifeos-finance-screen,
+  html[dir="rtl"] .lifeos-plans-screen,
+  html[dir="rtl"] .lifeos-habits-screen {
+    text-align: start;
+  }
+
+  html[dir="rtl"] .lifeos-plans-filters > div:first-child {
+    direction: rtl;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-finance-screen,
+  .lifeos-plans-screen,
+  .lifeos-habits-screen {
+    padding-inline: 12px;
+  }
+
+  .lifeos-plans-week {
+    gap: 3px;
+  }
+
+  .lifeos-plans-week > button {
+    border-radius: 12px;
+  }
+
+  .lifeos-habits-list > div {
+    padding: 12px;
+  }
+}
+
+
+/* Profile, Settings and Authentication: mobile finishing pass. */
+@media (max-width: 767.98px) {
+  .lifeos-profile-screen {
+    padding-top: 18px;
+    padding-inline: 16px;
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+
+  .lifeos-profile-screen > div:nth-child(2) {
+    padding: 20px 16px;
+    border-radius: 24px;
+  }
+
+  .lifeos-profile-screen > .grid {
+    gap: 8px;
+  }
+
+  .lifeos-profile-screen > .grid > div {
+    min-width: 0;
+    padding: 12px 8px;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-profile-screen .tactile-card {
+    border-radius: 20px;
+  }
+
+  .lifeos-settings-screen {
+    padding-bottom: calc(116px + env(safe-area-inset-bottom));
+  }
+
+  .lifeos-settings-screen > header {
+    min-height: 58px;
+    padding-inline: 16px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .lifeos-settings-screen > div {
+    padding: 18px 16px 0;
+    gap: 18px;
+  }
+
+  .lifeos-settings-screen .tactile-card {
+    border-radius: 20px;
+  }
+
+  .lifeos-settings-screen button,
+  .lifeos-settings-screen input,
+  .lifeos-settings-screen select {
+    min-height: 42px;
+  }
+
+  .lifeos-auth-screen {
+    justify-content: flex-start;
+    gap: 18px;
+    padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+  }
+
+  .lifeos-auth-screen > div:first-child {
+    width: 100%;
+    margin-inline: auto;
+  }
+
+  .lifeos-auth-screen input,
+  .lifeos-auth-screen button {
+    min-height: 46px;
+  }
+
+  .lifeos-auth-screen form {
+    gap: 12px;
+  }
+
+  html.dark .lifeos-profile-screen .tactile-card,
+  html.dark .lifeos-settings-screen .tactile-card {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-settings-screen > header {
+    background: rgba(15, 25, 30, 0.9);
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-auth-screen {
+    background-color: #0f191e;
+  }
+
+  html[dir="rtl"] .lifeos-profile-screen,
+  html[dir="rtl"] .lifeos-settings-screen,
+  html[dir="rtl"] .lifeos-auth-screen {
+    text-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-profile-screen,
+  .lifeos-auth-screen {
+    padding-inline: 12px;
+  }
+
+  .lifeos-profile-screen > .grid {
+    gap: 6px;
+  }
+
+  .lifeos-profile-screen > .grid > div {
+    padding-inline: 6px;
+  }
+}
+
+
+/* Quick Add mobile bottom sheet: safe areas, contained scrolling and touch sizing. */
+@media (max-width: 767.98px) {
+  .lifeos-quick-add-backdrop {
+    align-items: flex-end;
+    padding: 0;
+    overscroll-behavior: contain;
+  }
+
+  .lifeos-quick-add-dialog {
+    width: 100%;
+    max-width: none;
+    max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top) - 8px));
+    padding: 8px 16px calc(18px + env(safe-area-inset-bottom));
+    border: 1px solid var(--life-border-subtle);
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+
+  .lifeos-quick-add-mobile-header {
+    position: sticky;
+    top: -8px;
+    z-index: 3;
+    min-height: 44px;
+    margin-inline: -16px;
+    padding: 0 16px 6px;
+    background: var(--life-surface);
+  }
+
+  .lifeos-quick-add-tabs {
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .lifeos-quick-add-tabs > button {
+    min-width: 0;
+    min-height: 82px;
+    padding: 9px 5px;
+    border-radius: 17px;
+  }
+
+  .lifeos-quick-add-tabs > button > div {
+    width: 36px;
+    height: 36px;
+  }
+
+  .lifeos-quick-add-dialog form {
+    gap: 14px;
+    padding-bottom: 4px;
+  }
+
+  .lifeos-quick-add-dialog input:not([type="checkbox"]),
+  .lifeos-quick-add-dialog select,
+  .lifeos-quick-add-dialog textarea {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .lifeos-quick-add-dialog form > button[type="submit"] {
+    position: sticky;
+    bottom: calc(-18px - env(safe-area-inset-bottom));
+    z-index: 2;
+    min-height: 54px;
+    margin-top: 2px;
+    margin-bottom: calc(-18px - env(safe-area-inset-bottom));
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    border-radius: 17px 17px 0 0;
+    box-shadow: 0 -8px 20px rgba(15, 25, 30, 0.08);
+  }
+
+  .lifeos-quick-add-dialog form > div {
+    min-width: 0;
+  }
+
+  .lifeos-quick-add-dialog form button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-quick-add-dialog form input[type="date"],
+  .lifeos-quick-add-dialog form input[type="time"] {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .lifeos-quick-add-dialog form input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+  }
+
+  .lifeos-quick-add-dialog form button:focus-visible,
+  .lifeos-quick-add-mobile-header button:focus-visible {
+    outline: 3px solid #1cb0f6;
+    outline-offset: 3px;
+  }
+
+  html.dark .lifeos-quick-add-dialog {
+    background: #131f24;
+    border-color: #2a3d45;
+  }
+
+  html.dark .lifeos-quick-add-mobile-header {
+    background: #131f24;
+  }
+
+  html.dark .lifeos-quick-add-tabs > button {
+    background-color: #17262c;
+    border-color: #2a3d45;
+  }
+
+  html[dir="rtl"] .lifeos-quick-add-dialog {
+    text-align: start;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-quick-add-dialog {
+    padding-inline: 12px;
+  }
+
+  .lifeos-quick-add-mobile-header {
+    margin-inline: -12px;
+    padding-inline: 12px;
+  }
+
+  .lifeos-quick-add-tabs {
+    gap: 6px;
+  }
+
+  .lifeos-quick-add-tabs > button {
+    min-height: 76px;
+    padding-inline: 3px;
+  }
+
+  .lifeos-quick-add-tabs > button > span {
+    font-size: 10px;
+  }
+}
+
+
+/* Keep the Quick Add submit action in normal flow so it never covers fields. */
+@media (max-width: 767.98px) {
+  .lifeos-quick-add-dialog form > button[type="submit"] {
+    position: static;
+    bottom: auto;
+    min-height: 54px;
+    margin: 2px 0 0;
+    padding-bottom: 14px;
+    border-radius: 17px;
+    box-shadow: none;
+  }
+
+  .lifeos-quick-add-dialog input:not([type="checkbox"]):not([type="number"]),
+  .lifeos-quick-add-dialog select,
+  .lifeos-quick-add-dialog textarea {
+    min-height: 46px;
+    font-size: 16px;
+  }
+
+  .lifeos-quick-add-dialog form > div:first-child input[type="number"] {
+    min-height: 48px;
+    font-size: clamp(22px, 6vw, 26px);
+  }
+
+  .lifeos-quick-add-dialog form > div:not(:first-child) input[type="number"] {
+    min-height: 46px;
+    font-size: 16px;
+  }
+}
+
+
+/* Final selector alignment for real Plans task cards and inline composer. */
+@media (max-width: 767.98px) {
+  .lifeos-plans-sections section > div {
+    gap: 10px;
+  }
+
+  .lifeos-plans-sections section > div > div {
+    min-width: 0;
+    padding: 12px;
+    gap: 10px;
+    border-radius: 18px;
+  }
+
+  .lifeos-plans-sections section > div > div > button[role="checkbox"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .lifeos-plans-screen form {
+    position: static;
+    bottom: auto;
+    z-index: auto;
+    padding: 8px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .lifeos-plans-screen form input {
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  html.dark .lifeos-plans-screen form {
+    background: transparent;
+    border: 0;
+  }
+}
+
+
+@media (max-width: 360px) {
+  .lifeos-plans-filters {
+    margin-inline: -12px;
+  }
+
+  .lifeos-plans-filters > div:first-child {
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
+  }
+}
+
+/* Social / Friends screen — mobile-only refinements */
+@media (max-width: 767.98px) {
+  .lifeos-social-screen {
+    padding-top: 18px;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+
+  .lifeos-social-screen > section {
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--life-surface, #ffffff) 92%, transparent);
+    box-shadow: 0 10px 28px rgba(20, 40, 48, 0.055);
+  }
+
+  .lifeos-social-screen input:focus-visible,
+  .lifeos-social-screen button:focus-visible {
+    outline: 3px solid rgba(28, 176, 110, 0.35);
+    outline-offset: 2px;
+  }
+
+  html.dark .lifeos-social-screen > section {
+    border-color: #2a3d45;
+    background: rgba(24, 39, 45, 0.92);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  }
+}
+
+
+/* Step 3 — mobile profile, settings, auth and Quick Add refinements. */
+@media (max-width: 767.98px) {
+  .lifeos-profile-screen,
+  .lifeos-settings-screen {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-settings-header {
+    padding-top: calc(12px + env(safe-area-inset-top));
+    backdrop-filter: saturate(1.35) blur(18px);
+    -webkit-backdrop-filter: saturate(1.35) blur(18px);
+    background: color-mix(in srgb, var(--life-surface, #ffffff) 92%, transparent);
+  }
+
+  html.dark .lifeos-settings-header {
+    background: rgba(19, 31, 36, 0.92);
+  }
+
+  .lifeos-settings-screen .tactile-card,
+  .lifeos-profile-screen .tactile-card {
+    min-width: 0;
+  }
+
+  .lifeos-settings-screen button,
+  .lifeos-profile-screen button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-auth-screen {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    gap: 12px;
+  }
+
+  .lifeos-auth-screen > div:first-child {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .lifeos-auth-screen input {
+    font-size: 16px;
+  }
+
+  .lifeos-quick-add-dialog {
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(28px + env(safe-area-inset-bottom));
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+
+@media (max-width: 767.98px) {
+  .lifeos-profile-hero {
+    background: var(--life-surface, #ffffff);
+    border-color: var(--life-macaw-blue, #1cb0f6);
+    padding: 18px 14px;
+  }
+
+  html.dark .lifeos-profile-hero {
+    background: #1b2b32;
+    border-color: #3b82a0;
+  }
+
+  .lifeos-profile-screen .tactile-card {
+    background: var(--life-surface, #ffffff);
+  }
+
+  html.dark .lifeos-profile-screen .tactile-card {
+    background: #1b2b32;
+    border-color: #344b55;
+  }
+
+  .lifeos-profile-screen input[type="time"] {
+    min-height: 42px;
+    max-width: 132px;
+    color-scheme: light;
+  }
+
+  html.dark .lifeos-profile-screen input[type="time"] {
+    color-scheme: dark;
+    background: #223740;
+    border-color: #344b55;
+  }
+
+  .lifeos-settings-screen .tactile-card {
+    background: var(--life-surface, #ffffff);
+  }
+
+  html.dark .lifeos-settings-screen .tactile-card {
+    background: #1b2b32;
+    border-color: #344b55;
+  }
+}
+
+
+/* Step 4 — Friends screen mobile layout and touch-target refinements. */
+@media (max-width: 767.98px) {
+  .lifeos-social-screen {
+    min-width: 0;
+    gap: 16px;
+    padding-inline: 16px;
+    padding-top: 18px;
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+    overflow-wrap: anywhere;
+  }
+
+  .lifeos-social-header,
+  .lifeos-social-card {
+    min-width: 0;
+  }
+
+  .lifeos-social-card {
+    border-radius: 24px;
+    padding: 15px;
+    background: color-mix(in srgb, var(--life-surface, #ffffff) 94%, transparent);
+    box-shadow: 0 10px 28px rgba(20, 40, 48, 0.055);
+  }
+
+  .lifeos-social-person {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .lifeos-social-screen input {
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .lifeos-social-screen button {
+    touch-action: manipulation;
+  }
+
+  .lifeos-social-screen button:focus-visible,
+  .lifeos-social-screen input:focus-visible {
+    outline: 3px solid rgba(28, 176, 110, 0.38);
+    outline-offset: 2px;
+  }
+
+  .lifeos-social-confirm {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  html.dark .lifeos-social-card {
+    border-color: #2a3d45;
+    background: rgba(24, 39, 45, 0.94);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+  }
+
+  html.dark .lifeos-social-card .bg-surface-subtle {
+    background-color: rgba(10, 22, 28, 0.72);
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-social-screen {
+    padding-inline: 12px;
+    gap: 14px;
+  }
+
+  .lifeos-social-card {
+    padding: 12px;
+    border-radius: 21px;
+  }
+
+  .lifeos-social-person {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .lifeos-social-person button {
+    padding-inline: 9px;
+  }
+}
+
+
+/* Desktop sidebar uses the same semantic theme surface as the main application. */
+.lifeos-desktop-sidebar {
+  background-color: var(--life-app-surface, #ffffff);
+  color: var(--life-on-surface, #3c3c3c);
+  border-color: var(--life-border-subtle, #e5e5e5);
+}
+html.dark .lifeos-desktop-sidebar {
+  background-color: var(--life-app-surface, #0f172a);
+  color: var(--life-on-surface, #f1f5f9);
+  border-color: var(--life-border-subtle, #475569);
+}
+
+
+/* Stitch-aligned semantic dark theme: keep utility classes readable in every screen. */
+html.dark .text-on-surface { color: var(--life-on-surface, #f5f8f9) !important; }
+html.dark .text-on-surface-muted { color: var(--life-on-surface-muted, #a8bac1) !important; }
+html.dark .bg-surface { background-color: var(--life-surface, #131f24) !important; }
+html.dark .bg-surface-subtle { background-color: var(--life-surface-subtle, #1b2a32) !important; }
+html.dark .border-border-subtle { border-color: var(--life-border-subtle, #2b3b45) !important; }
+html.dark .bg-white { background-color: #1b2a32 !important; }
+html.dark .bg-white\/50 { background-color: rgb(27 42 50 / 50%) !important; }
+html.dark .bg-feather-green-tint { background-color: rgb(88 204 2 / 16%) !important; }
+html.dark .text-feather-green-text { color: #7fe828 !important; }
+html.dark .bg-macaw-blue-tint { background-color: rgb(28 176 246 / 16%) !important; }
+html.dark .text-macaw-blue-text { color: #6ad1ff !important; }
+html.dark .bg-bee-gold-tint { background-color: rgb(255 200 0 / 15%) !important; }
+html.dark .text-bee-gold-text { color: #ffda55 !important; }
+html.dark .bg-cardinal-red-tint { background-color: rgb(255 75 75 / 15%) !important; }
+html.dark .text-cardinal-red-text { color: #ff8e8e !important; }
+html.dark .bg-beetle-purple-tint { background-color: rgb(206 130 255 / 16%) !important; }
+html.dark .text-beetle-purple-text { color: #d9a6ff !important; }
+html.dark .bg-fox-orange-tint { background-color: rgb(255 150 0 / 16%) !important; }
+html.dark .text-fox-orange-text { color: #ffb45e !important; }
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #91a5ae !important; opacity: 1; }
+html.dark .lifeos-social-screen > section:not(.lifeos-social-hub),
+html.dark .lifeos-social-card {
+  background: #131f24;
+  border-color: #2b3b45;
+  color: #f5f8f9;
+}
+html.dark .lifeos-social-screen .bg-surface-subtle,
+html.dark .lifeos-social-card .bg-surface-subtle {
+  background-color: #1b2a32 !important;
+}
+html.dark .lifeos-social-screen .lifeos-social-person {
+  border: 1px solid #2b3b45;
+}
+html.dark .lifeos-social-screen input {
+  color: #f5f8f9;
+}
+html.dark .lifeos-social-hub input,
+html.dark .lifeos-social-hub textarea,
+html.dark .lifeos-social-hub select {
+  color: #f5f8f9;
+  border-color: #2b3b45;
+}
+html.dark .lifeos-social-hub button[aria-pressed="false"] {
+  background-color: #131f24;
+  border-color: #2b3b45;
+  color: #9cb0bd;
+}
+html.dark .lifeos-social-hub button[aria-pressed="true"] {
+  background-color: rgb(88 204 2 / 16%);
+  border-color: #58cc02;
+  color: #7fe828;
+}
+
+
+
+/* Global Stitch dark-mode finishing pass for legacy utility-based screens. */
+html.dark .tactile-card {
+  background-color: #131f24 !important;
+  border-color: #2b3b45 !important;
+}
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700,
+html.dark .text-gray-900,
+html.dark .text-gray-800,
+html.dark .text-gray-700 {
+  color: #f5f8f9 !important;
+}
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400,
+html.dark .text-gray-600,
+html.dark .text-gray-500,
+html.dark .text-gray-400 {
+  color: #9cb0bd !important;
+}
+html.dark .bg-slate-50,
+html.dark .bg-slate-100,
+html.dark .bg-gray-50,
+html.dark .bg-gray-100 {
+  background-color: #1b2a32 !important;
+}
+html.dark .bg-slate-200,
+html.dark .bg-gray-200 {
+  background-color: #2b3b45 !important;
+}
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-gray-100,
+html.dark .border-gray-200 {
+  border-color: #2b3b45 !important;
+}
+html.dark .liquid-glass-bar {
+  background: rgba(27, 42, 50, 0.86);
+  border-color: rgba(43, 59, 69, 0.9);
+}
+
+/* Today screen controls meet the 44px minimum touch target without enlarging their icon artwork. */
+@media (max-width: 767.98px) {
+  .lifeos-today-screen button { min-height: 44px; min-width: 44px; }
+}
+
+/* Settings controls meet the mobile tap-target minimum without enlarging their icons. */
+@media (max-width: 767.98px) {
+  .lifeos-settings-screen button,
+  .lifeos-settings-screen input[type='time'] { min-height: 44px; }
+}
+
+
+/* Complete the mobile 44px touch-target floor on Finance, Profile, and Social headers. */
+@media (max-width: 767.98px) {
+  .lifeos-finance-screen button,
+  .lifeos-profile-screen button,
+  .lifeos-social-header button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .lifeos-finance-header button,
+  .lifeos-social-header button {
+    min-width: 44px;
+  }
+
+  .lifeos-profile-screen input[type="time"] {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .lifeos-finance-header {
+    flex-wrap: wrap;
+  }
+
+  .lifeos-finance-header > div:last-child {
+    margin-inline-start: auto;
   }
 }

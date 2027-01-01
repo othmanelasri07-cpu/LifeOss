@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Bell,
   ChevronRight,
@@ -18,17 +19,21 @@ import type { AppState, AuthUserInfo, Language, Screen, UserSettings } from '../
 import type { Translations } from '../../i18n/translations';
 import { formatPlainNumber } from '../../utils/format';
 import { ToggleSwitch } from '../TactileUI';
+import { PublicIdentityCard } from '../PublicIdentityCard';
 
 interface ProfileScreenProps {
   state: AppState;
   t: Translations;
   user: AuthUserInfo | null;
+  username: string;
+  onUpdatePublicIdentity: (username: string, avatar: string) => Promise<void>;
   onNavigate: (s: Screen) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
   onGoogleSignIn: () => void;
   onSignOut: () => void;
   onExportCsv: () => void;
   onShowToast: (msg: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
+  syncError: string | null;
 }
 
 const LANG_OPTIONS: { code: Language; label: string }[] = [
@@ -41,18 +46,44 @@ export function ProfileScreen({
   state,
   t,
   user,
+  username,
+  onUpdatePublicIdentity,
   onNavigate,
   onUpdateSettings,
   onGoogleSignIn,
   onSignOut,
   onExportCsv,
   onShowToast,
+  syncError,
 }: ProfileScreenProps) {
   const { currency, language, dailyReminderTime, pushNotifications } = state.settings;
   const totalSaved = state.goals.reduce((s, g) => s + g.saved, 0);
+  const [notificationPermission, setNotificationPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
+  const requestNotificationPermission = async (): Promise<NotificationPermission | 'unsupported'> => {
+    if (typeof Notification === 'undefined') {
+      setNotificationPermission('unsupported');
+      return 'unsupported';
+    }
+    const permission = await Notification.requestPermission();
+    setNotificationPermission(permission);
+    return permission;
+  };
+
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-profile-screen min-w-0 px-3 sm:px-4 md:px-8 pt-4 md:pt-5 pb-32 md:pb-10 space-y-4 md:space-y-5">
+      {syncError && (
+        <div role="alert" className="rounded-xl border-2 border-red-300 bg-red-50 px-3 py-2 text-start text-xs font-bold text-red-800">
+          {language === 'ar'
+            ? 'تعذرت مزامنة تغييراتك مع السحابة. تحقق من الاتصال وحاول مجدداً.'
+            : language === 'en'
+              ? 'Your changes could not sync to the cloud. Check your connection and try again.'
+              : 'Échec de la synchronisation cloud. Vérifiez votre connexion puis réessayez.'}
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
@@ -62,14 +93,16 @@ export function ProfileScreen({
           type="button"
           onClick={() => onNavigate('settings')}
           aria-label={t.settingsTitle}
-          className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
+          className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white dark:bg-[#1B2B32] flex items-center justify-center text-on-surface"
         >
           <Settings className="w-5 h-5" />
         </button>
       </div>
 
-      {/* Sync / Account Hero Card */}
-      <div className="rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
+      {user && <PublicIdentityCard userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
+
+            {/* Sync / Account Hero Card */}
+      <div className="lifeos-profile-hero rounded-[24px] border-2 border-b-[4px] border-macaw-blue bg-white p-5 text-center space-y-3">
         <div className="w-14 h-14 mx-auto rounded-full border-2 border-macaw-blue bg-macaw-blue-tint flex items-center justify-center text-macaw-blue">
           {user?.photoURL ? (
             <img src={user.photoURL} alt={user.displayName ?? 'User'} className="w-full h-full rounded-full object-cover" />
@@ -88,7 +121,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={onSignOut}
-              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[14px] font-extrabold text-cardinal-red-text flex items-center justify-center gap-2 min-h-[48px]"
+              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white dark:bg-[#1B2B32] py-3 text-[14px] font-extrabold text-cardinal-red-text flex items-center justify-center gap-2 min-h-[48px]"
             >
               <LogOut className="w-4 h-4" />
               <span>{t.signOut}</span>
@@ -103,7 +136,7 @@ export function ProfileScreen({
             <button
               type="button"
               onClick={onGoogleSignIn}
-              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[48px]"
+              className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white dark:bg-[#1B2B32] py-3 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[48px]"
             >
               <GoogleGlyph />
               <span>{t.continueWithGoogle}</span>
@@ -120,9 +153,10 @@ export function ProfileScreen({
         )}
       </div>
 
+
       {/* 3 Stats Tiles */}
-      <div className="grid grid-cols-3 gap-2.5">
-        <div className="rounded-[20px] border-2 border-b-[4px] border-bee-gold bg-bee-gold-tint/50 p-3 text-center space-y-1">
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-bee-gold bg-bee-gold-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Trophy className="w-5 h-5 text-bee-gold-edge mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
             {state.stats.xp.toLocaleString('en-US')}
@@ -130,15 +164,15 @@ export function ProfileScreen({
           <p className="text-[11px] font-bold text-bee-gold-text">{t.totalXp}</p>
         </div>
 
-        <div className="rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-3 text-center space-y-1">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Flame className="w-5 h-5 text-fox-orange fill-fox-orange mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
-            {t.streakDays(state.stats.streak)}
+            {state.stats.streak} j
           </p>
           <p className="text-[11px] font-bold text-fox-orange-text">{t.activeStreak}</p>
         </div>
 
-        <div className="rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/50 p-3 text-center space-y-1">
+        <div className="min-w-0 rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/50 p-2.5 sm:p-3 text-center space-y-1">
           <Gem className="w-5 h-5 text-feather-green mx-auto" />
           <p className="text-[18px] font-extrabold text-on-surface tabular-nums leading-tight">
             {formatPlainNumber(totalSaved, currency)}
@@ -192,38 +226,34 @@ export function ProfileScreen({
           </div>
 
           {/* Push Notifications */}
-          <div className="p-3.5 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center">
+          <div className="p-3.5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-[12px] bg-fox-orange-tint text-fox-orange-text flex items-center justify-center shrink-0">
                 <Bell className="w-4 h-4" />
               </div>
-              <span className="text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</span>
-            </div>
-            {/* Notification permission state */}
-            <div className="p-3.5 flex items-center justify-between">
-              {notificationPermission === 'denied' && (
-                <p className="text-[12px] font-semibold text-cardinal-red-text">
-                  {t.notificationsPermissionDenied}
-                </p>
-              )}
-              {notificationPermission === 'default' && (
-                <button
-                  type="button"
-                  onClick={() => requestNotificationPermission()}
-                  className="tactile-btn rounded-full border-2 border-border-subtle bg-white px-3 py-1.5 text-[12px] font-extrabold text-on-surface hover:bg-surface-subtle/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
-                >
-                  {t.enableNotifications}
-                </button>
-              )}
-              {notificationPermission === 'granted' && (
-                <span className="text-[12px] font-semibold text-feather-green-text">
-                  {t.notificationsEnabled}
+              <div className="min-w-0">
+                <span className="block text-[14px] font-extrabold text-on-surface">{t.pushNotifications}</span>
+                <span className="block text-[11px] font-semibold text-on-surface-muted">
+                  {notificationPermission === 'granted'
+                    ? t.notificationsEnabled
+                    : notificationPermission === 'denied'
+                      ? t.notificationsPermissionDenied
+                      : notificationPermission === 'unsupported'
+                        ? t.notifications
+                        : t.enableNotifications}
                 </span>
-              )}
+              </div>
             </div>
             <ToggleSwitch
-              checked={pushNotifications}
-              onChange={(v) => onUpdateSettings({ pushNotifications: v })}
+              checked={pushNotifications && notificationPermission === 'granted'}
+              onChange={async (enabled) => {
+                if (!enabled) {
+                  onUpdateSettings({ pushNotifications: false });
+                  return;
+                }
+                const status = await requestNotificationPermission();
+                onUpdateSettings({ pushNotifications: status === 'granted' });
+              }}
               label={t.pushNotifications}
             />
           </div>
@@ -342,7 +372,7 @@ export function ProfileScreen({
           <button
             type="button"
             onClick={() => onShowToast(t.upToDateToast, 'blue')}
-            className="tactile-btn rounded-full bg-macaw-blue border-b-[3px] border-macaw-blue-edge px-4 py-2 text-[13px] font-extrabold text-white min-h-[40px]"
+            className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue border-b-[3px] border-macaw-blue-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
           >
             {t.checkBtn}
           </button>
