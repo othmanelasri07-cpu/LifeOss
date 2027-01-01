@@ -121,6 +121,7 @@
   noHabits: string;
   streak: string;
   streakDays: (n: number) => string;
+  streakFreezeCount: (n: number) => string;
   tasksCount: (n: number) => string;
   upNextReminders: string;
   noRemindersToday: string;
