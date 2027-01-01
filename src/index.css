@@ -329,34 +329,41 @@
     line-height: 15px;
   }
 
-  /* Chat bubbles: a small tail on the sender's side, bottom corner squared. */
+  /* Chat bubbles: a rotated square tucked under the bottom corner on the sender's
+     side. It overlaps the bubble by half so there is no seam, and carries only the
+     two outer edges so the border of the bubble continues around it. */
   .lifeos-bubble-mine::after,
   .lifeos-bubble-theirs::after {
     content: '';
     position: absolute;
-    bottom: 0;
-    width: 7px;
+    bottom: 1px;
+    width: 9px;
     height: 9px;
-    clip-path: polygon(0 0, 0 100%, 100% 100%);
+    transform: rotate(45deg);
+    border-end-start-radius: 2px;
   }
 
   .lifeos-bubble-mine::after {
-    inset-inline-end: -7px;
+    inset-inline-end: -4px;
     background: #3a8400;
   }
 
   .lifeos-bubble-theirs::after {
-    inset-inline-start: -7px;
+    inset-inline-start: -4px;
     background: #ffffff;
+    border-inline-start: 1px solid #e1e7de;
+    border-bottom: 1px solid #e1e7de;
   }
 
   html.dark .lifeos-bubble-theirs::after {
     background: #1f2c33;
+    border-inline-start-color: #334155;
+    border-bottom-color: #334155;
   }
 
   [dir='rtl'] .lifeos-bubble-mine::after,
   [dir='rtl'] .lifeos-bubble-theirs::after {
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+    transform: rotate(-45deg);
   }
 
   /* French "Aujourd'hui" does not fit the 9px label at phone widths. */

@@ -186,7 +186,7 @@ export function FriendChat({ me, friend, isOnline, onClose, onShowToast, t }: Fr
                       <p dir="auto" className="whitespace-pre-wrap break-words">{message.text}</p>
                       <div className={`mt-0.5 flex items-center justify-end gap-1.5 ${mine ? 'text-white/85' : 'text-on-surface-muted'}`}>
                         {messageMs(message.editedAt) > 0 && <span className="text-[10px] font-bold italic leading-none">{t.chatEdited}</span>}
-                        <span className="text-[10px] font-bold leading-none">{stamp > 0 ? new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''}</span>
+                        <span dir="ltr" className="text-[10px] font-bold leading-none">{stamp > 0 ? new Date(stamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                         {mine && stamp > 0 && (
                           seen
                             ? <CheckCheck aria-label={t.chatSeen} className="h-[15px] w-[15px] shrink-0 text-[#8FE3FF]" strokeWidth={3} />
