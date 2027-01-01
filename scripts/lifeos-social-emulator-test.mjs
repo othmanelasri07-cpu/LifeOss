@@ -34,13 +34,14 @@ function expectPermissionDenied(promise, description) {
 }
 
 async function createPublicProfile(client, username) {
-  await setDoc(doc(client.db, 'publicProfiles', client.uid), {
-    uid: client.uid, username, displayName: client.label.toUpperCase(),
-    photoURL: '', updatedAt: serverTimestamp(),
-  });
-  await setDoc(doc(client.db, 'usernames', username), {
-    uid: client.uid, username, updatedAt: serverTimestamp(),
-  });
+  // Exercise the exact username-claim transaction used by the production Friends UI.
+  await client.social.claimUsername(client.uid, username, client.label.toUpperCase(), '');
+  const profile = await getDoc(doc(client.db, 'publicProfiles', client.uid));
+  const reservation = await getDoc(doc(client.db, 'usernames', username));
+  const privateProfile = await getDoc(doc(client.db, 'users', client.uid));
+  assert.equal(profile.data()?.username, username, 'claimUsername updates the public profile.');
+  assert.equal(reservation.data()?.uid, client.uid, 'claimUsername reserves the username.');
+  assert.equal(privateProfile.data()?.username, username, 'claimUsername synchronizes the private profile.');
 }
 
 async function run() {
@@ -52,6 +53,13 @@ async function run() {
     createPublicProfile(bob, 'bob_test'),
     createPublicProfile(charlie, 'charlie_test'),
   ]);
+
+  await assert.rejects(
+    alice.social.claimUsername(alice.uid, 'bob_test', 'ALICE', ''),
+    /already taken/,
+    'A user cannot claim another account username.',
+  );
+  await alice.social.claimUsername(alice.uid, 'alice_test', 'ALICE', '');
 
   // The imported shared Firebase singleton must also target the demo emulator project.
   const { app: configuredFirebaseApp } = await import('../src/lib/firebase.ts');
