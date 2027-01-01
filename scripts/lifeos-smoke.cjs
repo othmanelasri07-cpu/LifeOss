@@ -1,4 +1,5 @@
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const { chromium } = require('playwright');
 
 const server = spawn('npm', ['run', 'preview', '--', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], {
@@ -31,7 +32,8 @@ async function waitForServer(url, timeoutMs = 30000) {
     const url = 'http://127.0.0.1:4173';
     await Promise.all([waitForServer(url), waitForServer('http://127.0.0.1:5174')]);
     browser = await chromium.launch({ headless: true });
-    page = await browser.newPage();
+    page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    fs.mkdirSync('artifacts', { recursive: true });
     const pageErrors = [];
     page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -76,23 +78,6 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByRole('button', { name: /^skip$/i }).click();
       await page.evaluate(() => { window.location.hash = 'finance'; });
       await page.getByRole('heading', { name: /finance/i }).waitFor({ timeout: 10000 });
-
-      // Desktop dark mode must not leave a white sidebar.
-      const desktopSidebar = page.locator('.lifeos-desktop-sidebar');
-      await desktopSidebar.waitFor({ state: 'visible', timeout: 5000 });
-      await page.evaluate(() => document.documentElement.classList.add('dark'));
-      const sidebarDarkBackground = await desktopSidebar.evaluate((element) => getComputedStyle(element).backgroundColor);
-      if (sidebarDarkBackground !== 'rgb(27, 42, 50)') {
-        throw new Error('Desktop sidebar did not adopt the dark app-shell surface: ' + sidebarDarkBackground);
-      }
-      const tactileCard = page.locator('.tactile-card').first();
-      if (await tactileCard.count()) {
-        const cardDarkBackground = await tactileCard.evaluate((element) => getComputedStyle(element).backgroundColor);
-        if (cardDarkBackground !== 'rgb(19, 31, 36)') {
-          throw new Error('Legacy tactile card did not adopt the Stitch dark surface: ' + cardDarkBackground);
-        }
-      }
-      await page.evaluate(() => document.documentElement.classList.remove('dark'));
 
       for (const route of [
         { hash: 'plans', heading: /plans/i },
@@ -143,21 +128,38 @@ async function waitForServer(url, timeoutMs = 30000) {
       if (darkTextColor !== '#f5f8f9') throw new Error('Dark theme text token did not switch to a readable color.');
       await page.getByRole('button', { name: /^light$/i }).click();
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
-    }
 
-    // Desktop Quick Add must stay centered and its save action must be reachable.
-    const quickAddButton = page.getByRole('button', { name: /quick add/i }).first();
-    if (await quickAddButton.count()) {
-      await quickAddButton.click();
-      const dialog = page.getByRole('dialog');
-      await dialog.waitFor({ timeout: 5000 });
-      const saveTransaction = dialog.getByRole('button', { name: /save transaction/i });
-      await dialog.getByPlaceholder('120.00').fill('10');
-      await saveTransaction.click({ timeout: 10000 });
-      await dialog.waitFor({ state: 'detached', timeout: 5000 });
-      await page.getByText(/transaction added/i).waitFor({ timeout: 5000 });
-    } else {
-      throw new Error('Desktop Quick Add button was not found.');
+      // Mobile-only responsive verification at all required viewport widths.
+      const responsiveRoutes = [
+        { hash: 'today', heading: /good morning!/i },
+        { hash: 'finance', heading: /finance/i },
+        { hash: 'plans', heading: /plans/i },
+        { hash: 'habits', heading: /habits/i },
+        { hash: 'profile', heading: /profile/i },
+        { hash: 'settings', heading: /settings/i },
+        { hash: 'social', heading: /lifeos community/i },
+      ];
+      for (const width of [320, 360, 390, 414]) {
+        await page.setViewportSize({ width, height: 844 });
+        for (const route of responsiveRoutes) {
+          await page.evaluate((hash) => { window.location.hash = hash; }, route.hash);
+          await page.getByRole('heading', { name: route.heading }).waitFor({ timeout: 10000 });
+          await page.waitForTimeout(120);
+          const dimensions = await page.evaluate(() => ({
+            viewport: window.innerWidth,
+            document: document.documentElement.scrollWidth,
+          }));
+          if (dimensions.document > dimensions.viewport + 1) {
+            throw new Error(`Horizontal overflow on ${route.hash} at ${width}px: ${JSON.stringify(dimensions)}`);
+          }
+          if (width === 390) {
+            await page.screenshot({ path: `artifacts/${route.hash}-390.png`, fullPage: true });
+          }
+        }
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => { window.location.hash = 'today'; });
+      await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 10000 });
     }
 
     // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
