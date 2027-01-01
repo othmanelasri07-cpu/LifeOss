@@ -43,7 +43,7 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
     await appFrame.getByLabel('Password', { exact: true }).fill(credentials.password);
     await appFrame.locator('form').getByRole('button', { name: /sign in/i }).click();
     await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
-    await appFrame.getByText(/guest mode/i).waitFor({ state: 'detached', timeout: 20000 });
+    await appFrame.getByText(/signed in as/i).waitFor({ timeout: 20000 });
     await appFrame.locator('body').evaluate((hash) => { window.location.hash = hash; }, appHash);
     const expectedHeading = appHash === 'social' ? /^social$/i : appHash === 'profile' ? /^profile$/i : /^settings$/i;
     await appFrame.getByRole('heading', { name: expectedHeading }).waitFor({ timeout: 15000 });
@@ -469,6 +469,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByLabel('Password', { exact: true }).fill('test-password-123');
       await page.locator('form').getByRole('button', { name: /sign in/i }).click();
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
+      await page.getByText(/signed in as/i).waitFor({ timeout: 20000 });
       await page.evaluate(() => { window.location.hash = 'social'; });
       await page.getByRole('heading', { name: /^social$/i }).waitFor({ timeout: 15000 });
       await page.getByRole('heading', { name: /online now/i }).waitFor({ timeout: 15000 });
