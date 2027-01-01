@@ -421,6 +421,18 @@ export function useLifeOS() {
             guestBannerDismissed: state.stats.guestBannerDismissed === true,
             updatedAt: new Date().toISOString(),
           }, { merge: true });
+          if (state.profile.onboardingCompleted && /^[a-z0-9_]{3,20}$/.test(state.profile.username)) {
+            batch.set(doc(firestore, 'publicProfiles', user.uid), {
+              uid: user.uid,
+              username: state.profile.username,
+              displayName: user.displayName || state.profile.username,
+              photoURL: user.photoURL || '',
+              xp: Math.max(0, Math.floor(state.stats.xp)),
+              streak: Math.max(0, Math.floor(state.stats.streak)),
+              lastActive: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            }, { merge: true });
+          }
           const writeItems = <T extends { id: string }>(name: string, items: T[]) => {
             for (const item of items) {
               const { id, ...data } = item;
