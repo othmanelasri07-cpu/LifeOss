@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, createUserWithEmailAndPassword, getAuth } from 'firebase/auth';
 import {
-  addDoc, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
+  addDoc, arrayUnion, collection, connectFirestoreEmulator, deleteDoc, doc, getDoc, getDocs,
   getFirestore, query, serverTimestamp, setDoc, updateDoc, where, writeBatch,
 } from 'firebase/firestore';
 import { createSocialService } from '../src/lib/social.ts';
@@ -256,6 +256,27 @@ async function run() {
     getDoc(doc(charlie.db, 'users', alice.uid, 'activityEvents', 'activity-valid')),
     'A stranger cannot read another user activity',
   );
+
+  await updateDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid'), { cheers: arrayUnion(bob.uid) });
+  const cheeredEvent = (await getDoc(activityRef)).data();
+  assert(cheeredEvent?.cheers?.includes(bob.uid), 'A friend can cheer an activity once.');
+  await expectPermissionDenied(
+    updateDoc(doc(charlie.db, 'users', alice.uid, 'activityEvents', 'activity-valid'), { cheers: arrayUnion(charlie.uid) }),
+    'A stranger cannot cheer another user activity',
+  );
+  const activityComment = await addDoc(collection(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid', 'comments'), {
+    authorUid: bob.uid, authorName: '@bob_test', body: 'Great work!', createdAt: serverTimestamp(),
+  });
+  assert((await getDoc(doc(alice.db, 'users', alice.uid, 'activityEvents', 'activity-valid', 'comments', activityComment.id))).exists(),
+    'The activity owner can read a friend comment.');
+  await expectPermissionDenied(
+    getDoc(doc(charlie.db, 'users', alice.uid, 'activityEvents', 'activity-valid', 'comments', activityComment.id)),
+    'A stranger cannot read activity comments',
+  );
+  await expectPermissionDenied(
+    updateDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid', 'comments', activityComment.id), { body: 'Edited' }),
+    'Activity comments cannot be edited after posting',
+  );
   await expectPermissionDenied(
     setDoc(doc(alice.db, 'users', alice.uid, 'activityEvents', 'invalid-activity'), {
       ownerUid: alice.uid, actorName: 'alice_test', type: 'private_finance_details',
@@ -287,8 +308,10 @@ async function run() {
 
   // Social hub privacy settings are owner-scoped and validated.
   const settingsRef = doc(alice.db, 'socialSettings', alice.uid);
-  await setDoc(settingsRef, { ownerUid: alice.uid, visibility: 'friends', allowRequests: false, updatedAt: serverTimestamp() });
+  await setDoc(settingsRef, { ownerUid: alice.uid, visibility: 'friends', allowRequests: false, showStats: false, allowChallenges: false, updatedAt: serverTimestamp() });
   assert.equal((await getDoc(settingsRef)).data()?.visibility, 'friends');
+  assert.equal((await getDoc(settingsRef)).data()?.showStats, false);
+  assert.equal((await getDoc(settingsRef)).data()?.allowChallenges, false);
   await updateDoc(settingsRef, { visibility: 'private', updatedAt: serverTimestamp() });
   await expectPermissionDenied(
     getDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid')),
