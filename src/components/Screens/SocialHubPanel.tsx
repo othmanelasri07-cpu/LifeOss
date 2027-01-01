@@ -50,6 +50,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
   const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
   const [notifications, setNotifications] = useState<SocialNotification[]>([]);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState(false);
 
   useEffect(() => {
     if (!db) return;
@@ -76,8 +77,9 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
     const notificationsQuery = query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(40));
     return onSnapshot(notificationsQuery, (snapshot) => {
       setNotifications(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as SocialNotification)));
+      setNotificationsError(false);
       setNotificationsLoading(false);
-    }, () => { setNotificationsLoading(false); onShowToast(t.error, 'red'); });
+    }, () => { setNotificationsError(true); setNotificationsLoading(false); onShowToast(t.error, 'red'); });
   }, [user.uid, onShowToast, t.error]);
 
   const markNotificationRead = async (notification: SocialNotification) => {
@@ -262,7 +264,7 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
     </section>}
     {tab==='notifications' && <section className={card}>
       <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2><button type="button" disabled={saving || notifications.every((item) => item.read)} onClick={() => void markAllNotificationsRead()} className="text-xs font-extrabold text-feather-green-text disabled:opacity-40">{t.markAllRead}</button></div>
-      {notificationsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : notifications.length===0 ? <div className="mt-4"><SocialState variant="empty" title={t.notificationEmpty}/></div> : <div className="mt-3 space-y-2">{notifications.map((item)=>{const labels:Record<string,[string,string,string]>={friend_request:['Friend request','Demande d’ami','طلب صداقة'],friend_accepted:['Friend request accepted','Demande acceptée','تم قبول طلب الصداقة'],cheer:['Someone cheered you','Un ami vous encourage','أرسل لك صديق تشجيعاً'],comment:['New comment','Nouveau commentaire','تعليق جديد'],challenge_invite:['Challenge invitation','Invitation à un défi','دعوة إلى تحدٍ'],streak_nudge:['Streak reminder','Rappel de série','تذكير بسلسلة الإنجاز']};const label=labels[item.type]?.[lang==='en'?0:lang==='fr'?1:2]||item.type.replaceAll('_',' ');return <button key={item.id} type="button" onClick={()=>void markNotificationRead(item)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-start ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint/40'}`}><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" /><span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-on-surface">{label}</span>{item.fromUid&&<span className="mt-1 block text-xs font-semibold text-on-surface-muted">{lang==='ar'?'من أحد أصدقائك':lang==='fr'?'De la part d’un ami':'From a friend'}</span>}<span className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{item.read?'':t.unread}</span></span></button>})}</div>}
+      {notificationsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : notificationsError ? <div className="mt-3"><SocialState variant="error" title={t.error} description={t.socialActionError}/></div> : notifications.length===0 ? <div className="mt-4"><SocialState variant="empty" title={t.notificationEmpty}/></div> : <div className="mt-3 space-y-2">{notifications.map((item)=>{const labels:Record<string,[string,string,string]>={friend_request:['Friend request','Demande d’ami','طلب صداقة'],friend_accepted:['Friend request accepted','Demande acceptée','تم قبول طلب الصداقة'],cheer:['Someone cheered you','Un ami vous encourage','أرسل لك صديق تشجيعاً'],comment:['New comment','Nouveau commentaire','تعليق جديد'],challenge_invite:['Challenge invitation','Invitation à un défi','دعوة إلى تحدٍ'],streak_nudge:['Streak reminder','Rappel de série','تذكير بسلسلة الإنجاز']};const label=labels[item.type]?.[lang==='en'?0:lang==='fr'?1:2]||item.type.replaceAll('_',' ');return <button key={item.id} type="button" onClick={()=>void markNotificationRead(item)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-start ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint/40'}`}><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" /><span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-on-surface">{label}</span>{item.fromUid&&<span className="mt-1 block text-xs font-semibold text-on-surface-muted">{lang==='ar'?'من أحد أصدقائك':lang==='fr'?'De la part d’un ami':'From a friend'}</span>}<span className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{item.read?'':t.unread}</span></span></button>})}</div>}
     </section>}
 
     {tab==='challenges' && <>
