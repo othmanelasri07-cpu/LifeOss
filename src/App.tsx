@@ -140,7 +140,7 @@ export default function App() {
           <div
             key={app.toast.id}
             role="status"
-            className={`fixed top-20 left-1/2 z-[60] -translate-x-1/2 rounded-full border-b-4 px-4 py-2 text-[13px] font-extrabold whitespace-nowrap animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}
+            className={`fixed top-24 left-1/2 z-[60] max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}
           >
             {app.toast.text}
           </div>

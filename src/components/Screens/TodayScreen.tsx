@@ -222,7 +222,8 @@ export function TodayScreen({
         </div>
 
         {upcomingTasks.length === 0 ? (
-          <div className="tactile-card p-5 text-center">
+          <div className="tactile-card flex flex-col items-center gap-2 p-5 text-center" aria-live="polite">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-macaw-blue-tint text-macaw-blue-text"><CalendarCheck className="h-5 w-5" aria-hidden="true" /></span>
             <p className="text-[14px] font-bold text-on-surface-muted">{t.noRemindersFound}</p>
             <button
               type="button"
@@ -420,7 +421,7 @@ export function TodayScreen({
       </section>
 
       {/* Social streak nudge */}
-      <button type="button" onClick={() => onNavigate('social')} className="lifeos-today-social flex w-full flex-wrap items-center gap-3 rounded-[22px] border-2 border-macaw-blue bg-macaw-blue-tint/55 p-3.5 text-start transition-transform active:translate-y-[2px] dark:bg-slate-800">
+      <button type="button" onClick={() => onNavigate('social')} className="lifeos-today-social flex w-full min-w-0 flex-wrap items-center gap-3 rounded-[22px] border-2 border-macaw-blue bg-macaw-blue-tint/55 p-3.5 text-start transition-transform active:translate-y-[2px] dark:bg-slate-800">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-macaw-blue text-white"><Users className="h-5 w-5"/></span>
         <span className="min-w-0 flex-1 basis-[140px] break-words">
           <span className="block break-words text-sm font-extrabold text-macaw-blue-text [overflow-wrap:anywhere]">{lang === 'ar' ? 'حافظ على سلسلة إنجازك مع أصدقائك' : lang === 'fr' ? 'Gardez votre série avec vos amis' : 'Keep your streak going with friends'}</span>

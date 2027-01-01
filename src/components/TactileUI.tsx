@@ -179,7 +179,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
                 {item.icon}
               </span>
-              <span className={`text-[9px] leading-[10px] text-center max-w-full whitespace-normal break-words px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              <span className={`text-[8px] min-[390px]:text-[9px] leading-[10px] text-center max-w-full whitespace-normal break-words [overflow-wrap:anywhere] [text-overflow:clip] px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
             </button>
