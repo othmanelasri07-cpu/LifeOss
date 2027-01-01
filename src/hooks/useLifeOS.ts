@@ -24,6 +24,7 @@ import { exportDataToCsv, getTodayIso } from '../utils/format';
 const STORAGE_KEY = 'lifeos_app_state_v1';
 const REMINDERS_KEY = 'lifeos_reminders_v1';
 const COOKIE_CONSENT_KEY = 'lifeos_cookie_consent_v1';
+const GUEST_SESSION_KEY = 'lifeos_guest_session_v1';
 
 const DEFAULT_SETTINGS: UserSettings = {
   currency: 'MAD',
@@ -57,6 +58,14 @@ const DEFAULT_STATE: AppState = {
     guestBannerDismissed: false,
   },
 };
+
+function loadGuestSession(): boolean {
+  try {
+    return localStorage.getItem(GUEST_SESSION_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 function loadInitialState(): AppState {
   try {
@@ -144,11 +153,11 @@ function getSafeTranslations(_lang: Language | undefined): Translations {
 export function useLifeOS() {
   const [state, setState] = useState<AppState>(() => loadInitialState());
   const [user, setUser] = useState<AuthUserInfo | null>(null);
-  const [guestActive, setGuestActive] = useState<boolean>(false);
+  const [guestActive, setGuestActive] = useState<boolean>(() => loadGuestSession());
   const [profileReady, setProfileReady] = useState<boolean>(false);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
-  const guestSessionRef = useRef(false);
+  const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
   const stateRef = useRef(state);
   useEffect(() => { stateRef.current = state; }, [state]);
@@ -664,6 +673,7 @@ export function useLifeOS() {
 
   const enterGuestSession = useCallback(() => {
     guestSessionRef.current = true;
+    try { localStorage.setItem(GUEST_SESSION_KEY, 'true'); } catch { /* session can continue in memory */ }
     cloudSyncEnabledRef.current = false;
     setGuestActive(true);
     setProfileReady(true);
@@ -834,12 +844,14 @@ export function useLifeOS() {
   const dismissMergeGuest = useCallback(() => {
     setShowMergePrompt(false);
     guestSessionRef.current = false;
+    try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
     cloudSyncEnabledRef.current = false;
   }, []);
 
   const confirmMergeGuest = useCallback(async () => {
     setShowMergePrompt(false);
     guestSessionRef.current = false;
+    try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
     cloudSyncEnabledRef.current = true;
     const firestore = db;
     if (user && firestore) {
@@ -867,6 +879,9 @@ export function useLifeOS() {
     localStorage.removeItem('lifeos_state_v4');
     localStorage.removeItem(REMINDERS_KEY);
     localStorage.removeItem(COOKIE_CONSENT_KEY);
+    localStorage.removeItem(GUEST_SESSION_KEY);
+    guestSessionRef.current = false;
+    setGuestActive(false);
     setState(DEFAULT_STATE);
     setReminders([]);
     setCookieConsent({ essential: true, functional: false, analytics: false, marketing: false });
@@ -875,6 +890,8 @@ export function useLifeOS() {
 
   const signOutUser = useCallback(async () => {
     try { if (auth) await firebaseSignOut(auth); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Sign out failed.'); }
+    guestSessionRef.current = false;
+    try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
     setUser(null);
     setGuestActive(false);
     setShowMergePrompt(false);
