@@ -404,7 +404,7 @@ async function run() {
     uid: alice.uid, username: 'alice_test', displayName: 'ALICE', photoURL: aliceAvatar,
   }, 'dave_test');
   await updateDoc(challengeRef, {
-    progress: { [alice.uid]: 5, [bob.uid]: 6 },
+    [`progress.${alice.uid}`]: 5,
     updatedAt: serverTimestamp(),
   });
 
