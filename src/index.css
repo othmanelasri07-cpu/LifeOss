@@ -273,13 +273,13 @@
   .lifeos-mobile-topbar {
     min-height: 60px;
     padding-top: max(10px, env(safe-area-inset-top));
-    background: rgba(255, 255, 255, 0.88);
-    border-bottom-color: rgba(228, 231, 229, 0.8);
+    background: #ffffff;
+    border-bottom-color: rgba(228, 231, 229, 0.9);
     box-shadow: 0 4px 18px rgba(15, 25, 30, 0.045);
   }
 
   html.dark .lifeos-mobile-topbar {
-    background: rgba(15, 25, 30, 0.9);
+    background: #131f24;
     border-bottom-color: rgba(42, 61, 69, 0.8);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16);
   }
