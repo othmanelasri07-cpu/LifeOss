@@ -389,13 +389,12 @@ export function ProfileScreen({
               <Smartphone className="w-5 h-5" />
             </div>
             <div className="text-start">
-              <div className="flex items-center gap-2">
-                <span className="text-[14px] font-extrabold text-on-surface">LifeOS v{APP_VERSION}</span>
-                <span className="text-[11px] font-bold text-on-surface-muted tabular-nums">{__BUILD_ID__}</span>
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="shrink-0 whitespace-nowrap text-[14px] font-extrabold text-on-surface">LifeOS v{APP_VERSION}</span>
                 {updateState === 'stale' ? (
-                  <span className="rounded-full bg-bee-gold-tint px-2 py-0.5 text-[11px] font-extrabold text-bee-gold-text">{t.updateAvailable}</span>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-bee-gold-tint px-2 py-0.5 text-[11px] font-extrabold text-bee-gold-text">{t.updateAvailable}</span>
                 ) : updateState === 'current' ? (
-                  <span className="rounded-full bg-feather-green-tint px-2 py-0.5 text-[11px] font-extrabold text-feather-green-text">{t.versionLatest}</span>
+                  <span className="shrink-0 whitespace-nowrap rounded-full bg-feather-green-tint px-2 py-0.5 text-[11px] font-extrabold text-feather-green-text min-w-[44px] text-center">{t.versionLatest}</span>
                 ) : null}
               </div>
               <p className="text-[12px] font-semibold text-on-surface-muted">
