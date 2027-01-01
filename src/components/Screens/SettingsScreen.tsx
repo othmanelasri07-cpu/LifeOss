@@ -7,8 +7,6 @@ import {
   Flame,
   Globe,
   RotateCcw,
-  Sun,
-  Moon,
   Timer,
   User,
   Vibrate,
@@ -120,10 +118,10 @@ export function SettingsScreen({
               </div>
               <div className="text-start min-w-0">
                 <p className="text-[16px] font-extrabold text-on-surface truncate">
-                  {user ? user.displayName || user.email : t.guestMode}
+                  {user ? user.displayName || user.email : document.documentElement.lang.startsWith('ar') ? 'وضع الضيف' : document.documentElement.lang.startsWith('fr') ? 'Mode invité' : 'Guest Mode'}
                 </p>
                 <p className="text-[12px] font-semibold text-on-surface-muted truncate">
-                  {user ? user.email : t.guestSignInSub}
+                  {user ? user.email : document.documentElement.lang.startsWith('ar') ? 'سجّل الدخول للمزامنة عبر أجهزتك' : document.documentElement.lang.startsWith('fr') ? 'Connectez-vous pour synchroniser sur tous vos appareils' : 'Sign in to sync across devices'}
                 </p>
               </div>
             </div>
@@ -186,41 +184,6 @@ export function SettingsScreen({
                 {s.timeFormat}
               </span>
             </button>
-
-            <div className="p-3.5 space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-beetle-purple-tint text-beetle-purple-text flex items-center justify-center">
-                  {s.theme === 'dark' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-                </div>
-                <span className="text-[14px] font-extrabold text-on-surface">
-                  {document.documentElement.lang.startsWith('ar') ? 'المظهر' : document.documentElement.lang.startsWith('fr') ? 'Apparence' : 'Appearance'}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2" role="group" aria-label={document.documentElement.lang.startsWith('ar') ? 'اختيار المظهر' : document.documentElement.lang.startsWith('fr') ? 'Choisir le thème' : 'Choose theme'}>
-                {(['light', 'dark'] as const).map((theme) => {
-                  const active = s.theme === theme;
-                  const label = theme === 'light'
-                    ? (document.documentElement.lang.startsWith('ar') ? 'فاتح' : document.documentElement.lang.startsWith('fr') ? 'Clair' : 'Light')
-                    : (document.documentElement.lang.startsWith('ar') ? 'داكن' : document.documentElement.lang.startsWith('fr') ? 'Sombre' : 'Dark');
-                  return (
-                    <button
-                      key={theme}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => onUpdateSettings({ theme })}
-                      className={`tactile-btn min-h-[46px] rounded-[14px] border-2 border-b-4 px-3 py-2 flex items-center justify-center gap-2 text-[13px] font-extrabold transition-colors ${
-                        active
-                          ? 'border-feather-green-edge bg-feather-green text-white'
-                          : 'border-border-subtle bg-white dark:bg-[#1B2B32] text-on-surface'
-                      }`}
-                    >
-                      {theme === 'light' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
 
             <div className="p-3.5 flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -319,6 +282,7 @@ export function SettingsScreen({
           </div>
         </section>
 
+        {/* Retained reminder-management controls are existing app functionality not represented in this Stitch settings export. */}
         {/* Reminder Management */}
         <section className="space-y-2">
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
@@ -340,6 +304,7 @@ export function SettingsScreen({
           </div>
         </section>
 
+        {/* Retained cookie-consent controls are existing privacy functionality not represented in this Stitch settings export. */}
         {/* Cookie Consent */}
         <section className="space-y-2">
           <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">

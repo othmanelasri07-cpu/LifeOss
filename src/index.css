@@ -1388,3 +1388,9 @@ html.dark .liquid-glass-bar {
 @media (max-width: 767.98px) {
   .lifeos-today-screen button { min-height: 44px; min-width: 44px; }
 }
+
+/* Settings controls meet the mobile tap-target minimum without enlarging their icons. */
+@media (max-width: 767.98px) {
+  .lifeos-settings-screen button,
+  .lifeos-settings-screen input[type='time'] { min-height: 44px; }
+}
