@@ -80,7 +80,8 @@ export function createSocialService(firestore: Firestore) {
         transaction.get(profileRef),
         transaction.get(usernameRef),
       ]);
-      const previous = profileSnap.exists() ? String(profileSnap.data().username || '') : '';
+      const existingProfile = profileSnap.exists() ? profileSnap.data() : {};
+      const previous = String(existingProfile.username || '');
       if (usernameSnap.exists() && usernameSnap.data().uid !== uid) {
         throw new Error('That username is already taken. Try another one.');
       }
@@ -92,7 +93,9 @@ export function createSocialService(firestore: Firestore) {
       transaction.set(usernameRef, { uid, username, updatedAt: serverTimestamp() });
       transaction.set(profileRef, {
         uid, username, displayName: displayName.slice(0, 80),
-        photoURL: photoURL || '', visibility: 'public', allowRequests: true,
+        photoURL: photoURL || '',
+        visibility: existingProfile.visibility === 'friends' || existingProfile.visibility === 'private' ? existingProfile.visibility : 'public',
+        allowRequests: typeof existingProfile.allowRequests === 'boolean' ? existingProfile.allowRequests : true,
         updatedAt: serverTimestamp(),
       }, { merge: true });
       transaction.set(privateRef, { username, updatedAt: new Date().toISOString() }, { merge: true });
