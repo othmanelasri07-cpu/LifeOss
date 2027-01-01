@@ -702,6 +702,46 @@ service cloud.firestore {
       allow delete: if isAuthenticated() && request.auth.uid in resource.data.members;
     }
 
+    // Direct messages between two friends. The conversation id is the friendship id,
+    // so the rules can prove both writers are actually friends before allowing a message.
+    match /conversations/{conversationId} {
+      function friendship() {
+        return get(/databases/$(database)/documents/friendships/$(conversationId)).data;
+      }
+      function isMember() {
+        return isAuthenticated()
+          && exists(/databases/$(database)/documents/friendships/$(conversationId))
+          && request.auth.uid in friendship().members;
+      }
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.keys().hasAll(['members', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['members', 'updatedAt'])
+        && request.resource.data.members == friendship().members
+        && request.resource.data.updatedAt == request.time;
+      allow update: if isMember()
+        && request.resource.data.keys().hasOnly(['members', 'updatedAt'])
+        && request.resource.data.members == resource.data.members
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isMember();
+        allow create: if isMember()
+          && request.resource.data.keys().hasAll(['fromUid', 'toUid', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['fromUid', 'toUid', 'text', 'createdAt'])
+          && request.resource.data.fromUid == request.auth.uid
+          && request.resource.data.fromUid in friendship().members
+          && request.resource.data.toUid in friendship().members
+          && request.resource.data.fromUid != request.resource.data.toUid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time;
+        allow update, delete: if false;
+      }
+    }
+
     // Deny every path not explicitly granted above.
     match /{document=**} {
       allow read, write: if false;

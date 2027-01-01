@@ -48,6 +48,11 @@
   socialLastActive: (time: string) => string;
   socialRequests: string;
   socialRemove: string;
+  socialAlreadyFriends: string;
+  socialMessage: string;
+  chatEmpty: string;
+  chatPlaceholder: string;
+  chatSend: string;
   socialEmptyFriendsTitle: string;
   socialEmptyFriendsBody: string;
   socialIncoming: string;
@@ -355,6 +360,11 @@ export const TRANSLATIONS: Translations = {
   socialLastActive: (time: string) => 'Last active ' + time,
   socialRequests: 'Requests',
   socialRemove: 'Remove',
+  socialAlreadyFriends: 'Already friends',
+  socialMessage: 'Message',
+  chatEmpty: 'No messages yet. Say hello!',
+  chatPlaceholder: 'Write a message…',
+  chatSend: 'Send',
   socialEmptyFriendsTitle: 'Your friends will appear here',
   socialEmptyFriendsBody: 'Search for a username above to connect.',
   socialIncoming: 'Incoming requests',
