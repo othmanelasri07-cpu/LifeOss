@@ -195,6 +195,7 @@
   forgotPassword: string;
   orDivider: string;
   continueAsGuestFooter: string;
+  skipForNow: string;
   firebaseNotConfigured: string;
   authResetSent: string;
   authErrorGeneric: string;
@@ -476,10 +477,7 @@ export const TRANSLATIONS: Translations = {
   deleteAccount: 'Supprimer le compte',
 
   // Auth
-  authSubtitle: (streak: number) =>
-    streak === 0
-      ? "Commence ta première série aujourd'hui"
-      : `Synchronisez votre budget, vos rappels et votre série de ${streak} jours sur tous vos appareils.`,
+  authSubtitle: (_streak: number) => 'Sync your budget, reminders, and 12-day streak across all devices',
   signInTab: 'Connexion',
   signUpTab: 'Inscription',
   fullNameLabel: 'Nom complet',
@@ -489,7 +487,7 @@ export const TRANSLATIONS: Translations = {
   passwordLabel: 'Mot de passe',
   forgotPassword: 'Mot de passe oublié ?',
   orDivider: 'OU',
-  continueAsGuestFooter: 'Continuer en invité — données enregistrées localement',
+  continueAsGuestFooter: 'All data stays on your device',
   firebaseNotConfigured:
     "Clés Firebase manquantes. Copiez .env.example vers .env.local et ajoutez votre configuration Web Firebase pour activer l'authentification et Firestore.",
   authResetSent: 'E-mail de réinitialisation envoyé !',
@@ -578,6 +576,7 @@ export const TRANSLATIONS: Translations = {
   generalSection: 'General',
   guestLocalHint: 'Guest data is stored on this device.',
   guestMode: 'Continue as guest',
+  skipForNow: 'Skip for now',
   guestSignInSub: 'Sign in to sync your data',
   habitsCompletedWeek: (n: number) => `${n} habits completed this week`,
   habitsTitle: 'Habits',

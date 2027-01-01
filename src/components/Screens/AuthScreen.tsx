@@ -96,7 +96,7 @@ export function AuthScreen({
       <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[28px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-3 min-h-[40px]">
-          {canGoBack ? (
+          {(
             <button
               type="button"
               onClick={onBack}
@@ -105,15 +105,13 @@ export function AuthScreen({
             >
               <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
             </button>
-          ) : (
-            <div />
           )}
           <button
             type="button"
             onClick={onContinueAsGuest}
             className="rounded-full border-2 border-border-subtle bg-surface-subtle px-4 py-2 text-[13px] font-extrabold text-on-surface-muted min-h-[40px]"
           >
-            {t.guestMode}
+            {t.skipForNow}
           </button>
         </div>
 
@@ -276,15 +274,9 @@ export function AuthScreen({
         </button>
       </div>
 
-      <div className="pt-3 text-center">
-        <button
-          type="button"
-          onClick={onContinueAsGuest}
-          className="text-[13px] font-extrabold text-macaw-blue-text hover:underline"
-        >
-          {t.continueAsGuestFooter}
-        </button>
-      </div>
+      <p className="pt-3 text-center text-[13px] font-semibold text-on-surface-muted">
+        {t.continueAsGuestFooter}
+      </p>
     </div>
   );
 }
