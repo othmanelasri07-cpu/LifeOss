@@ -23,12 +23,13 @@ interface SocialScreenProps {
   onNavigate: (screen: Screen) => void;
   username: string;
   xp: number;
+  streak: number;
   onUsernameUpdated: (username: string) => void;
   onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void;
   t: Translations;
 }
 
-export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
+export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
   const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
   const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
@@ -237,7 +238,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
         <div className="flex items-center gap-3 rounded-[20px] bg-surface-subtle p-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-feather-green bg-feather-green-tint text-lg font-extrabold text-feather-green-text">{user.photoURL ? <img src={user.photoURL} alt="" className="h-full w-full object-cover" /> : (user.displayName?.slice(0,1) || 'L').toUpperCase()}</div>
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-extrabold text-on-surface">{user.displayName || 'LifeOS'}</p><p dir="ltr" className="truncate text-xs font-bold text-on-surface-muted">@{username || 'username'}</p></div>
-          <span className="shrink-0 rounded-xl bg-bee-gold-tint px-2.5 py-1.5 text-xs font-extrabold text-bee-gold-text">XP {xp}</span>
+          <div className="flex shrink-0 flex-col items-end gap-1"><span className="rounded-xl bg-bee-gold-tint px-2.5 py-1 text-[11px] font-extrabold text-bee-gold-text tabular-nums">XP {xp}</span><span className="flex items-center gap-1 rounded-xl bg-fox-orange-tint px-2 py-1 text-[10px] font-extrabold text-fox-orange-text"><span aria-hidden="true">🔥</span>{streak} {t.streak}</span></div>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button type="button" onClick={() => { setActiveTab('friends'); setSocialView('friends'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 border-border-subtle bg-surface-subtle px-3 text-xs font-extrabold text-on-surface"><Users className="h-4 w-4 text-macaw-blue" />{t.socialFriends}<span className="tabular-nums">{friends.length}</span></button>
