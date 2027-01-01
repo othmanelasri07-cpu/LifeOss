@@ -31,19 +31,19 @@
 
   html.dark {
     color-scheme: dark;
-    background-color: #0f172a;
-    --life-app-surface: #0f172a;
-    --life-surface: #1e293b;
-    --life-surface-subtle: #334155;
-    --life-border-subtle: #475569;
-    --life-on-surface: #f1f5f9;
-    --life-on-surface-muted: #cbd5e1;
-    --life-feather-green-text: #86efac;
-    --life-macaw-blue-text: #7dd3fc;
-    --life-bee-gold-text: #fde68a;
-    --life-cardinal-red-text: #fca5a5;
-    --life-beetle-purple-text: #d8b4fe;
-    --life-fox-orange-text: #fdba74;
+    background-color: #0f191e;
+    --life-app-surface: #0f191e;
+    --life-surface: #131f24;
+    --life-surface-subtle: #1b2a32;
+    --life-border-subtle: #2b3b45;
+    --life-on-surface: #f5f8f9;
+    --life-on-surface-muted: #9cb0bd;
+    --life-feather-green-text: #7fe828;
+    --life-macaw-blue-text: #6ad1ff;
+    --life-bee-gold-text: #ffda55;
+    --life-cardinal-red-text: #ff8e8e;
+    --life-beetle-purple-text: #d9a6ff;
+    --life-fox-orange-text: #ffb45e;
   }
 
   body {
@@ -201,16 +201,16 @@
     color-scheme: dark;
     background-color: #0f191e;
     --life-surface: #131f24;
-    --life-surface-subtle: #1a2a30;
-    --life-border-subtle: #2a3d45;
+    --life-surface-subtle: #1b2a32;
+    --life-border-subtle: #2b3b45;
     --life-on-surface: #f5f8f9;
-    --life-on-surface-muted: #a8bac1;
-    --life-feather-green-text: #7fe326;
-    --life-macaw-blue-text: #45c4ff;
-    --life-bee-gold-text: #ffd84d;
-    --life-cardinal-red-text: #ff7777;
-    --life-beetle-purple-text: #d99aff;
-    --life-fox-orange-text: #ffad45;
+    --life-on-surface-muted: #9cb0bd;
+    --life-feather-green-text: #7fe828;
+    --life-macaw-blue-text: #6ad1ff;
+    --life-bee-gold-text: #ffda55;
+    --life-cardinal-red-text: #ff8e8e;
+    --life-beetle-purple-text: #d9a6ff;
+    --life-fox-orange-text: #ffb45e;
   }
 
   html.dark body {
