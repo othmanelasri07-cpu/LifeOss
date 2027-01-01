@@ -1,4 +1,5 @@
 import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider, type AppCheck } from 'firebase/app-check';
 import {
   connectAuthEmulator,
   getAuth,
@@ -42,12 +43,24 @@ export const isFirebaseConfigured = Boolean(
 );
 
 let app: FirebaseApp | null = null;
+let appCheck: AppCheck | null = null;
 let auth: Auth | null = null;
 let db: Firestore | null = null;
 let googleProvider: GoogleAuthProvider | null = null;
 
 if (isFirebaseConfigured) {
   app = getApps().find((candidate) => candidate.name === '[DEFAULT]') || initializeApp(activeFirebaseConfig);
+  const recaptchaSiteKey = runtimeEnvironment?.VITE_RECAPTCHA_V3_SITE_KEY;
+  const appCheckDebug = runtimeEnvironment?.VITE_FIREBASE_APPCHECK_DEBUG_TOKEN === 'true';
+  if (!useFirebaseEmulators && recaptchaSiteKey) {
+    if (appCheckDebug && typeof window !== 'undefined') {
+      (globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    }
+    appCheck = initializeAppCheck(app, {
+      provider: new ReCaptchaV3Provider(recaptchaSiteKey),
+      isTokenAutoRefreshEnabled: true,
+    });
+  }
   auth = getAuth(app);
   db = getFirestore(app);
   if (useFirebaseEmulators) {
@@ -58,4 +71,4 @@ if (isFirebaseConfigured) {
   googleProvider.setCustomParameters({ prompt: 'select_account' });
 }
 
-export { app, auth, db, googleProvider };
+export { app, appCheck, auth, db, googleProvider };
