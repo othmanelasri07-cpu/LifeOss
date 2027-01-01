@@ -330,7 +330,10 @@ async function waitForServer(url, timeoutMs = 30000) {
               }).filter((button) => button.left < headerRect.left - 1 || button.right > headerRect.right + 1),
             };
           });
-          if (topBarBounds.missing || topBarBounds.offenders.length) {
+          if (['today', 'finance', 'plans', 'habits', 'social'].includes(route.hash) && topBarBounds.missing) {
+            throw new Error(`Top bar is missing on ${route.hash} at ${width}px`);
+          }
+          if (topBarBounds.offenders.length) {
             throw new Error(`Top bar chip is clipped on ${route.hash} at ${width}px: ${JSON.stringify(topBarBounds)}`);
           }
           const mobileControls = await page.evaluate(() => {
@@ -366,8 +369,44 @@ async function waitForServer(url, timeoutMs = 30000) {
           if (width === 320 && route.hash === 'today' && !mobileControls.compactSync) {
             throw new Error('Compact Sync label is not visible at 320px.');
           }
-          if (['today', 'finance', 'plans', 'habits', 'social'].includes(route.hash) && mobileControls.bottomPadding < 150) {
-            throw new Error(`Insufficient bottom clearance on ${route.hash} at ${width}px: ${mobileControls.bottomPadding}px`);
+          if (['today', 'finance', 'plans', 'habits', 'social'].includes(route.hash)) {
+            const clearance = await page.evaluate(async () => {
+              const screen = document.querySelector(
+                '.lifeos-today-screen, .lifeos-finance-screen, .lifeos-plans-screen, .lifeos-habits-screen, .lifeos-social-screen'
+              );
+              const nav = document.querySelector('.lifeos-mobile-bottom-nav');
+              if (!screen || !nav) return { ok: false, reason: 'missing screen or nav' };
+              const previousScroll = window.scrollY;
+              window.scrollTo(0, document.documentElement.scrollHeight);
+              await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null))));
+              const navRect = nav.getBoundingClientRect();
+              const blocks = [...screen.querySelectorAll('section, article, div, li, p, h1, h2, h3, button')].filter((el) => {
+                const rect = el.getBoundingClientRect();
+                return rect.width > 0 && rect.height > 0;
+              });
+              const last = blocks.reduce((deepest, el) => {
+                const rect = el.getBoundingClientRect();
+                return !deepest || rect.bottom > deepest.bottom ? { bottom: rect.bottom, text: (el.textContent || '').trim().slice(0, 40) } : deepest;
+              }, null);
+              const floatingAction = [...document.querySelectorAll('button, a, [role="button"]')].find((el) => {
+                const rect = el.getBoundingClientRect();
+                return rect.width >= 44 && rect.height >= 44 && rect.bottom > navRect.top && rect.top < navRect.bottom && rect.left > window.innerWidth / 2;
+              });
+              const fabRect = floatingAction ? floatingAction.getBoundingClientRect() : null;
+              const limit = Math.min(navRect.top, fabRect ? fabRect.top : navRect.top);
+              const result = {
+                navTop: Math.round(navRect.top),
+                fabTop: fabRect ? Math.round(fabRect.top) : null,
+                lastContentBottom: last ? Math.round(last.bottom) : null,
+                lastContent: last ? last.text : null,
+                ok: Boolean(last) && last.bottom <= limit - 1,
+              };
+              window.scrollTo(0, previousScroll);
+              return result;
+            });
+            if (!clearance.ok) {
+              throw new Error(`Content sits under the floating nav on ${route.hash} at ${width}px: ${JSON.stringify(clearance)}`);
+            }
           }
           if (width === 390) {
             await page.screenshot({ path: `artifacts/${route.hash}-390.png`, fullPage: true });
