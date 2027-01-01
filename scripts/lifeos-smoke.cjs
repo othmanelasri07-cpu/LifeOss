@@ -44,7 +44,7 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
     await appFrame.locator('form').getByRole('button', { name: /sign in/i }).click();
     await appFrame.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
     try {
-      await appFrame.getByText(/signed in as/i).waitFor({ timeout: 15000 });
+      await appFrame.getByRole('button', { name: /synced/i }).waitFor({ timeout: 15000 });
     } catch {
       const authUi = await appFrame.locator('body').innerText().catch(() => '<unavailable>');
       throw new Error('Emulator login did not reach signed-in state. App UI: ' + authUi.slice(0, 1800) + ' | Browser console: ' + comparisonConsoleErrors.join(' || '));
@@ -474,7 +474,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByLabel('Password', { exact: true }).fill('test-password-123');
       await page.locator('form').getByRole('button', { name: /sign in/i }).click();
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 20000 });
-      await page.getByText(/signed in as/i).waitFor({ timeout: 20000 });
+      await page.getByRole('button', { name: /synced/i }).waitFor({ timeout: 20000 });
       await page.evaluate(() => { window.location.hash = 'social'; });
       await page.getByRole('heading', { name: /^social$/i }).waitFor({ timeout: 15000 });
       await page.getByRole('heading', { name: /online now/i }).waitFor({ timeout: 15000 });
