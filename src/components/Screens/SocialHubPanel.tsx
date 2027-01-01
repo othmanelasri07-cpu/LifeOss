@@ -119,7 +119,10 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
     {tab==='activity' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Activity className="h-5 w-5 text-feather-green"/>{t.recent}</h2>
-      {challenges.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">{challenges.slice(0,10).map(c=><article key={c.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{c.createdByName} · {c.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></article>)}</div>}
+      {challenges.length===0 && requests.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+        {requests.map(r=><article key={r.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{r.fromUid===user.uid?r.toUsername:r.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">Friend request · {r.status}</p></article>)}
+        {challenges.slice(0,10).map(c=><article key={c.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{c.createdByName} · {c.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{c.members.length} {t.joined} · {c.target} {c.unit}</p></article>)}
+      </div>}
       <div className="mt-4 flex items-center gap-2 rounded-2xl bg-macaw-blue-tint p-3 text-xs font-bold text-macaw-blue-text"><Bell className="h-4 w-4"/>{t.challenges}: {challenges.length}</div>
     </section>}
 
@@ -154,7 +157,7 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
     </section>}
 
     {tab==='profile' && <section className={card}>
-      <div className="flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-feather-green-tint text-feather-green-text"><UserRound className="h-7 w-7"/></div><div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold text-on-surface">@{username||'user'}</h2><p className="text-xs font-semibold text-on-surface-muted">{t.profileSub}</p></div><Medal className="h-6 w-6 text-bee-gold"/></div>
+      <div className="flex items-center gap-3"><div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl bg-feather-green-tint text-feather-green-text">{user.photoURL?<img src={user.photoURL} alt="" className="h-full w-full object-cover"/>:<UserRound className="h-7 w-7"/>}</div><div className="min-w-0 flex-1"><h2 className="truncate text-lg font-extrabold text-on-surface">@{username||'user'}</h2><p className="text-xs font-semibold text-on-surface-muted">{t.profileSub}</p></div><Medal className="h-6 w-6 text-bee-gold"/></div>
       <div className="mt-4 grid grid-cols-2 gap-2"><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.currentXp}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{xp}</p></div><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.joined}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{friends.length}</p></div></div>
     </section>}
 
