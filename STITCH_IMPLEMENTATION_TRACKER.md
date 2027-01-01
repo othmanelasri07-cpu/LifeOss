@@ -68,6 +68,7 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Match Create Challenge fields to the Stitch design: Habits / XP / Streak category, goal, 7 / 14 / 30-day duration, and friend invitations.
 - [x] Add participant progress leaderboard and daily check-in action to Challenge Details.
 - [x] Show friend online/offline state, last-active time, and streak in Friends List; refresh public presence while an account is active.
+- [x] Add weekly / all-time Friends Leaderboard using the user's real weekly XP array and friends' public weekly XP.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
