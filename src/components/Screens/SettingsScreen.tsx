@@ -95,7 +95,7 @@ export function SettingsScreen({
           type="button"
           onClick={onBack}
           aria-label={t.close}
-          className="tactile-btn w-10 h-10 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
+          className="tactile-btn w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
         >
           <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
         </button>
@@ -214,25 +214,6 @@ export function SettingsScreen({
                 </div>
                 <span className="text-[13px] font-extrabold text-on-surface-muted">{LANG_NAMES[s.language]}</span>
               </button>
-              <div className="grid grid-cols-3 gap-2">
-                {(['en', 'fr', 'ar'] as Language[]).map((code) => {
-                  const active = s.language === code;
-                  return (
-                    <button
-                      key={code}
-                      type="button"
-                      onClick={() => onUpdateSettings({ language: code })}
-                      className={`tactile-btn rounded-full border-2 border-b-[3px] py-1.5 text-[12px] font-extrabold min-h-[38px] ${
-                        active
-                          ? 'bg-feather-green border-feather-green-edge text-white'
-                          : 'bg-white border-border-subtle text-on-surface'
-                      }`}
-                    >
-                      {LANG_NAMES[code]}
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
         </section>
@@ -282,6 +263,46 @@ export function SettingsScreen({
           </div>
         </section>
 
+        <section className="space-y-2">
+          <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
+            {t.dataSection}
+          </h2>
+          <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
+            <button
+              type="button"
+              onClick={onExportCsv}
+              className="w-full p-3.5 flex items-center justify-between hover:bg-surface-subtle text-start"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-[12px] bg-macaw-blue-tint text-macaw-blue-text flex items-center justify-center">
+                  <Download className="w-4 h-4" />
+                </div>
+                <span className="text-[14px] font-extrabold text-on-surface">{t.exportCsv}</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-on-surface-muted rtl:rotate-180" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setConfirmReset(true)}
+              className="w-full p-3.5 flex items-center justify-between hover:bg-cardinal-red-tint/40 text-start"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-[12px] bg-cardinal-red-tint text-cardinal-red-text flex items-center justify-center">
+                  <RotateCcw className="w-4 h-4" />
+                </div>
+                <span className="text-[14px] font-extrabold text-cardinal-red-text">{t.resetLocalData}</span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-cardinal-red-text/70 rtl:rotate-180" />
+            </button>
+          </div>
+        </section>
+
+        <details className="rounded-[22px] border-2 border-border-subtle bg-white p-3 dark:bg-[#1B2B32]">
+          <summary className="min-h-[44px] cursor-pointer select-none py-3 text-[13px] font-extrabold text-on-surface">
+            {document.documentElement.lang.startsWith('ar') ? 'خيارات متقدمة' : document.documentElement.lang.startsWith('fr') ? 'Options avancées' : 'Advanced options'}
+          </summary>
+          <div className="mt-3 space-y-4">
         {/* Retained reminder-management controls are existing app functionality not represented in this Stitch settings export. */}
         {/* Reminder Management */}
         <section className="space-y-2">
@@ -350,40 +371,8 @@ export function SettingsScreen({
             </div>
           </div>
         </section>
-        <section className="space-y-2">
-          <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
-            {t.dataSection}
-          </h2>
-          <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
-            <button
-              type="button"
-              onClick={onExportCsv}
-              className="w-full p-3.5 flex items-center justify-between hover:bg-surface-subtle text-start"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-macaw-blue-tint text-macaw-blue-text flex items-center justify-center">
-                  <Download className="w-4 h-4" />
-                </div>
-                <span className="text-[14px] font-extrabold text-on-surface">{t.exportCsv}</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-on-surface-muted rtl:rotate-180" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setConfirmReset(true)}
-              className="w-full p-3.5 flex items-center justify-between hover:bg-cardinal-red-tint/40 text-start"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[12px] bg-cardinal-red-tint text-cardinal-red-text flex items-center justify-center">
-                  <RotateCcw className="w-4 h-4" />
-                </div>
-                <span className="text-[14px] font-extrabold text-cardinal-red-text">{t.resetLocalData}</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-cardinal-red-text/70 rtl:rotate-180" />
-            </button>
           </div>
-        </section>
+        </details>
       </div>
 
       {/* Confirm Reset Modal */}
