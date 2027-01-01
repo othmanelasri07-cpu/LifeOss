@@ -10,7 +10,6 @@ type Challenge = { id: string; title: string; description: string; target: numbe
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
 type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; createdAt?: unknown };
-type NotificationItem = { id: string; title: string; body: string; read: boolean; createdAt?: unknown; data?: Record<string, string> };
 const timestampMs = (value: unknown) => {
   if (value && typeof value === 'object' && 'toMillis' in value && typeof value.toMillis === 'function') return value.toMillis();
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
@@ -44,7 +43,6 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
   const [commentDraft, setCommentDraft] = useState('');
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
-  const [notificationItems, setNotificationItems] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
     if (!db) return;
@@ -83,16 +81,6 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
     ));
     return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
   }, [user.uid, friends.map((friend) => friend.uid).join('|')]);
-
-  // Notifications are server-created by Cloud Functions and remain private to this account.
-  useEffect(() => {
-    if (!db) return;
-    return onSnapshot(
-      query(collection(db, 'users', user.uid, 'notifications'), orderBy('createdAt', 'desc'), limit(30)),
-      (snapshot) => setNotificationItems(snapshot.docs.map((item) => ({ id: item.id, ...item.data() } as NotificationItem))),
-      () => onShowToast(t.error, 'red'),
-    );
-  }, [user.uid]);
 
   useEffect(() => {
     if (!db || !username) return;
@@ -221,11 +209,9 @@ export function SocialHubPanel({ user, username, xp, friends, requests, onShowTo
 
     {tab==='notifications' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2>
-      {notificationItems.length===0 && requests.filter((request)=>request.toUid===user.uid).length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
+      {requests.filter((request)=>request.toUid===user.uid).length===0 && challenges.filter((challenge)=>challenge.createdBy!==user.uid).length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
         {requests.filter((request)=>request.toUid===user.uid).map((request)=><article key={'request_'+request.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">@{request.fromUsername}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.friendRequest} · {t.pending}</p></article>)}
-        {notificationItems.map((item)=><article key={item.id} className={`rounded-2xl p-3 ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint'}`}>
-          <div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="text-sm font-extrabold text-on-surface">{item.title}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{item.body}</p></div>{!item.read&&<button type="button" onClick={()=>void updateDoc(doc(db!,'users',user.uid,'notifications',item.id),{read:true})} className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-extrabold text-macaw-blue-text">{t.markRead}</button>}</div>
-        </article>)}
+        {challenges.filter((challenge)=>challenge.createdBy!==user.uid).map((challenge)=><article key={'challenge_'+challenge.id} className="rounded-2xl bg-surface-subtle p-3"><p className="text-sm font-extrabold text-on-surface">{challenge.createdByName}</p><p className="mt-1 text-xs font-semibold text-on-surface-muted">{t.challenge}: {challenge.title}</p></article>)}
       </div>}
     </section>}
 
