@@ -103,6 +103,7 @@ export function createSocialService(firestore: Firestore) {
       collection(firestore, 'publicProfiles'),
       where('username', '>=', username),
       where('username', '<=', username + '\uf8ff'),
+      where('visibility', '==', 'public'),
       limit(20),
     ));
     return snap.docs
