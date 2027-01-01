@@ -103,8 +103,50 @@
   }
 
   html.dark .tactile-card {
-    background-color: #1e293b;
-    border-color: #334155;
+    background-color: #1b2b32;
+    border-color: #344b55;
+  }
+
+  /* Stitch dark palette: deep blue-green canvas, raised slate cards and crisp text. */
+  html.dark .bg-white,
+  html.dark .bg-white\\/50 {
+    background-color: #1b2b32;
+  }
+
+  html.dark .bg-gray-50,
+  html.dark .bg-gray-100,
+  html.dark .hover\\:bg-gray-50:hover,
+  html.dark .hover\\:bg-gray-100:hover {
+    background-color: #17262c;
+  }
+
+  html.dark .text-gray-900,
+  html.dark .text-gray-800,
+  html.dark .text-gray-700 {
+    color: #f3f7f8;
+  }
+
+  html.dark .text-gray-600,
+  html.dark .text-gray-500,
+  html.dark .text-gray-400 {
+    color: #a9bbc2;
+  }
+
+  html.dark .border-gray-100,
+  html.dark .border-gray-200,
+  html.dark .border-gray-300 {
+    border-color: #344b55;
+  }
+
+  html.dark input,
+  html.dark textarea,
+  html.dark select {
+    color-scheme: dark;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #8da2ab;
   }
 
   .pb-safe {
