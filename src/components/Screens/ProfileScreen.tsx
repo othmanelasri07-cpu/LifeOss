@@ -19,11 +19,14 @@ import type { AppState, AuthUserInfo, Language, Screen, UserSettings } from '../
 import type { Translations } from '../../i18n/translations';
 import { formatPlainNumber } from '../../utils/format';
 import { ToggleSwitch } from '../TactileUI';
+import { PublicIdentityCard } from '../PublicIdentityCard';
 
 interface ProfileScreenProps {
   state: AppState;
   t: Translations;
   user: AuthUserInfo | null;
+  username: string;
+  onUpdatePublicIdentity: (username: string, avatar: string) => Promise<void>;
   onNavigate: (s: Screen) => void;
   onUpdateSettings: (patch: Partial<UserSettings>) => void;
   onGoogleSignIn: () => void;
@@ -42,6 +45,8 @@ export function ProfileScreen({
   state,
   t,
   user,
+  username,
+  onUpdatePublicIdentity,
   onNavigate,
   onUpdateSettings,
   onGoogleSignIn,
@@ -133,6 +138,8 @@ export function ProfileScreen({
           </>
         )}
       </div>
+
+      {user && <PublicIdentityCard userId={user.uid} username={username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />}
 
       {/* 3 Stats Tiles */}
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
