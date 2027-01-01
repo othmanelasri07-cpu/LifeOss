@@ -434,6 +434,7 @@ export function useLifeOS() {
               photoURL: user.photoURL || '',
               xp: Math.max(0, Math.floor(state.stats.xp)),
               streak: Math.max(0, Math.floor(state.stats.streak)),
+              weeklyXp: state.stats.weeklyXp.map((value) => Math.max(0, Math.floor(value))),
               lastActive: serverTimestamp(),
               updatedAt: serverTimestamp(),
             }, { merge: true });
