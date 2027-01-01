@@ -338,7 +338,7 @@ export function QuickAddModal({
               </div>
             )}
 
-            <div className="grid grid-cols-1 min-[400px]:grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
               <input
                 type="text"
                 value={txNote}
