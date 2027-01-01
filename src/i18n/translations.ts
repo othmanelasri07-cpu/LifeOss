@@ -300,6 +300,7 @@
   tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
   totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
   updateAvailable: string; updateAvailableBody: string; updateChecking: string; updateCheckFailed: string;
+  blocked: string; noBlocked: string; unblock: string; socialLoadError: string;
   appSettingsSection: string; socialSettingsSection: string; socialSettingsLockedTitle: string; socialSettingsLockedBody: string;
   weeklyXpMomentum: string; welcomeBack: string;
 
@@ -689,6 +690,10 @@ export const TRANSLATIONS: Translations = {
   updateAvailableBody: 'A newer build is live. Check to load it.',
   updateChecking: 'Checking for updates…',
   updateCheckFailed: 'Could not check for updates.',
+  blocked: 'Blocked users',
+  noBlocked: 'No blocked users.',
+  unblock: 'Unblock',
+  socialLoadError: 'Could not load your blocked users.',
   appSettingsSection: 'App settings',
   socialSettingsSection: 'Social settings',
   socialSettingsLockedTitle: 'Sign in to open social settings',

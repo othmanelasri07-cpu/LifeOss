@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { addDoc, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { addDoc, arrayUnion, collection,  doc, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { Activity, Bell, Flag, LockKeyhole, Medal, MessageCircle, Shield, ShieldOff, Trophy, UserRound } from 'lucide-react';
 import type { AuthUserInfo } from '../../types';
-import { blockSocialUser, type SocialProfile } from '../../lib/social';
+import {  type SocialProfile } from '../../lib/social';
 import { SocialState } from '../SocialState';
 import { db } from '../../lib/firebase';
 
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
-type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
 type ActivityItem = { id: string; ownerUid: string; actorName: string; type: string; title: string; cheers?: string[]; createdAt?: unknown };
 type ActivityComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
@@ -33,7 +32,6 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   const tab = activeTab ?? internalTab;
   const setTab = (next: HubTab) => { setInternalTab(next); onTabChange?.(next); };
   const [challenges, setChallenges] = useState<Challenge[]>([]);
-  const [blocked, setBlocked] = useState<BlockedUser[]>([]);
   const [visibility, setVisibility] = useState<'public'|'friends'|'private'>('public');
   const [allowRequests, setAllowRequests] = useState(true);
   const [showStats, setShowStats] = useState(true);
@@ -71,10 +69,8 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   useEffect(() => {
     if (!db) return;
     void Promise.all([
-      getDocs(query(collection(db,'socialBlocks'), where('ownerUid','==',user.uid))),
       getDoc(doc(db,'socialSettings',user.uid)),
-    ]).then(([blocks, settings]) => {
-      setBlocked(blocks.docs.map(d => ({id:d.id,...d.data()} as BlockedUser)));
+    ]).then(([settings]) => {
       const data=settings.exists() ? settings.data() : undefined;
       if(data?.visibility==='friends'||data?.visibility==='private'||data?.visibility==='public') setVisibility(data.visibility);
       if(typeof data?.allowRequests==='boolean') setAllowRequests(data.allowRequests);
@@ -275,26 +271,14 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
     } catch { onShowToast(t.error,'red'); } finally {setSaving(false);}
   };
 
-  const blockFriend = async (friend:SocialProfile) => {
-    if(!db) return;
-    try {
-      await blockSocialUser(user.uid, friend);
-      setBlocked(old=>[...old,{id:user.uid+'_'+friend.uid,blockedUid:friend.uid,username:friend.username,displayName:friend.displayName}]);
-      onShowToast(t.blockedUser,'blue');
-    }
-    catch { onShowToast(t.error,'red'); }
-  };
-  const unblock = async (item:BlockedUser) => {
-    if(!db) return;
-    try { await deleteDoc(doc(db,'socialBlocks',item.id)); setBlocked(old=>old.filter(x=>x.id!==item.id)); onShowToast(t.unblocked,'green'); }
-    catch { onShowToast(t.error,'red'); }
-  };
+
+
 
   const card='lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm';
   const button='min-h-10 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:opacity-50';
   return <section className="lifeos-social-hub mt-1 space-y-4">
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Social tools">
-      {(['activity','challenges','leaderboard','blocked'] as HubTab[]).map((item)=>{
+      {(['activity','challenges','leaderboard'] as HubTab[]).map((item)=>{
         const Icon=item==='activity'?Activity:item==='notifications'?Bell:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:item==='blocked'?ShieldOff:Shield;
         return <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-xs font-extrabold ${tab===item?'border-feather-green bg-feather-green-tint text-feather-green-text':'border-border-subtle bg-surface text-on-surface-muted'}`}><Icon className="h-4 w-4"/>{t[item]}</button>;
       })}
@@ -403,11 +387,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
       <div className="mt-4 grid grid-cols-2 gap-2"><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.currentXp}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{xp}</p></div><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.joined}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{friends.length}</p></div></div>
     </section>}
 
-    {tab==='blocked' && <section className={card}>
-      <div className="flex items-center gap-2"><ShieldOff className="h-5 w-5 text-cardinal-red-text"/><h2 className="text-base font-extrabold text-on-surface">{t.blocked}</h2></div>
-      {blocked.length===0 ? <div className="mt-3"><SocialState variant="empty" compact title={t.noBlocked}/></div> : <div className="mt-3 space-y-2">{blocked.map(item=><div key={item.id} className="flex items-center gap-2 rounded-xl bg-surface-subtle p-3"><span dir="ltr" className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{item.username}</span><button type="button" onClick={()=>void unblock(item)} className={`${button} border border-border-subtle text-on-surface`}>{t.unblock}</button></div>)}</div>}
-      <div className="mt-5 border-t border-border-subtle pt-4"><h3 className="text-sm font-extrabold text-on-surface">{lang==='ar'?'حظر صديق':lang==='fr'?'Bloquer un ami':'Block a friend'}</h3><div className="mt-2 space-y-2">{friends.filter(friend=>!blocked.some(item=>item.blockedUid===friend.uid)).map(friend=><button key={friend.uid} type="button" onClick={()=>void blockFriend(friend)} className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/><span dir="ltr">@{friend.username}</span></button>)}</div></div>
-    </section>}
+
 
     {tab==='privacy' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><LockKeyhole className="h-5 w-5 text-feather-green"/>{t.privacy}</h2>

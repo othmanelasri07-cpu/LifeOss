@@ -17,6 +17,7 @@ import type { AppState, AuthUserInfo, Currency, Language, Screen, UserSettings, 
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo, ToggleSwitch } from '../TactileUI';
 import { PublicIdentityCard } from '../PublicIdentityCard';
+import { BlockedUsersPanel } from '../BlockedUsersPanel';
 
 interface SettingsScreenProps {
   state: AppState;
@@ -107,7 +108,10 @@ export function SettingsScreen({
         </header>
         <div className="space-y-5 px-4 pt-5 pb-[176px] md:px-8 md:pb-10">
           {user ? (
-            <PublicIdentityCard lang={language} userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />
+            <>
+              <PublicIdentityCard lang={language} userId={user.uid} username={username} displayName={user.displayName || username} photoURL={user.photoURL || ''} t={t} onSave={onUpdatePublicIdentity} />
+              <BlockedUsersPanel userId={user.uid} t={t} />
+            </>
           ) : (
             <section className="rounded-[20px] border-2 border-b-[4px] border-border-subtle bg-surface-subtle p-4 text-center">
               <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-surface text-on-surface-muted">

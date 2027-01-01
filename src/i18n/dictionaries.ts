@@ -120,7 +120,7 @@ const EN: Translations = {
   syncBannerSub: 'Sign in to sync your progress.', syncWithGoogle: 'Sync with Google',
   tagBill: 'Bill', tagPersonal: 'Personal', tagPlan: 'Plan', tagWork: 'Work',
   tasksCompletedSuffix: 'tasks completed', timeFormatLabel: 'Time format', totalXp: 'Total XP',
-  upToDate: 'Up to date', upToDateToast: 'Your app is up to date.', versionLatest: 'Latest version', updateAvailable: 'Update ready', updateAvailableBody: 'A newer build is live. Check to load it.', updateChecking: 'Checking for updates…', updateCheckFailed: 'Could not check for updates.', appSettingsSection: 'App settings', socialSettingsSection: 'Social settings', socialSettingsLockedTitle: 'Sign in to open social settings', socialSettingsLockedBody: 'Your username, avatar, privacy and social notifications belong to your LifeOS account.',
+  upToDate: 'Up to date', upToDateToast: 'Your app is up to date.', versionLatest: 'Latest version', updateAvailable: 'Update ready', updateAvailableBody: 'A newer build is live. Check to load it.', updateChecking: 'Checking for updates…', updateCheckFailed: 'Could not check for updates.', blocked: 'Blocked users', noBlocked: 'No blocked users.', unblock: 'Unblock', socialLoadError: 'Could not load your blocked users.', appSettingsSection: 'App settings', socialSettingsSection: 'Social settings', socialSettingsLockedTitle: 'Sign in to open social settings', socialSettingsLockedBody: 'Your username, avatar, privacy and social notifications belong to your LifeOS account.',
   weeklyXpMomentum: 'Weekly XP momentum', welcomeBack: 'Welcome back!',
 };
 
@@ -280,7 +280,7 @@ const FR_BASE: Translations = {
   syncWithGoogle: 'Synchroniser avec Google', tagBill: 'Facture', tagPersonal: 'Personnel',
   tagPlan: 'Plan', tagWork: 'Travail', tasksCompletedSuffix: 'tâches terminées',
   timeFormatLabel: "Format de l'heure", totalXp: 'XP total', upToDate: 'À jour',
-  upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière version', updateAvailable: 'Mise à jour prête', updateAvailableBody: 'Une version plus récente est en ligne. Appuyez pour la charger.', updateChecking: 'Recherche de mise à jour…', updateCheckFailed: 'Impossible de vérifier les mises à jour.', appSettingsSection: 'Réglages de l’app', socialSettingsSection: 'Réglages sociaux', socialSettingsLockedTitle: 'Connectez-vous pour ouvrir les réglages sociaux', socialSettingsLockedBody: 'Votre nom d’utilisateur, avatar, confidentialité et notifications sociales appartiennent à votre compte LifeOS.',
+  upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière version', updateAvailable: 'Mise à jour prête', updateAvailableBody: 'Une version plus récente est en ligne. Appuyez pour la charger.', updateChecking: 'Recherche de mise à jour…', updateCheckFailed: 'Impossible de vérifier les mises à jour.', blocked: 'Utilisateurs bloqués', noBlocked: 'Aucun utilisateur bloqué.', unblock: 'Débloquer', socialLoadError: 'Impossible de charger les utilisateurs bloqués.', appSettingsSection: 'Réglages de l’app', socialSettingsSection: 'Réglages sociaux', socialSettingsLockedTitle: 'Connectez-vous pour ouvrir les réglages sociaux', socialSettingsLockedBody: 'Votre nom d’utilisateur, avatar, confidentialité et notifications sociales appartiennent à votre compte LifeOS.',
   weeklyXpMomentum: 'Élan XP de la semaine', welcomeBack: 'Bon retour !',
 };
 
@@ -480,7 +480,7 @@ const AR_BASE: Translations = {
   syncWithGoogle: 'المزامنة مع Google', tagBill: 'فاتورة', tagPersonal: 'شخصي',
   tagPlan: 'خطة', tagWork: 'عمل', tasksCompletedSuffix: 'مهام مكتملة',
   timeFormatLabel: 'تنسيق الوقت', totalXp: 'إجمالي XP', upToDate: 'محدّث',
-  upToDateToast: 'تطبيقك محدّث.', versionLatest: 'أحدث إصدار', updateAvailable: 'تحديث جاهز', updateAvailableBody: 'يوجد إصدار أحدث على الموقع. اضغط للتحميل.', updateChecking: 'جارٍ التحقق من التحديثات…', updateCheckFailed: 'تعذر التحقق من التحديثات.', appSettingsSection: 'إعدادات التطبيق', socialSettingsSection: 'الإعدادات الاجتماعية', socialSettingsLockedTitle: 'سجّل الدخول لفتح الإعدادات الاجتماعية', socialSettingsLockedBody: 'اسم المستخدم والصورة والخصوصية وإشعارات الأصدقاء مرتبطة بحسابك في LifeOS.',
+  upToDateToast: 'تطبيقك محدّث.', versionLatest: 'أحدث إصدار', updateAvailable: 'تحديث جاهز', updateAvailableBody: 'يوجد إصدار أحدث على الموقع. اضغط للتحميل.', updateChecking: 'جارٍ التحقق من التحديثات…', updateCheckFailed: 'تعذر التحقق من التحديثات.', blocked: 'المستخدمون المحظورون', noBlocked: 'لا يوجد مستخدمون محظورون.', unblock: 'إلغاء الحظر', socialLoadError: 'تعذر تحميل المستخدمين المحظورين.', appSettingsSection: 'إعدادات التطبيق', socialSettingsSection: 'الإعدادات الاجتماعية', socialSettingsLockedTitle: 'سجّل الدخول لفتح الإعدادات الاجتماعية', socialSettingsLockedBody: 'اسم المستخدم والصورة والخصوصية وإشعارات الأصدقاء مرتبطة بحسابك في LifeOS.',
   weeklyXpMomentum: 'زخم XP الأسبوعي', welcomeBack: 'مرحباً بعودتك!',
 };
 
