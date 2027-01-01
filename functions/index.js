@@ -17,6 +17,9 @@ async function notifyUser(uid, notificationId, title, body, data = {}) {
     createdAt: FieldValue.serverTimestamp(),
   }, { merge: true });
 
+  const userSnapshot = await db.collection('users').doc(uid).get();
+  if (!userSnapshot.exists || userSnapshot.get('pushNotifications') !== true) return;
+
   const tokenSnapshot = await db.collection('users').doc(uid).collection('pushTokens').get();
   if (tokenSnapshot.empty) return;
   const tokenDocs = tokenSnapshot.docs.filter((item) => {
