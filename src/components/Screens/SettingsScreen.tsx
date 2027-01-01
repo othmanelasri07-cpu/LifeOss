@@ -26,7 +26,6 @@ interface SettingsScreenProps {
   onExportCsv: () => void;
   onResetLocalData: () => void;
   onSignOut: () => void;
-  permissions: PermissionManagement;
   reminders: ReminderItem[];
   cookieConsent: CookieConsentState;
   requestNotificationPermission: () => Promise<PermissionState>;
