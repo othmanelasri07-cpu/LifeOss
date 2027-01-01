@@ -128,12 +128,17 @@ export function createSocialService(firestore: Firestore) {
     const friendUids = snap.docs
       .map((item) => (item.data().members as string[]).find((member) => member !== uid))
       .filter((value): value is string => Boolean(value));
-    const profileSnaps = await Promise.all(friendUids.map((friendUid) =>
-      getDoc(doc(firestore, 'publicProfiles', friendUid))
-    ));
+    const profileSnaps = await Promise.all(friendUids.map(async (friendUid) => {
+      try {
+        return await getDoc(doc(firestore, 'publicProfiles', friendUid));
+      } catch (error) {
+        if (error && typeof error === 'object' && 'code' in error && error.code === 'permission-denied') return null;
+        throw error;
+      }
+    }));
     return profileSnaps
-      .filter((snapshot) => snapshot.exists())
-      .map((snapshot) => ({ ...snapshot.data(), uid: snapshot.id } as SocialProfile));
+      .filter((snapshot) => snapshot?.exists())
+      .map((snapshot) => ({ ...snapshot!.data(), uid: snapshot!.id } as SocialProfile));
   }
 
   async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
