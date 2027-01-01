@@ -397,7 +397,7 @@ async function run() {
     deleteDoc(doc(bob.db, 'socialChallenges', 'challenge-valid')),
     'A non-creator cannot delete a challenge',
   );
-  await deleteDoc(challengeRef);
+  // Keep the valid challenge as a fixture for the signed-in Social home visual comparison.
 
   process.stdout.write('Social emulator tests passed: username claims, search, friend requests, cooldown, privacy settings, blocks, challenge membership/progress, and owner isolation.\\n');
 }

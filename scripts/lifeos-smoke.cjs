@@ -253,7 +253,18 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => { window.location.hash = 'today'; });
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 10000 });
-      const guestStorage = await page.evaluate(() => Object.entries(localStorage));
+      const guestStorage = await page.evaluate(() => {
+        const stored = Object.fromEntries(Object.entries(localStorage));
+        const stateKey = 'lifeos_app_state_v1';
+        const state = JSON.parse(stored[stateKey] || '{}');
+        state.goals = [
+          { id: 'stitch-goal-laptop', title: 'New Laptop', target: 5000, saved: 3100, icon: 'laptop', color: 'gold', updatedAt: Date.now() },
+          { id: 'stitch-goal-emergency', title: 'Emergency Fund', target: 10000, saved: 8000, icon: 'shield', color: 'green', updatedAt: Date.now() },
+          { id: 'stitch-goal-atlas', title: 'Atlas Trip', target: 3000, saved: 1350, icon: 'plane', color: 'blue', updatedAt: Date.now() },
+        ];
+        stored[stateKey] = JSON.stringify(state);
+        return Object.entries(stored);
+      });
       for (const width of [320, 360, 390, 414]) {
         await captureComparison(browser, 'today', 'stitch/today_dashboard_1/code.html', 'today', width, guestStorage);
         await captureComparison(browser, 'finance', 'stitch/finance_1/code.html', 'finance', width, guestStorage);
