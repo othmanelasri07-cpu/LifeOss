@@ -57,10 +57,8 @@ export function TodayScreen({
   const currentMonth = getMonthKey(today);
   const { currency, timeFormat } = state.settings;
 
-  const hour = new Date().getHours();
   const displayName = state.profile.username || userName || '';
-  const greetingBase = (hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening) || 'Hello';
-  const greeting = greetingBase;
+  const greeting = t.greetingMorning;
 
   const todayTasks = state.tasks.filter((task) => task.dueDate === today);
   const completedTodayCount = todayTasks.filter((task) => task.completed).length;
