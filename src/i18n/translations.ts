@@ -28,6 +28,10 @@
   socialSearching: string;
   socialNoResults: string;
   socialSearchPrompt: string;
+  socialOnline: string;
+  socialOffline: string;
+  socialStreak: (days: number) => string;
+  socialLastActive: (time: string) => string;
   socialRequests: string;
   socialRemove: string;
   socialEmptyFriendsTitle: string;
@@ -311,6 +315,10 @@ export const TRANSLATIONS: Translations = {
   socialSearching: 'Searching…',
   socialNoResults: 'No matching users found. Check the username and try again.',
   socialSearchPrompt: 'Search for someone by their public username.',
+  socialOnline: 'Online',
+  socialOffline: 'Offline',
+  socialStreak: (days: number) => days + ' day streak',
+  socialLastActive: (time: string) => 'Last active ' + time,
   socialRequests: 'Requests',
   socialRemove: 'Remove',
   socialEmptyFriendsTitle: 'Your friends will appear here',
