@@ -453,8 +453,8 @@ service cloud.firestore {
     match /socialSettings/{uid} {
       allow read: if isOwner(uid);
       allow create, update: if isOwner(uid)
-        && request.resource.data.keys().hasAll(['ownerUid', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['ownerUid', 'visibility', 'allowRequests', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'visibility', 'allowRequests', 'showStats', 'allowChallenges', 'updatedAt'])
         && request.resource.data.ownerUid == uid
         && request.resource.data.visibility in ['public', 'friends', 'private']
         && request.resource.data.allowRequests is bool
