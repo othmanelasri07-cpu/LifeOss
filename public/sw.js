@@ -1,27 +1,5 @@
-importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging-compat.js');
-
-firebase.initializeApp({
-  apiKey: 'AIzaSyB-I09e6gbqMs-grtBwdJiooSC-Ood9l0E',
-  authDomain: 'lifeos-76407.firebaseapp.com',
-  projectId: 'lifeos-76407',
-  storageBucket: 'lifeos-76407.firebasestorage.app',
-  messagingSenderId: '47424744666',
-  appId: '1:47424744666:web:42cb2c47a23bf5e39649e3',
-});
-const lifeosMessaging = firebase.messaging();
-lifeosMessaging.onBackgroundMessage((payload) => {
-  const data = payload.data || {};
-  if (!data.title) return;
-  self.registration.showNotification(data.title, {
-    body: data.body || '',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
-    tag: data.notificationId || 'lifeos-notification',
-    data: data,
-    renotify: false,
-  });
-});
+// LifeOS service worker: offline shell caching only. Push messaging is intentionally
+// not registered because the free Firebase Spark plan does not deploy a sender backend.
 
 const CACHE_NAME = 'lifeos-shell-v3';
 const SHELL_ASSETS = [
