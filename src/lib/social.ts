@@ -77,6 +77,14 @@ export async function blockSocialUser(ownerUid: string, target: Pick<SocialProfi
 
 export const ANONYMOUS_SENDER = 'A LifeOS user';
 
+/** What any list shows for a person. Never an empty handle. */
+export function profileLabel(profile: { username?: string | null; displayName?: string | null }) {
+  const handle = normalizeUsername(String(profile.username || ''));
+  if (handle) return '@' + handle;
+  const name = String(profile.displayName || '').trim();
+  return name || ANONYMOUS_SENDER;
+}
+
 /** What a recipient sees for the person who sent a request. Never an empty handle. */
 export function requestSenderLabel(request: { fromUsername?: string | null }) {
   const handle = normalizeUsername(String(request.fromUsername || ''));
@@ -190,9 +198,19 @@ export function createSocialService(firestore: Firestore) {
         throw error;
       }
     }));
-    return profileSnaps
-      .filter((snapshot) => snapshot?.exists())
-      .map((snapshot) => ({ ...snapshot!.data(), uid: snapshot!.id } as SocialProfile));
+    // A friend whose public profile is missing or unreadable still belongs in the list;
+    // dropping them is why an accepted request could leave the Friends list empty.
+    return friendUids.map((friendUid, index) => {
+      const snapshot = profileSnaps[index];
+      const data = (snapshot && snapshot.exists() ? snapshot.data() : {}) as Record<string, unknown>;
+      return {
+        ...data,
+        uid: friendUid,
+        username: typeof data.username === 'string' ? data.username : '',
+        displayName: typeof data.displayName === 'string' ? data.displayName : '',
+        photoURL: typeof data.photoURL === 'string' ? data.photoURL : '',
+      } as SocialProfile;
+    });
   }
 
   async function sendFriendRequest(fromUid: string, to: SocialProfile, fromUsername: string) {
