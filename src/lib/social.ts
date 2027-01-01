@@ -130,6 +130,7 @@ export function createSocialService(firestore: Firestore) {
         allowRequests: typeof existingProfile.allowRequests === 'boolean' ? existingProfile.allowRequests : true,
         showStats: typeof existingProfile.showStats === 'boolean' ? existingProfile.showStats : true,
         allowChallenges: typeof existingProfile.allowChallenges === 'boolean' ? existingProfile.allowChallenges : true,
+        streak: typeof existingProfile.streak === 'number' ? Math.max(0, existingProfile.streak) : 0,
         lastActive: serverTimestamp(),
         updatedAt: serverTimestamp(),
       }, { merge: true });
