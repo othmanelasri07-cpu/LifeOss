@@ -49,6 +49,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
   const [searching, setSearching] = useState(false);
   const [activeTab, setActiveTab] = useState<'friends' | 'requests'>('friends');
   const [hubTab, setHubTab] = useState<HubTab>('activity');
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
   const [socialView, setSocialView] = useState<'home' | 'friends' | 'requests' | 'add'>('home');
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
   const [profileTarget, setProfileTarget] = useState<SocialProfile | null>(null);
@@ -250,7 +251,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          {socialView === 'home' && <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{incoming.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{incoming.length}</span>}</button>}
+          {socialView === 'home' && <button type="button" onClick={() => { setHubTab('notifications'); document.getElementById('social-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} aria-label={document.documentElement.lang.startsWith('ar') ? 'الإشعارات' : 'Notifications'} className="relative flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface shadow-sm"><Bell className="h-5 w-5" />{unreadNotificationCount > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-cardinal-red px-1 text-[10px] font-extrabold text-white">{unreadNotificationCount}</span>}</button>}
           {socialView === 'home' && <button type="button" onClick={() => setSocialView('add')} aria-label={t.socialFindPeople} className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-macaw-blue bg-macaw-blue text-white shadow-sm"><UserPlus className="h-5 w-5" /></button>}
         </div>
       </header>
@@ -324,7 +325,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
         )}
       </section>}
 
-      {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} streak={streak} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} onOpenRequests={()=>setSocialView('requests')} onOpenFriends={()=>setSocialView('friends')} /></div>}
+      {socialView === 'home' && <div id="social-hub"><SocialHubPanel user={user} username={username} xp={xp} friends={friends} streak={streak} onShowToast={onShowToast} activeTab={hubTab} onTabChange={setHubTab} onOpenRequests={()=>setSocialView('requests')} onOpenFriends={()=>setSocialView('friends')} onUnreadCountChange={setUnreadNotificationCount} /></div>}
 
       {profileTarget && <div className="lifeos-social-confirm fixed inset-0 z-[79] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) setProfileTarget(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="social-public-profile-title" className="w-full max-w-sm rounded-[26px] border border-border-subtle bg-surface p-5 shadow-2xl">
