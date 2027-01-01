@@ -56,9 +56,13 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Add a reusable Public Identity editor to both Profile and Settings, including avatar selection and live username availability.
 - [x] Add a persisted streak-freeze count (new accounts start with one) and show its indicator on the Habits screen.
 - [x] Keep the guest onboarding skip path working while requiring identity setup for signed-in new accounts.
+- [x] Create shared SocialState loading / empty / error UI and reuse it across social views.
+- [x] Add real-time cheers, live comment counts, and a dedicated activity detail/comments view for friends' activity events.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Verify profile avatar and username edits end-to-end, including changing an already claimed username and rollback on collision.
+- [ ] Finish emulator tests for activity cheers and nested comments.
+- [ ] Review and deploy the updated Firestore rules before enabling cheers/comments on production; no rules deployment has been performed in this pass.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
 - [ ] Verify responsive layouts, localization, theme persistence, and Firestore behavior.
