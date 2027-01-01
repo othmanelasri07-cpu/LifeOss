@@ -177,8 +177,8 @@ export default function App() {
   // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
 
   return (
-    <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full">
-      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
+    <div className="h-[100dvh] min-h-[100dvh] overflow-hidden bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full md:h-auto md:overflow-visible">
+      <div className="relative w-full h-full min-h-0 bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:h-auto md:min-h-[100dvh] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
         {/* Desktop Sidebar (Left in LTR, Right in Arabic RTL) */}
         {showChrome && (
           <DesktopSidebar
@@ -191,7 +191,7 @@ export default function App() {
           />
         )}
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col h-full min-h-0 md:h-auto">
         {/* Top Bar */}
         {showTopBar && (
           <TopBar
@@ -206,8 +206,8 @@ export default function App() {
         )}
 
         {app.toast && (
-          <div className="w-full px-4 pt-3" aria-live="polite">
-            <div key={app.toast.id} role="status" className={`mx-auto w-fit max-w-full rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}>
+          <div className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-4" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 78px)' }} aria-live="polite">
+            <div key={app.toast.id} role="status" className={`w-fit max-w-full rounded-full border-b-4 px-4 py-2 text-center text-[13px] font-extrabold whitespace-normal break-words animate-toast-in pointer-events-none ${TOAST_TONES[app.toast.tone]}`}>
               {app.toast.text}
             </div>
           </div>
@@ -215,7 +215,7 @@ export default function App() {
 
         {/* Screens */}
         <Suspense fallback={<div aria-busy="true" className="min-h-[40vh]" />}>
-        <main onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
+        <main className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain md:overflow-visible" onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}>
           {screen === 'today' && (
             <TodayScreen
               state={app.state}

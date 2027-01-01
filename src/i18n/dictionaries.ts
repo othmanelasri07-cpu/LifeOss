@@ -44,6 +44,7 @@ const EN: Translations = {
   tasksCount: (n) => n + ' ' + (n === 1 ? 'task' : 'tasks'),
   financeTitle: 'Finance', remainingThisMonth: 'REMAINING THIS MONTH',
   budgetSpentPct: (pct, budget) => pct + '% of ' + budget + ' budget spent',
+  monthProfit: 'PROFIT THIS MONTH', monthLoss: 'LOSS THIS MONTH', incomeSpentPct: (pct, income) => pct + '% of ' + income + ' income spent',
   savingsGoals: 'Savings Goals', activeCount: (n) => n + ' active',
   topUp: '+ Top up', topUpModalTitle: 'Add money to goal',
   goalToppedUpToast: (n) => '+' + n + ' saved!',
@@ -120,7 +121,7 @@ const EN: Translations = {
   syncBannerSub: 'Sign in to sync your progress.', syncWithGoogle: 'Sync with Google',
   tagBill: 'Bill', tagPersonal: 'Personal', tagPlan: 'Plan', tagWork: 'Work',
   tasksCompletedSuffix: 'tasks completed', timeFormatLabel: 'Time format', totalXp: 'Total XP',
-  upToDate: 'Up to date', upToDateToast: 'Your app is up to date.', versionLatest: 'Last', updateAvailable: 'Update ready', updateAvailableBody: 'A newer build is live. Check to load it.', updateChecking: 'Checking for updates…', updateCheckFailed: 'Could not check for updates.', blocked: 'Blocked users', noBlocked: 'No blocked users.', unblock: 'Unblock', socialLoadError: 'Could not load your blocked users.', appSettingsSection: 'App settings', socialSettingsSection: 'Social settings', socialSettingsLockedTitle: 'Sign in to open social settings', socialSettingsLockedBody: 'Your username, avatar, privacy and social notifications belong to your LifeOS account.',
+  upToDate: 'Up to date', upToDateToast: 'Your app is up to date.', versionLatest: 'Last', updateAvailable: 'Update ready', updateAvailableBody: 'A newer build is live. Check to load it.', updateChecking: 'Checking for updates…', updateCheckFailed: 'Could not check for updates.', updateCheckNoBuild: 'the page did not name its build', updateCheckOffline: 'the request failed', updateCheckFailedReason: (reason) => `Could not check for updates (${reason}).`, blocked: 'Blocked users', noBlocked: 'No blocked users.', unblock: 'Unblock', socialLoadError: 'Could not load your blocked users.', appSettingsSection: 'App settings', socialSettingsSection: 'Social settings', socialSettingsLockedTitle: 'Sign in to open social settings', socialSettingsLockedBody: 'Your username, avatar, privacy and social notifications belong to your LifeOS account.',
   weeklyXpMomentum: 'Weekly XP momentum', welcomeBack: 'Welcome back!',
 };
 
@@ -198,6 +199,7 @@ const FR_BASE: Translations = {
   upNextReminders: 'Rappels à venir', noRemindersToday: 'Tout est à jour!',
   financeTitle: 'Finances', remainingThisMonth: 'RESTANT CE MOIS-CI',
   budgetSpentPct: (p, b) => p + ' % du budget de ' + b + ' dépensé',
+  monthProfit: 'BÉNÉFICE CE MOIS-CI', monthLoss: 'PERTE CE MOIS-CI', incomeSpentPct: (p, i) => p + ' % du revenu de ' + i + ' dépensé',
   savingsGoals: "Objectifs d'épargne", activeCount: (n) => n + ' actifs',
   topUp: '+ Alimenter', topUpModalTitle: "Alimenter l'objectif",
   goalToppedUpToast: (a) => '+' + a + ' épargnés !', txAddedToast: 'Transaction ajoutée (+10 XP)',
@@ -280,7 +282,7 @@ const FR_BASE: Translations = {
   syncWithGoogle: 'Synchroniser avec Google', tagBill: 'Facture', tagPersonal: 'Personnel',
   tagPlan: 'Plan', tagWork: 'Travail', tasksCompletedSuffix: 'tâches terminées',
   timeFormatLabel: "Format de l'heure", totalXp: 'XP total', upToDate: 'À jour',
-  upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière', updateAvailable: 'Mise à jour prête', updateAvailableBody: 'Une version plus récente est en ligne. Appuyez pour la charger.', updateChecking: 'Recherche de mise à jour…', updateCheckFailed: 'Impossible de vérifier les mises à jour.', blocked: 'Utilisateurs bloqués', noBlocked: 'Aucun utilisateur bloqué.', unblock: 'Débloquer', socialLoadError: 'Impossible de charger les utilisateurs bloqués.', appSettingsSection: 'Réglages de l’app', socialSettingsSection: 'Réglages sociaux', socialSettingsLockedTitle: 'Connectez-vous pour ouvrir les réglages sociaux', socialSettingsLockedBody: 'Votre nom d’utilisateur, avatar, confidentialité et notifications sociales appartiennent à votre compte LifeOS.',
+  upToDateToast: 'Votre application est à jour.', versionLatest: 'Dernière', updateAvailable: 'Mise à jour prête', updateAvailableBody: 'Une version plus récente est en ligne. Appuyez pour la charger.', updateChecking: 'Recherche de mise à jour…', updateCheckFailed: 'Impossible de vérifier les mises à jour.', updateCheckNoBuild: "la page n'indique pas sa version", updateCheckOffline: 'la requête a échoué', updateCheckFailedReason: (reason) => `Impossible de vérifier les mises à jour (${reason}).`, blocked: 'Utilisateurs bloqués', noBlocked: 'Aucun utilisateur bloqué.', unblock: 'Débloquer', socialLoadError: 'Impossible de charger les utilisateurs bloqués.', appSettingsSection: 'Réglages de l’app', socialSettingsSection: 'Réglages sociaux', socialSettingsLockedTitle: 'Connectez-vous pour ouvrir les réglages sociaux', socialSettingsLockedBody: 'Votre nom d’utilisateur, avatar, confidentialité et notifications sociales appartiennent à votre compte LifeOS.',
   weeklyXpMomentum: 'Élan XP de la semaine', welcomeBack: 'Bon retour !',
 };
 
@@ -401,6 +403,7 @@ const AR_BASE: Translations = {
   tasksCount: (n) => n + ' مهام', upNextReminders: 'التذكيرات القادمة', noRemindersToday: 'كل شيء محدّث!',
   financeTitle: 'المالية', remainingThisMonth: 'المتبقي هذا الشهر',
   budgetSpentPct: (p, b) => 'تم إنفاق ' + p + '% من ميزانية ' + b,
+  monthProfit: 'الربح هذا الشهر', monthLoss: 'الخسارة هذا الشهر', incomeSpentPct: (p, i) => 'تم إنفاق ' + p + '% من دخل ' + i,
   savingsGoals: 'أهداف الادخار', activeCount: (n) => n + ' نشطة', topUp: '+ إضافة مبلغ',
   topUpModalTitle: 'إضافة مبلغ إلى الهدف', goalToppedUpToast: (n) => 'تم ادخار ' + n + '+',
   txAddedToast: 'تمت إضافة المعاملة (+10 XP)', taskAddedToast: 'تمت إضافة التذكير (+5 XP)',
@@ -480,7 +483,7 @@ const AR_BASE: Translations = {
   syncWithGoogle: 'المزامنة مع Google', tagBill: 'فاتورة', tagPersonal: 'شخصي',
   tagPlan: 'خطة', tagWork: 'عمل', tasksCompletedSuffix: 'مهام مكتملة',
   timeFormatLabel: 'تنسيق الوقت', totalXp: 'إجمالي XP', upToDate: 'محدّث',
-  upToDateToast: 'تطبيقك محدّث.', versionLatest: 'الأخيرة', updateAvailable: 'تحديث جاهز', updateAvailableBody: 'يوجد إصدار أحدث على الموقع. اضغط للتحميل.', updateChecking: 'جارٍ التحقق من التحديثات…', updateCheckFailed: 'تعذر التحقق من التحديثات.', blocked: 'المستخدمون المحظورون', noBlocked: 'لا يوجد مستخدمون محظورون.', unblock: 'إلغاء الحظر', socialLoadError: 'تعذر تحميل المستخدمين المحظورين.', appSettingsSection: 'إعدادات التطبيق', socialSettingsSection: 'الإعدادات الاجتماعية', socialSettingsLockedTitle: 'سجّل الدخول لفتح الإعدادات الاجتماعية', socialSettingsLockedBody: 'اسم المستخدم والصورة والخصوصية وإشعارات الأصدقاء مرتبطة بحسابك في LifeOS.',
+  upToDateToast: 'تطبيقك محدّث.', versionLatest: 'الأخيرة', updateAvailable: 'تحديث جاهز', updateAvailableBody: 'يوجد إصدار أحدث على الموقع. اضغط للتحميل.', updateChecking: 'جارٍ التحقق من التحديثات…', updateCheckFailed: 'تعذر التحقق من التحديثات.', updateCheckNoBuild: 'الصفحة لا تحدد إصدارها', updateCheckOffline: 'فشل الطلب', updateCheckFailedReason: (reason) => `تعذر التحقق من التحديثات (${reason}).`, blocked: 'المستخدمون المحظورون', noBlocked: 'لا يوجد مستخدمون محظورون.', unblock: 'إلغاء الحظر', socialLoadError: 'تعذر تحميل المستخدمين المحظورين.', appSettingsSection: 'إعدادات التطبيق', socialSettingsSection: 'الإعدادات الاجتماعية', socialSettingsLockedTitle: 'سجّل الدخول لفتح الإعدادات الاجتماعية', socialSettingsLockedBody: 'اسم المستخدم والصورة والخصوصية وإشعارات الأصدقاء مرتبطة بحسابك في LifeOS.',
   weeklyXpMomentum: 'زخم XP الأسبوعي', welcomeBack: 'مرحباً بعودتك!',
 };
 

@@ -149,6 +149,7 @@
   financeTitle: string;
   remainingThisMonth: string;
   budgetSpentPct: (pct: number, budget: string) => string;
+  monthProfit: string; monthLoss: string; incomeSpentPct: (pct: number, income: string) => string;
   savingsGoals: string;
   activeCount: (n: number) => string;
   topUp: string;
@@ -300,6 +301,7 @@
   tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
   totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
   updateAvailable: string; updateAvailableBody: string; updateChecking: string; updateCheckFailed: string;
+  updateCheckNoBuild: string; updateCheckOffline: string; updateCheckFailedReason: (reason: string) => string;
   blocked: string; noBlocked: string; unblock: string; socialLoadError: string;
   appSettingsSection: string; socialSettingsSection: string; socialSettingsLockedTitle: string; socialSettingsLockedBody: string;
   weeklyXpMomentum: string; welcomeBack: string;
@@ -457,6 +459,9 @@ export const TRANSLATIONS: Translations = {
   remainingThisMonth: 'RESTANT CE MOIS-CI',
   budgetSpentPct: (pct: number, budget: string) =>
     `${pct}% du budget de ${budget} dépensé`,
+  monthProfit: 'BÉNÉFICE CE MOIS-CI',
+  monthLoss: 'PERTE CE MOIS-CI',
+  incomeSpentPct: (pct: number, income: string) => `${pct}% du revenu de ${income} dépensé`,
   savingsGoals: "Objectifs d'épargne",
   activeCount: (n: number) => `${n} actifs`,
   topUp: '+ Alimenter',
@@ -689,6 +694,9 @@ export const TRANSLATIONS: Translations = {
   updateAvailable: 'Update ready',
   updateAvailableBody: 'A newer build is live. Check to load it.',
   updateChecking: 'Checking for updates…',
+  updateCheckNoBuild: 'the page did not name its build',
+  updateCheckOffline: 'the request failed',
+  updateCheckFailedReason: (reason) => `Could not check for updates (${reason}).`,
   updateCheckFailed: 'Could not check for updates.',
   blocked: 'Blocked users',
   noBlocked: 'No blocked users.',

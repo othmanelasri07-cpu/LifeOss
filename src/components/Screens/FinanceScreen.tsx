@@ -62,8 +62,17 @@ export function FinanceScreen({
     .reduce((sum, tx) => sum + tx.amount, 0);
   const budgetBase = state.stats.monthlyBudget;
   const remaining = budgetBase - totalExpenses;
-  const animatedRemaining = useAnimatedNumber(remaining);
+  // The month's headline follows money in against money out; the budget line
+  // underneath still reports budget usage, which is a different question.
+  const hasIncome = totalIncome > 0;
+  const net = totalIncome - totalExpenses;
+  const inProfit = net >= 0;
+  const headline = hasIncome ? net : remaining;
+  const animatedRemaining = useAnimatedNumber(headline);
   const spentPct = budgetBase > 0 ? Math.min(100, (totalExpenses / budgetBase) * 100) : 0;
+  const incomePct = hasIncome ? Math.min(100, (totalExpenses / totalIncome) * 100) : 0;
+  const barPct = hasIncome ? incomePct : spentPct;
+  const barPositive = hasIncome ? inProfit : spentPct < 90;
   const categoryTotals = useMemo(() => {
     const totals: Record<string, number> = {};
     monthTransactions.filter((tx) => tx.type === 'expense').forEach((tx) => {
@@ -126,11 +135,14 @@ export function FinanceScreen({
       </header>
 
       <section className="lifeos-finance-overview rounded-[24px] border border-feather-green bg-feather-green-tint p-4 space-y-3 dark:bg-slate-800">
-        <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">{t.remainingThisMonth}</p>
-        <p className="font-heading text-[32px] leading-[38px] font-extrabold text-on-surface tabular-nums" dir="ltr">{showBalance ? formatMoney(Math.round(animatedRemaining), currency) : '••••••'}</p>
+        <p className="text-[11px] font-extrabold tracking-wider text-feather-green-text">{hasIncome ? (inProfit ? t.monthProfit : t.monthLoss) : t.remainingThisMonth}</p>
+        <p className={`font-heading text-[32px] leading-[38px] font-extrabold tabular-nums ${hasIncome ? (inProfit ? 'text-feather-green-text' : 'text-cardinal-red-text') : 'text-on-surface'}`} dir="ltr">{showBalance ? formatMoney(Math.round(animatedRemaining), currency) : '••••••'}</p>
         <div className="h-3 w-full overflow-hidden rounded-full border border-border-subtle bg-surface-subtle">
-          <div className={`h-full rounded-full ${spentPct >= 90 ? 'bg-cardinal-red' : 'bg-feather-green'}`} style={{ width: `${spentPct}%` }} />
+          <div className={`h-full rounded-full ${barPositive ? 'bg-feather-green' : 'bg-cardinal-red'}`} style={{ width: `${barPct}%` }} />
         </div>
+        {hasIncome && (
+          <p className="text-[12px] font-semibold text-on-surface-muted">{t.incomeSpentPct(Math.round(incomePct), formatMoney(totalIncome, currency))}</p>
+        )}
         <p className="text-[12px] font-semibold text-on-surface-muted">{t.budgetSpentPct(Math.round(spentPct), formatMoney(budgetBase, currency))}</p>
         <div className="grid grid-cols-2 gap-3 pt-1">
           <div className="rounded-2xl border-2 border-border-subtle bg-white/70 p-3 dark:bg-white/5">

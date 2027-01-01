@@ -56,10 +56,18 @@ export function ProfileScreen({
 }: ProfileScreenProps) {
   // The version shown is the one stamped into this build, and "up to date" means
   // the served index.html points at the same bundle this page is running.
-  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'current' | 'stale' | 'unknown'>('idle');
+  const [updateState, setUpdateState] = useState<'idle' | 'checking' | 'current' | 'stale' | 'unknown'>('checking');
+  const [updateReason, setUpdateReason] = useState<string | null>(null);
 
-  const checkForUpdate = async () => {
+  // Every tap ends in something he can read: the line under the version changes,
+  // and a toast repeats the same answer, so a check that finds nothing new is
+  // still visibly an answer instead of a silent no-op.
+  const checkForUpdate = async (announce = false): Promise<'current' | 'stale' | 'unknown'> => {
     setUpdateState('checking');
+    setUpdateReason(null);
+    const started = Date.now();
+    let next: 'current' | 'stale' | 'unknown' = 'unknown';
+    let reason = '';
     try {
       const res = await fetch(`/index.html?ts=${Date.now()}`, { cache: 'no-store' });
       const html = await res.text();
@@ -71,11 +79,28 @@ export function ProfileScreen({
         .map((el) => (el as HTMLScriptElement).getAttribute('src') || '')
         .map((src) => (src.match(/assets\/index-[\w-]+\.js/) || [])[0] || '')
         .find(Boolean) || '';
-      if (!served || !running) setUpdateState('unknown');
-      else setUpdateState(served === running ? 'current' : 'stale');
-    } catch {
-      setUpdateState('unknown');
+      if (!served || !running) {
+        next = 'unknown';
+        reason = reason || t.updateCheckNoBuild;
+      } else {
+        next = served === running ? 'current' : 'stale';
+      }
+      if (!res.ok && !reason) reason = `HTTP ${res.status}`;
+    } catch (err) {
+      next = 'unknown';
+      reason = (err as Error)?.message || t.updateCheckOffline;
     }
+    // Hold "checking" long enough that the tap visibly does something.
+    const elapsed = Date.now() - started;
+    if (elapsed < 450) await new Promise((resolve) => setTimeout(resolve, 450 - elapsed));
+    setUpdateState(next);
+    setUpdateReason(next === 'unknown' ? reason : null);
+    if (announce) {
+      if (next === 'current') onShowToast(t.upToDateToast, 'green');
+      else if (next === 'stale') onShowToast(t.updateAvailableBody, 'gold');
+      else onShowToast(t.updateCheckFailedReason(reason), 'red');
+    }
+    return next;
   };
 
   useEffect(() => {
@@ -399,16 +424,20 @@ export function ProfileScreen({
                     ? t.upToDate
                     : updateState === 'stale'
                       ? t.updateAvailableBody
-                      : t.updateCheckFailed}
+                      : updateState === 'unknown' && updateReason
+                        ? t.updateCheckFailedReason(updateReason)
+                        : t.updateCheckFailed}
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => {
-              void checkForUpdate().then(() => {
-                if (updateState === 'stale') window.location.reload();
-              });
+            onClick={async () => {
+              const result = await checkForUpdate(true);
+              if (result === 'stale') {
+                // Let the toast be read before the new build takes the screen.
+                window.setTimeout(() => window.location.reload(), 900);
+              }
             }}
             className="tactile-btn shrink-0 whitespace-nowrap rounded-full bg-macaw-blue-fill border-b-[3px] border-macaw-blue-fill-edge px-3 py-2 text-[12px] font-extrabold text-white min-h-[40px]"
           >

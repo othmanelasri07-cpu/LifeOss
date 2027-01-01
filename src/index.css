@@ -272,7 +272,9 @@
 
   .lifeos-mobile-topbar {
     min-height: 60px;
-    padding-top: max(10px, env(safe-area-inset-top));
+    /* A little air above the bar; on a notched phone the inset wins instead of
+       stacking, so the extra space never doubles up. */
+    padding-top: max(18px, env(safe-area-inset-top));
     background: #ffffff;
     border-bottom-color: rgba(228, 231, 229, 0.9);
     box-shadow: 0 4px 18px rgba(15, 25, 30, 0.045);
