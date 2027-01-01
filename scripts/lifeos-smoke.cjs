@@ -63,7 +63,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.locator('form').getByRole('button', { name: /^sign up$/i }).click();
     await page.getByRole('alert').getByText(/at least 6 characters/i).waitFor({ timeout: 5000 });
 
-    const guestButton = page.getByRole('button', { name: /continue as guest/i });
+    const guestButton = page.getByRole('button', { name: /skip for now/i });
     if (await guestButton.count()) {
       await guestButton.first().click();
       await page.getByText(/welcome to lifeos/i).waitFor({ timeout: 10000 });
