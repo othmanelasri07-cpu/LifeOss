@@ -25,13 +25,14 @@ async function captureComparison(browser, name, designPath, appHash, width = 390
   comparison.on('console', (message) => { if (message.type() === 'error') comparisonConsoleErrors.push(message.text()); });
   // Give the comparison shell the app's origin so Firebase Auth persistence works in its iframe.
   await comparison.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await comparison.setViewportSize({ width: width * 2 + 40, height: 900 });
+  const frameHeight = name === 'social' ? 2200 : name === 'auth' || name === 'quick-add' ? 844 : 1600;
+  await comparison.setViewportSize({ width: width * 2 + 40, height: Math.min(frameHeight + 56, 2400) });
   await comparison.setContent(`<!doctype html>
     <html><head><style>
       *{box-sizing:border-box}body{margin:0;padding:8px;background:#eef0ee;font:700 12px Arial,sans-serif}
       main{display:grid;grid-template-columns:${width}px ${width}px;gap:12px;width:${width * 2 + 12}px}
       section{min-width:0}h2{height:24px;margin:0 0 4px;color:#334155;font-size:11px;letter-spacing:.08em}
-      iframe{display:block;width:${width}px;height:844px;border:1px solid #cbd5e1;border-radius:12px;background:white}
+      iframe{display:block;width:${width}px;height:${frameHeight}px;border:1px solid #cbd5e1;border-radius:12px;background:white}
     </style></head><body><main>
       <section><h2>STITCH REFERENCE · ${name.toUpperCase()}</h2><iframe class="design" src="http://127.0.0.1:5174/${designPath}"></iframe></section>
       <section><h2>LIFEOS APP · ${name.toUpperCase()}</h2><iframe class="app" src="http://127.0.0.1:4173/#${appHash}"></iframe></section>
@@ -257,10 +258,40 @@ async function waitForServer(url, timeoutMs = 30000) {
         const stored = Object.fromEntries(Object.entries(localStorage));
         const stateKey = 'lifeos_app_state_v1';
         const state = JSON.parse(stored[stateKey] || '{}');
+        const now = Date.now();
+        const today = '2027-01-01';
+        state.profile = { ...(state.profile || {}), username: 'guest', birthday: '', onboardingCompleted: true, tutorialCompleted: true };
+        state.settings = {
+          ...(state.settings || {}), currency: 'MAD', language: 'en', timeFormat: '24h',
+          theme: 'light', dailyReminderTime: '09:00', pushNotifications: false,
+          streakFreezeAlerts: true, soundHaptics: true,
+        };
+        state.stats = {
+          ...(state.stats || {}), xp: 140, dailyXp: 45, streak: 12, bestStreak: 12,
+          streakFreezes: 1, monthlyBudget: 6000, weeklyXp: [20, 30, 45, 60, 50, 70, 80],
+          guestBannerDismissed: false,
+        };
+        state.transactions = [
+          { id: 'stitch-income', type: 'income', category: 'income', amount: 6000, title: 'Monthly income', date: today, time: '09:00', createdAt: now - 50000 },
+          { id: 'stitch-food', type: 'expense', category: 'food', amount: 1250, title: 'Groceries', date: today, time: '12:00', createdAt: now - 40000 },
+          { id: 'stitch-transport', type: 'expense', category: 'transport', amount: 800, title: 'Transport', date: today, time: '13:00', createdAt: now - 30000 },
+          { id: 'stitch-bills', type: 'expense', category: 'bills', amount: 1500, title: 'Monthly bills', date: today, time: '14:00', createdAt: now - 20000 },
+        ];
+        state.tasks = [
+          { id: 'stitch-task-wifi', title: 'Pay Wi-Fi Bill', dueDate: today, time: '14:00', priority: 'high', category: 'bill', amount: 250, recurring: 'monthly', completed: false, period: 'bills', createdAt: now - 50000 },
+          { id: 'stitch-task-meal', title: 'Prep weekly meal plan', dueDate: today, time: '16:30', priority: 'medium', category: 'plan', completed: true, period: 'afternoon', createdAt: now - 40000 },
+          { id: 'stitch-task-call', title: 'Call Mom', dueDate: today, time: '18:00', priority: 'low', category: 'personal', completed: true, period: 'evening', createdAt: now - 30000 },
+          { id: 'stitch-task-review', title: 'Review project notes', dueDate: '2027-01-02', time: '10:00', priority: 'medium', category: 'work', completed: true, period: 'morning', createdAt: now - 20000 },
+        ];
+        state.habits = [
+          { id: 'stitch-habit-walk', title: 'Morning Walk', icon: 'walk', color: 'green', streak: 12, completedDates: [today], createdAt: now - 86400000 * 12 },
+          { id: 'stitch-habit-read', title: 'Read 10 Pages', icon: 'book', color: 'purple', streak: 7, completedDates: [today], createdAt: now - 86400000 * 7 },
+          { id: 'stitch-habit-water', title: 'Drink Water', icon: 'water', color: 'blue', streak: 5, completedDates: [], createdAt: now - 86400000 * 5 },
+        ];
         state.goals = [
-          { id: 'stitch-goal-laptop', title: 'New Laptop', target: 5000, saved: 3100, icon: 'laptop', color: 'gold', updatedAt: Date.now() },
-          { id: 'stitch-goal-emergency', title: 'Emergency Fund', target: 10000, saved: 8000, icon: 'shield', color: 'green', updatedAt: Date.now() },
-          { id: 'stitch-goal-atlas', title: 'Atlas Trip', target: 3000, saved: 1350, icon: 'plane', color: 'blue', updatedAt: Date.now() },
+          { id: 'stitch-goal-laptop', title: 'New Laptop', target: 5000, saved: 3100, icon: 'laptop', color: 'gold', updatedAt: now },
+          { id: 'stitch-goal-emergency', title: 'Emergency Fund', target: 10000, saved: 8000, icon: 'shield', color: 'green', updatedAt: now },
+          { id: 'stitch-goal-atlas', title: 'Atlas Trip', target: 3000, saved: 1350, icon: 'plane', color: 'blue', updatedAt: now },
         ];
         stored[stateKey] = JSON.stringify(state);
         return Object.entries(stored);
