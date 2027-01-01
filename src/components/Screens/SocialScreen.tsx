@@ -23,11 +23,10 @@ import {
   type SocialProfile,
 } from '../../lib/social';
 
-// A guest has no account of its own: it can never be a friend, and it must never
-// show up as online.
-function isRealAccount(profile: SocialProfile) {
-  const handle = (profile.username || '').trim().toLowerCase();
-  return Boolean(profile.uid) && handle !== '' && handle !== 'guest';
+// Only the guest placeholder account is excluded. A real friend whose public
+// profile is missing a field must never be dropped from the list.
+function isGuestPlaceholder(profile: SocialProfile) {
+  return (profile.username || '').trim().toLowerCase() === 'guest';
 }
 
 function timestampMs(value: unknown) {
@@ -105,7 +104,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
     if (showLoading) setLoading(true);
     try {
       const [nextFriends, nextRequests] = await Promise.all([getFriends(user.uid), getFriendRequests(user.uid)]);
-      setFriends(nextFriends.filter(isRealAccount));
+      setFriends(nextFriends.filter((friend) => !isGuestPlaceholder(friend)));
       setRequests(nextRequests);
     } catch (error) {
       onShowToast(getSocialErrorMessage(error, t.socialActionError), 'red');
