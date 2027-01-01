@@ -62,6 +62,7 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Create shared SocialState loading / empty / error UI and reuse it across social views.
 - [x] Add real-time cheers, live comment counts, and a dedicated activity detail/comments view for friends' activity events.
 - [x] Route social notifications to the matching Requests, Friends, Challenges, or Activity detail view.
+- [x] Drive the Social Home notification badge from the actual unread Firestore notification count.
 - [x] Add Block User directly to the public profile view and remove an existing friendship when blocking.
 - [x] Add social privacy toggles for sharing XP/streak stats and allowing challenge invitations; enforce them in the client and Firestore rules.
 - [x] Match Create Challenge fields to the Stitch design: Habits / XP / Streak category, goal, 7 / 14 / 30-day duration, and friend invitations.
