@@ -82,7 +82,7 @@ export function TutorialScreen({ lang, username, onFinish }: TutorialScreenProps
 
         <div className="space-y-2 max-w-[310px] overflow-y-auto">
           {idx === 0 && username && (
-            <p className="text-[13px] font-extrabold text-feather-green-text flex items-center justify-center gap-1">
+            <p dir="ltr" className="text-[13px] font-extrabold text-feather-green-text flex items-center justify-center gap-1">
               <Sparkles className="w-4 h-4" />
               @{username}
             </p>
