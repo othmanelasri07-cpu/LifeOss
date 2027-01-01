@@ -296,7 +296,7 @@ async function waitForServer(url, timeoutMs = 30000) {
     await page.getByRole('button', { name: 'Quick Add', exact: true }).click();
     const taskDialog = page.getByRole('dialog');
     await taskDialog.waitFor({ timeout: 5000 });
-    await taskDialog.getByRole('button', { name: /^task$/i }).click();
+    await taskDialog.getByRole('button', { name: /add reminder \/ task/i }).click();
     await taskDialog.getByPlaceholder(/task title/i).fill('Smoke task');
     await taskDialog.getByRole('button', { name: /save task/i }).click();
     await page.evaluate(() => { window.location.hash = 'plans'; });
