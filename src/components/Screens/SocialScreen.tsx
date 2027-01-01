@@ -221,7 +221,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, onUsernam
     <section className="lifeos-social-screen mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 pb-28 pt-5 md:px-8">
       <header className="lifeos-social-header flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {socialView !== 'home' && <button type="button" onClick={() => setSocialView('home')} aria-label={t.back} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface"><ArrowLeft className="h-4 w-4 rtl:rotate-180" /></button>}
+          {socialView !== 'home' && <button type="button" onClick={() => setSocialView('home')} aria-label={t.close} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-border-subtle bg-surface text-on-surface"><ArrowLeft className="h-4 w-4 rtl:rotate-180" /></button>}
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-feather-green-text"><Users className="h-4 w-4" /><p className="text-xs font-extrabold uppercase tracking-[.16em]">{t.socialCommunity}</p></div>
             <h1 className="mt-1 text-2xl font-extrabold text-on-surface">{socialView === 'friends' ? t.socialFriends : socialView === 'requests' ? t.socialRequests : socialView === 'add' ? t.socialFindPeople : document.documentElement.lang.startsWith('ar') ? 'الاجتماعي' : document.documentElement.lang.startsWith('fr') ? 'Espace social' : 'Social'}</h1>
