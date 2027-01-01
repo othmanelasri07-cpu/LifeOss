@@ -14,13 +14,12 @@ const AVATARS = [
 interface PublicIdentityCardProps {
   userId: string;
   username: string;
-  displayName: string;
   photoURL: string;
   t: Translations;
   onSave: (username: string, avatar: string) => Promise<void>;
 }
 
-export function PublicIdentityCard({ userId, username, displayName, photoURL, t, onSave }: PublicIdentityCardProps) {
+export function PublicIdentityCard({ userId, username, photoURL, t, onSave }: PublicIdentityCardProps) {
   const [handle, setHandle] = useState(username);
   const [avatar, setAvatar] = useState(photoURL || AVATARS[0]);
   const [status, setStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
