@@ -94,6 +94,7 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onSyncClick}
+          aria-label={isSynced ? t.synced : t.sync}
           className={`liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 text-[12px] font-extrabold min-h-[44px] ${
             isSynced
               ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text hover:bg-feather-green-tint/80'
