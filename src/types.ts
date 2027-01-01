@@ -89,6 +89,7 @@ export interface UserProfile {
   username: string;
   birthday: string; // YYYY-MM-DD or ''
   onboardingCompleted: boolean;
+  tutorialCompleted: boolean;
 }
 
 export interface AppState {
