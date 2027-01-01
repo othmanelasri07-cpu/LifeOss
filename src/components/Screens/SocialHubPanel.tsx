@@ -15,7 +15,7 @@ const timestampMs = (value: unknown) => {
   if (value && typeof value === 'object' && 'seconds' in value && typeof value.seconds === 'number') return value.seconds * 1000;
   return typeof value === 'number' ? value : 0;
 };
-export type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
+export type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy' | 'blocked';
 type Props = { user: AuthUserInfo; username: string; xp: number; friends: SocialProfile[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void; activeTab?: HubTab; onTabChange?: (tab: HubTab) => void };
 
 const copy = {
@@ -211,8 +211,8 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
   const button='min-h-10 rounded-xl px-3 text-xs font-extrabold transition-colors disabled:opacity-50';
   return <section className="lifeos-social-hub mt-1 space-y-4">
     <nav className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Social tools">
-      {(['activity','notifications','challenges','leaderboard','profile','privacy'] as HubTab[]).map((item)=>{
-        const Icon=item==='activity'?Activity:item==='notifications'?Bell:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:Shield;
+      {(['activity','notifications','challenges','leaderboard','profile','privacy','blocked'] as HubTab[]).map((item)=>{
+        const Icon=item==='activity'?Activity:item==='notifications'?Bell:item==='challenges'?Flag:item==='leaderboard'?Trophy:item==='profile'?UserRound:item==='blocked'?ShieldOff:Shield;
         return <button key={item} type="button" onClick={()=>setTab(item)} aria-pressed={tab===item} className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border-2 px-2 text-xs font-extrabold ${tab===item?'border-feather-green bg-feather-green-tint text-feather-green-text':'border-border-subtle bg-surface text-on-surface-muted'}`}><Icon className="h-4 w-4"/>{t[item]}</button>;
       })}
     </nav>
@@ -297,15 +297,18 @@ export function SocialHubPanel({ user, username, xp, friends, onShowToast, activ
       <div className="mt-4 grid grid-cols-2 gap-2"><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.currentXp}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{xp}</p></div><div className="rounded-2xl bg-surface-subtle p-3"><p className="text-xs font-bold text-on-surface-muted">{t.joined}</p><p className="mt-1 text-2xl font-extrabold text-on-surface">{friends.length}</p></div></div>
     </section>}
 
+    {tab==='blocked' && <section className={card}>
+      <div className="flex items-center gap-2"><ShieldOff className="h-5 w-5 text-cardinal-red-text"/><h2 className="text-base font-extrabold text-on-surface">{t.blocked}</h2></div>
+      {blocked.length===0 ? <p className="mt-3 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.noBlocked}</p> : <div className="mt-3 space-y-2">{blocked.map(item=><div key={item.id} className="flex items-center gap-2 rounded-xl bg-surface-subtle p-3"><span dir="ltr" className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{item.username}</span><button type="button" onClick={()=>void unblock(item)} className={`${button} border border-border-subtle text-on-surface`}>{t.unblock}</button></div>)}</div>}
+      <div className="mt-5 border-t border-border-subtle pt-4"><h3 className="text-sm font-extrabold text-on-surface">{lang==='ar'?'حظر صديق':lang==='fr'?'Bloquer un ami':'Block a friend'}</h3><div className="mt-2 space-y-2">{friends.filter(friend=>!blocked.some(item=>item.blockedUid===friend.uid)).map(friend=><button key={friend.uid} type="button" onClick={()=>void blockFriend(friend)} className="flex min-h-11 w-full items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/><span dir="ltr">@{friend.username}</span></button>)}</div></div>
+    </section>}
+
     {tab==='privacy' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><LockKeyhole className="h-5 w-5 text-feather-green"/>{t.privacy}</h2>
       <div className="mt-3 space-y-2">{(['public','friends','private'] as const).map(value=><label key={value} className="flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="radio" name="social-visibility" checked={visibility===value} onChange={()=>setVisibility(value)}/>{value==='public'?t.public:value==='friends'?t.friendsOnly:t.private}</label>)}</div>
       <label className="mt-3 flex min-h-12 items-center gap-3 rounded-2xl bg-surface-subtle px-3 text-sm font-bold text-on-surface"><input type="checkbox" checked={allowRequests} onChange={e=>setAllowRequests(e.target.checked)}/>{t.allowRequests}</label>
       <button type="button" disabled={saving} onClick={()=>void savePrivacy()} className="mt-3 min-h-12 w-full rounded-2xl bg-feather-green px-4 text-sm font-extrabold text-white">{t.savePrivacy}</button>
-      <div className="mt-5 border-t border-border-subtle pt-4"><h3 className="flex items-center gap-2 text-sm font-extrabold text-on-surface"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/>{t.blocked}</h3>
-        {blocked.length===0?<p className="mt-2 text-xs font-semibold text-on-surface-muted">{t.noBlocked}</p>:blocked.map(item=><div key={item.id} className="mt-2 flex items-center gap-2 rounded-xl bg-surface-subtle p-3"><span className="min-w-0 flex-1 truncate text-sm font-bold text-on-surface">@{item.username}</span><button type="button" onClick={()=>void unblock(item)} className={`${button} border border-border-subtle text-on-surface`}>{t.unblock}</button></div>)}
-        <div className="mt-3 space-y-2">{friends.filter(f=>!blocked.some(b=>b.blockedUid===f.uid)).map(friend=><button key={friend.uid} type="button" onClick={()=>void blockFriend(friend)} className="flex min-h-10 w-full items-center gap-2 rounded-xl border border-border-subtle px-3 text-xs font-bold text-on-surface-muted"><ShieldOff className="h-4 w-4"/>{friend.username} · {t.block}</button>)}</div>
-      </div>
+      <button type="button" onClick={()=>setTab('blocked')} className="mt-4 flex min-h-11 w-full items-center justify-between rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface"><span className="flex items-center gap-2"><ShieldOff className="h-4 w-4 text-cardinal-red-text"/>{t.blocked}</span><span className="tabular-nums">{blocked.length} ›</span></button>
     </section>}
   </section>;
 }
