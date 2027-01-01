@@ -289,6 +289,12 @@ async function run() {
   const settingsRef = doc(alice.db, 'socialSettings', alice.uid);
   await setDoc(settingsRef, { ownerUid: alice.uid, visibility: 'friends', allowRequests: false, updatedAt: serverTimestamp() });
   assert.equal((await getDoc(settingsRef)).data()?.visibility, 'friends');
+  await updateDoc(settingsRef, { visibility: 'private', updatedAt: serverTimestamp() });
+  await expectPermissionDenied(
+    getDoc(doc(bob.db, 'users', alice.uid, 'activityEvents', 'activity-valid')),
+    'A private profile does not share activity with friends',
+  );
+  await updateDoc(settingsRef, { visibility: 'friends', updatedAt: serverTimestamp() });
   await expectPermissionDenied(
     getDoc(doc(charlie.db, 'socialSettings', alice.uid)),
     'A different user cannot read social privacy settings',
