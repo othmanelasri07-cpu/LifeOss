@@ -90,7 +90,7 @@ export function PlansScreen({
   };
 
   return (
-    <div className="lifeos-plans-screen px-4 md:px-8 pt-5 pb-40 md:pb-10 space-y-4">
+    <div className="lifeos-plans-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-4">
       {/* Header */}
       <div className="lifeos-plans-header flex items-center justify-between gap-2">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">

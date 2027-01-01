@@ -94,7 +94,7 @@ export function FinanceScreen({
   };
 
   return (
-    <div className="lifeos-finance-screen px-4 md:px-8 pt-5 pb-40 md:pb-10 space-y-5 dark:bg-slate-950">
+    <div className="lifeos-finance-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-5 dark:bg-slate-950">
       <header className="lifeos-finance-header flex items-start justify-between gap-3">
         <div className="text-start">
           <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">{t.financeTitle}</h1>

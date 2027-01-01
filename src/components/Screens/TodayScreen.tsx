@@ -87,7 +87,7 @@ export function TodayScreen({
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="lifeos-today-screen px-4 md:px-8 pt-5 pb-40 md:pb-10 space-y-5">
+    <div className="lifeos-today-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-5">
       {/* Greeting */}
       <div className="lifeos-today-greeting text-start">
         <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight text-on-surface">
