@@ -87,6 +87,10 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   const [removeTarget, setRemoveTarget] = useState<SocialProfile | null>(null);
   const [profileTarget, setProfileTarget] = useState<SocialProfile | null>(null);
   const [chatTarget, setChatTarget] = useState<SocialProfile | null>(null);
+  // Adding or accepting a friend requires typing the username exactly first.
+  const [confirmAction, setConfirmAction] = useState<{ kind: 'send'; profile: SocialProfile } | { kind: 'accept'; request: FriendRequest; username: string } | null>(null);
+  const [confirmText, setConfirmText] = useState('');
+  const [confirmError, setConfirmError] = useState('');
   const dialogRef = useRef<HTMLElement | null>(null);
   const removeTriggerRef = useRef<HTMLElement | null>(null);
   const friendsTabRef = useRef<HTMLButtonElement | null>(null);
@@ -147,6 +151,39 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
   }, [search, user?.uid, onShowToast, t.socialSearchError]);
 
 
+
+  const askToSendRequest = (profile: SocialProfile) => {
+    setConfirmText('');
+    setConfirmError('');
+    setConfirmAction({ kind: 'send', profile });
+  };
+
+  const askToAccept = (request: FriendRequest) => {
+    setConfirmText('');
+    setConfirmError('');
+    setConfirmAction({ kind: 'accept', request, username: normalizeUsername(request.fromUsername || '') });
+  };
+
+  const confirmMatches = () => {
+    if (!confirmAction) return false;
+    const expected = confirmAction.kind === 'send' ? normalizeUsername(confirmAction.profile.username || '') : confirmAction.username;
+    // Exact, character for character: no near-match, no case folding.
+    return expected.length > 0 && confirmText.trim() === expected;
+  };
+
+  const runConfirmed = async () => {
+    if (!confirmAction) return;
+    if (!confirmMatches()) {
+      setConfirmError(t.socialConfirmMismatch);
+      return;
+    }
+    const action = confirmAction;
+    setConfirmAction(null);
+    setConfirmText('');
+    setConfirmError('');
+    if (action.kind === 'send') await sendRequest(action.profile);
+    else await respond(action.request, true);
+  };
 
   const sendRequest = async (profile: SocialProfile) => {
     if (!user) return;
@@ -329,7 +366,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           <h2 className="text-sm font-extrabold text-on-surface">{document.documentElement.lang.startsWith('ar') ? 'طلبات الصداقة' : document.documentElement.lang.startsWith('fr') ? "Demandes d’amis" : 'Friend Requests'}</h2>
           <button type="button" onClick={() => { setActiveTab('requests'); setSocialView('requests'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="min-h-11 rounded-xl px-3 text-xs font-extrabold text-feather-green-text">{document.documentElement.lang.startsWith('ar') ? 'مراجعة' : document.documentElement.lang.startsWith('fr') ? 'Voir' : 'Review'}</button>
         </div>
-        {incoming.length === 0 ? <p className="mt-2 rounded-2xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p> : <div className="mt-2 space-y-2">{incoming.slice(0, 2).map((request) => <div key={request.id} className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text"><UserRound className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p dir="auto" className="truncate text-sm font-extrabold text-on-surface">{requestSenderLabel(request)}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => void respond(request, true)} className="min-h-10 rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white">{t.socialAccept}</button><button type="button" disabled={busy} onClick={() => void respond(request, false)} className="min-h-10 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface">{t.socialDecline}</button></div>)}</div>}
+        {incoming.length === 0 ? <p className="mt-2 rounded-2xl bg-surface-subtle p-3 text-center text-xs font-semibold text-on-surface-muted">{t.socialNoIncoming}</p> : <div className="mt-2 space-y-2">{incoming.slice(0, 2).map((request) => <div key={request.id} className="flex min-w-0 items-center gap-2 rounded-2xl bg-surface-subtle p-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-feather-green-tint text-feather-green-text"><UserRound className="h-4 w-4" aria-hidden="true" /></span><div className="min-w-0 flex-1"><p dir="auto" className="truncate text-sm font-extrabold text-on-surface">{requestSenderLabel(request)}</p><p className="text-xs text-on-surface-muted">{t.socialWantsConnect}</p></div><button type="button" disabled={busy} onClick={() => askToAccept(request)} className="min-h-10 rounded-xl bg-feather-green-fill px-3 text-xs font-extrabold text-white">{t.socialAccept}</button><button type="button" disabled={busy} onClick={() => void respond(request, false)} className="min-h-10 rounded-xl border border-border-subtle px-3 text-xs font-extrabold text-on-surface">{t.socialDecline}</button></div>)}</div>}
       </section>}
 
       {socialView === 'add' && <section className="lifeos-social-card rounded-[24px] border-2 border-border-subtle bg-surface p-4 shadow-sm">
@@ -342,7 +379,7 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
         <p className="mt-2 text-[11px] font-semibold text-on-surface-muted">{t.socialSearchMinHint}</p>
         <div className="mt-3 space-y-2" aria-live="polite">
           {searching && <SocialState variant="loading" compact title={t.socialSearching}/>}
-          {!searching && results.map((profile) => { const isFriend = friends.some((friend) => friend.uid === profile.uid); const pending = outgoing.some((request) => request.toUid === profile.uid); const incomingRequest = incoming.find((request) => request.fromUid === profile.uid); return <div key={profile.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{profile.photoURL ? <img src={profile.photoURL} alt="" className="h-full w-full object-cover" /> : (profile.displayName?.trim().slice(0,1) || profile.username?.slice(0,1) || '?').toUpperCase()}</div><button type="button" onClick={() => setProfileTarget(profile)} className="min-w-0 flex-1 text-start"><p className="truncate text-sm font-extrabold text-on-surface">{profile.displayName}</p><p dir="ltr" className="truncate text-xs font-semibold text-on-surface-muted">@{profile.username}</p></button>{isFriend ? <span aria-label={t.socialFriends} className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green-text"><Check className="h-4 w-4"/></span> : incomingRequest ? <button type="button" disabled={busy} onClick={()=>void respond(incomingRequest,true)} aria-label={t.socialAccept} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-feather-green-fill px-3 text-white disabled:opacity-50"><Check className="h-4 w-4"/></button> : <button type="button" disabled={busy || pending} onClick={(event) => { event.stopPropagation(); void sendRequest(profile); }} aria-label={pending ? t.socialRequests : t.socialAdd + ' @' + profile.username} className={`flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-extrabold text-white disabled:opacity-50 ${pending ? 'bg-bee-gold' : 'bg-feather-green-fill'}`}>{pending ? <Clock3 className="h-4 w-4"/> : <UserPlus className="h-4 w-4" />}</button>}</div>})}
+          {!searching && results.map((profile) => { const isFriend = friends.some((friend) => friend.uid === profile.uid); const pending = outgoing.some((request) => request.toUid === profile.uid); const incomingRequest = incoming.find((request) => request.fromUid === profile.uid); return <div key={profile.uid} className="lifeos-social-person flex min-w-0 items-center gap-3 rounded-2xl bg-surface-subtle p-3"><div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-feather-green-tint text-sm font-extrabold text-feather-green-text">{profile.photoURL ? <img src={profile.photoURL} alt="" className="h-full w-full object-cover" /> : (profile.displayName?.trim().slice(0,1) || profile.username?.slice(0,1) || '?').toUpperCase()}</div><button type="button" onClick={() => setProfileTarget(profile)} className="min-w-0 flex-1 text-start"><p className="truncate text-sm font-extrabold text-on-surface">{profile.displayName}</p><p dir="ltr" className="truncate text-xs font-semibold text-on-surface-muted">@{profile.username}</p></button>{isFriend ? <span aria-label={t.socialFriends} className="flex h-10 min-w-10 items-center justify-center rounded-xl bg-feather-green-tint text-feather-green-text"><Check className="h-4 w-4"/></span> : incomingRequest ? <button type="button" disabled={busy} onClick={()=>askToAccept(incomingRequest)} aria-label={t.socialAccept} className="flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl bg-feather-green-fill px-3 text-white disabled:opacity-50"><Check className="h-4 w-4"/></button> : <button type="button" disabled={busy || pending} onClick={(event) => { event.stopPropagation(); askToSendRequest(profile); }} aria-label={pending ? t.socialRequests : t.socialAdd + ' @' + profile.username} className={`flex min-h-10 min-w-10 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-extrabold text-white disabled:opacity-50 ${pending ? 'bg-bee-gold' : 'bg-feather-green-fill'}`}>{pending ? <Clock3 className="h-4 w-4"/> : <UserPlus className="h-4 w-4" />}</button>}</div>})}
           {!searching && searchTerm.length >= 3 && results.length === 0 && <SocialState variant="empty" compact title={t.socialNoResults}/>}
         </div>
       </section>}
@@ -393,11 +430,38 @@ export function SocialScreen({ user, onNavigate, username, xp, streak, weeklyXp,
           </>) })()}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button type="button" onClick={() => setProfileTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.close}</button>
-            {friends.some(friend=>friend.uid===profileTarget.uid) ? <button type="button" onClick={() => { const target = profileTarget; setProfileTarget(null); setChatTarget(target); }} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-feather-green-fill px-3 text-sm font-extrabold text-white"><MessageCircle className="h-4 w-4" />{t.socialMessage}</button> : outgoing.some(request=>request.toUid===profileTarget.uid) ? <span className="flex min-h-12 items-center justify-center rounded-2xl bg-bee-gold-tint px-3 text-sm font-extrabold text-bee-gold-text">{t.socialRequests}</span> : <button type="button" disabled={busy} onClick={() => void sendRequest(profileTarget)} className="min-h-12 rounded-2xl bg-feather-green-fill px-3 text-sm font-extrabold text-white disabled:opacity-50">{t.socialAdd}</button>}
+            {friends.some(friend=>friend.uid===profileTarget.uid) ? <button type="button" onClick={() => { const target = profileTarget; setProfileTarget(null); setChatTarget(target); }} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-feather-green-fill px-3 text-sm font-extrabold text-white"><MessageCircle className="h-4 w-4" />{t.socialMessage}</button> : outgoing.some(request=>request.toUid===profileTarget.uid) ? <span className="flex min-h-12 items-center justify-center rounded-2xl bg-bee-gold-tint px-3 text-sm font-extrabold text-bee-gold-text">{t.socialRequests}</span> : <button type="button" disabled={busy} onClick={() => { const target = profileTarget; setProfileTarget(null); askToSendRequest(target); }} className="min-h-12 rounded-2xl bg-feather-green-fill px-3 text-sm font-extrabold text-white disabled:opacity-50">{t.socialAdd}</button>}
           </div>
           <button type="button" disabled={busy} onClick={() => void blockProfile()} className="mt-3 min-h-11 w-full rounded-2xl border-2 border-cardinal-red/40 bg-cardinal-red-tint/30 px-3 text-sm font-extrabold text-cardinal-red-text disabled:opacity-50">{document.documentElement.lang.startsWith('ar') ? 'حظر المستخدم' : document.documentElement.lang.startsWith('fr') ? 'Bloquer cet utilisateur' : 'Block user'}</button>
         </section>
       </div>}
+      {confirmAction && (
+        <div className="lifeos-social-confirm fixed inset-0 z-[86] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget) { setConfirmAction(null); setConfirmText(''); setConfirmError(''); } }}>
+          <section role="dialog" aria-modal="true" aria-labelledby="social-confirm-title" className="w-full max-w-sm rounded-[24px] border border-border-subtle bg-surface p-5 shadow-2xl">
+            <h2 id="social-confirm-title" className="text-center text-lg font-extrabold text-on-surface">{t.socialConfirmTitle}</h2>
+            <p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">
+              {confirmAction.kind === 'send'
+                ? t.socialConfirmSendBody(normalizeUsername(confirmAction.profile.username || ''))
+                : t.socialConfirmAcceptBody(confirmAction.username)}
+            </p>
+            <input
+              value={confirmText}
+              onChange={(event) => { setConfirmText(event.target.value); setConfirmError(''); }}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              dir="ltr"
+              aria-label={t.socialUsernameAria}
+              className="mt-4 min-h-12 w-full rounded-2xl border border-border-subtle bg-surface-subtle px-3 text-center text-sm font-extrabold text-on-surface outline-none focus:border-feather-green"
+            />
+            {confirmError && <p role="alert" className="mt-2 text-center text-xs font-extrabold text-cardinal-red-text">{confirmError}</p>}
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => { setConfirmAction(null); setConfirmText(''); setConfirmError(''); }} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialCancel}</button>
+              <button type="button" disabled={busy || !confirmText.trim()} onClick={() => void runConfirmed()} className="min-h-12 rounded-2xl bg-feather-green-fill px-3 text-sm font-extrabold text-white disabled:opacity-40">{t.socialConfirmContinue}</button>
+            </div>
+          </section>
+        </div>
+      )}
       {user && chatTarget && <FriendChat me={user.uid} friend={chatTarget} isOnline={timestampMs(chatTarget.lastActive) > 0 && Date.now() - timestampMs(chatTarget.lastActive) < 5 * 60 * 1000} onClose={() => setChatTarget(null)} onShowToast={onShowToast} t={t} />}
       {removeTarget && <div className="lifeos-social-confirm fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/45 p-3 sm:items-center" role="presentation" onClick={(event) => { if (event.target === event.currentTarget && !busy) setRemoveTarget(null); }}><section ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="remove-friend-title" className="w-full max-w-sm rounded-[24px] border border-border-subtle bg-surface p-5 shadow-2xl"><div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-cardinal-red/10 text-cardinal-red-text"><Users className="h-5 w-5" /></div><h2 id="remove-friend-title" className="mt-3 text-center text-lg font-extrabold text-on-surface">{t.socialRemoveTitle}</h2><p className="mt-2 text-center text-sm font-semibold leading-6 text-on-surface-muted">{t.socialRemoveBody}</p><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" disabled={busy} onClick={() => setRemoveTarget(null)} className="min-h-12 rounded-2xl border border-border-subtle px-3 text-sm font-extrabold text-on-surface">{t.socialKeepFriend}</button><button type="button" disabled={busy} onClick={() => void confirmRemove()} className="min-h-12 rounded-2xl bg-cardinal-red px-3 text-sm font-extrabold text-white disabled:opacity-50">{busy ? t.socialRemoving : t.socialRemove}</button></div></section></div>}
     </section>

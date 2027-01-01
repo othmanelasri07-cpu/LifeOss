@@ -64,6 +64,11 @@
   chatDeleteAll: string;
   chatEditing: string;
   chatActions: string;
+  socialConfirmTitle: string;
+  socialConfirmSendBody: (username: string) => string;
+  socialConfirmAcceptBody: (username: string) => string;
+  socialConfirmMismatch: string;
+  socialConfirmContinue: string;
   socialEmptyFriendsTitle: string;
   socialEmptyFriendsBody: string;
   socialIncoming: string;
@@ -382,6 +387,11 @@ export const TRANSLATIONS: Translations = {
   chatDeleteAll: 'Delete for everyone',
   chatEditing: 'Editing message',
   chatActions: 'Message actions',
+  socialConfirmTitle: 'Type the username to confirm',
+  socialConfirmSendBody: (username: string) => `Type ${username} exactly, character for character, to send this request.`,
+  socialConfirmAcceptBody: (username: string) => `Type ${username} exactly, character for character, to accept this friend.`,
+  socialConfirmMismatch: 'That does not match the username. Nothing was added.',
+  socialConfirmContinue: 'Confirm',
   socialAlreadyFriends: 'Already friends',
   socialMessage: 'Message',
   chatEmpty: 'No messages yet. Say hello!',
