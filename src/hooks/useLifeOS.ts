@@ -16,6 +16,7 @@ import type {
   ReminderItem,
   CookieConsentState,
   PermissionState,
+  ThemeMode,
 } from '../types';
 import { getLocaleTranslations } from '../i18n/dictionaries';
 import type { Translations } from '../i18n/translations';
@@ -163,6 +164,8 @@ export function useLifeOS() {
   const [authError, setAuthError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
+  // Keep a deliberate local theme choice until Firestore confirms that exact value.
+  const localThemeOverrideRef = useRef<ThemeMode | null>(null);
   const stateRef = useRef(state);
   useEffect(() => { stateRef.current = state; }, [state]);
   const [permissions, setPermissions] = useState<PermissionManagement>(() => {
@@ -326,7 +329,7 @@ export function useLifeOS() {
             currency: profile.currency === 'EUR' || profile.currency === 'USD' ? profile.currency : profile.currency === 'MAD' ? 'MAD' : prev.settings.currency,
             language: profile.language === 'fr' || profile.language === 'ar' ? profile.language : profile.language === 'en' ? 'en' : prev.settings.language,
             timeFormat: profile.timeFormat === '12h' ? '12h' : profile.timeFormat === '24h' ? '24h' : prev.settings.timeFormat,
-            theme: profile.theme === 'dark' ? 'dark' : profile.theme === 'light' ? 'light' : prev.settings.theme,
+            theme: localThemeOverrideRef.current ?? (profile.theme === 'dark' ? 'dark' : profile.theme === 'light' ? 'light' : prev.settings.theme),
             dailyReminderTime: typeof profile.dailyReminderTime === 'string' ? profile.dailyReminderTime : prev.settings.dailyReminderTime,
             pushNotifications: typeof profile.pushNotifications === 'boolean' ? profile.pushNotifications : prev.settings.pushNotifications,
             streakFreezeAlerts: typeof profile.streakFreezeAlerts === 'boolean' ? profile.streakFreezeAlerts : prev.settings.streakFreezeAlerts,
@@ -450,6 +453,9 @@ export function useLifeOS() {
           writeItems('tasks', state.tasks);
           writeItems('habits', state.habits);
           await batch.commit();
+          if (localThemeOverrideRef.current === state.settings.theme) {
+            localThemeOverrideRef.current = null;
+          }
         } catch (error) {
           setAuthError(error instanceof Error ? error.message : 'Cloud sync failed.');
         }
@@ -683,6 +689,9 @@ export function useLifeOS() {
   );
 
   const updateSettings = useCallback((patch: Partial<UserSettings>) => {
+    if (patch.theme === 'light' || patch.theme === 'dark') {
+      localThemeOverrideRef.current = patch.theme;
+    }
     setState((prev) => ({
       ...prev,
       settings: { ...prev.settings, ...patch },
