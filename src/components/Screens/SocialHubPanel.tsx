@@ -18,7 +18,7 @@ const timestampMs = (value: unknown) => {
   return typeof value === 'number' ? value : 0;
 };
 export type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy' | 'blocked';
-type Props = { user: AuthUserInfo; username: string; xp: number; streak: number; friends: SocialProfile[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void; activeTab?: HubTab; onTabChange?: (tab: HubTab) => void };
+type Props = { user: AuthUserInfo; username: string; xp: number; streak: number; friends: SocialProfile[]; onShowToast: (message: string, tone?: 'green' | 'blue' | 'purple' | 'gold' | 'red') => void; activeTab?: HubTab; onTabChange?: (tab: HubTab) => void; onOpenRequests?: () => void; onOpenFriends?: () => void };
 
 const copy = {
   en: { activity:'Activity', notifications:'Notifications', challenges:'Challenges', leaderboard:'Leaderboard', profile:'My profile', privacy:'Privacy', recent:'LifeOS activity', emptyActivity:'Your LifeOS activity and your friends’ updates will appear here.', markRead:'Mark read', create:'Create challenge', title:'Challenge name', description:'Description (optional)', target:'Target', unit:'Unit', category:'Category', duration:'Duration', endDate:'End date', invite:'Invite friends', save:'Create challenge', joined:'Joined', progress:'Progress', addProgress:'+1 progress', noChallenges:'No challenges yet. Create one and invite friends.', rank:'Rank', you:'You', friendRequest:'Friend request', pending:'Pending', challenge:'Challenge', block:'Block', close:'Close', socialLoading:'Loading…', details:'Details & comments', comments:'Comments', writeComment:'Write a comment…', sendComment:'Post comment', noComments:'No comments yet.', commentSent:'Comment posted.', xp:'XP', noFriends:'Add friends to build your leaderboard.', public:'Public profile', friendsOnly:'Friends only', private:'Private', allowRequests:'Allow friend requests', showStats:'Show streak and XP', allowChallenges:'Allow challenge invites', blocked:'Blocked users', noBlocked:'No blocked users.', unblock:'Unblock', savePrivacy:'Save privacy', profileSub:'This is how people in LifeOS see you.', yourHandle:'Your username', currentXp:'Total XP', markAllRead:'Mark all as read', unread:'Unread', notificationEmpty:'You are all caught up.', challengeCreated:'Challenge created!', progressSaved:'Progress updated.', privacySaved:'Privacy settings saved.', blockedUser:'User blocked.', unblocked:'User unblocked.', error:'Could not load social hub. Try again.', targetRequired:'Enter a challenge name and a target greater than zero.' },
@@ -26,7 +26,7 @@ const copy = {
   ar: { activity:'النشاط', notifications:'الإشعارات', challenges:'التحديات', leaderboard:'لوحة الصدارة', profile:'ملفي الشخصي', privacy:'الخصوصية', recent:'نشاط LifeOS', emptyActivity:'سيظهر نشاطك في LifeOS وتحديثات أصدقائك هنا.', markRead:'تحديد كمقروء', create:'إنشاء تحدٍ', title:'اسم التحدي', description:'الوصف (اختياري)', target:'الهدف', unit:'الوحدة', category:'الفئة', duration:'المدة', endDate:'تاريخ الانتهاء', invite:'دعوة الأصدقاء', save:'إنشاء التحدي', joined:'المشاركون', progress:'التقدم', addProgress:'+1 تقدم', noChallenges:'لا توجد تحديات بعد. أنشئ تحدياً وادعُ أصدقاءك.', rank:'الترتيب', you:'أنت', friendRequest:'طلب صداقة', pending:'قيد الانتظار', challenge:'تحدٍ', block:'حظر', close:'إغلاق', socialLoading:'جارٍ التحميل…', details:'التفاصيل والتعليقات', comments:'التعليقات', writeComment:'اكتب تعليقاً…', sendComment:'نشر التعليق', noComments:'لا توجد تعليقات بعد.', commentSent:'تم نشر التعليق.', xp:'نقطة', noFriends:'أضف أصدقاء لإنشاء لوحة الصدارة.', public:'ملف عام', friendsOnly:'الأصدقاء فقط', private:'خاص', allowRequests:'السماح بطلبات الصداقة', showStats:'إظهار سلسلة الإنجاز والنقاط', allowChallenges:'السماح بدعوات التحديات', blocked:'المستخدمون المحظورون', noBlocked:'لا يوجد مستخدمون محظورون.', unblock:'إلغاء الحظر', savePrivacy:'حفظ الخصوصية', profileSub:'هكذا يراك مستخدمو LifeOS الآخرون.', yourHandle:'اسم المستخدم', currentXp:'مجموع النقاط', markAllRead:'تحديد الكل كمقروء', unread:'غير مقروء', notificationEmpty:'لا توجد إشعارات جديدة.', challengeCreated:'تم إنشاء التحدي!', progressSaved:'تم تحديث التقدم.', privacySaved:'تم حفظ إعدادات الخصوصية.', blockedUser:'تم حظر المستخدم.', unblocked:'تم إلغاء الحظر.', error:'تعذر تحميل المركز الاجتماعي.', targetRequired:'أدخل اسم التحدي وهدفاً أكبر من صفر.' },
 };
 
-export function SocialHubPanel({ user, username, xp, streak, friends, onShowToast, activeTab, onTabChange }: Props) {
+export function SocialHubPanel({ user, username, xp, streak, friends, onShowToast, activeTab, onTabChange, onOpenRequests, onOpenFriends }: Props) {
   const lang = (document.documentElement.lang || 'en').toLowerCase().startsWith('ar') ? 'ar' : (document.documentElement.lang || '').toLowerCase().startsWith('fr') ? 'fr' : 'en';
   const t = copy[lang];
   const [internalTab, setInternalTab] = useState<HubTab>('activity');
@@ -138,6 +138,23 @@ export function SocialHubPanel({ user, username, xp, streak, friends, onShowToas
     if (!db || notification.read) return;
     try { await updateDoc(doc(db, 'users', user.uid, 'notifications', notification.id), { read: true }); }
     catch { onShowToast(t.error, 'red'); }
+  };
+
+  const openNotification = async (notification: SocialNotification) => {
+    await markNotificationRead(notification);
+    if (notification.type === 'friend_request') { onOpenRequests?.(); return; }
+    if (notification.type === 'friend_accepted') { onOpenFriends?.(); return; }
+    if (notification.type === 'challenge_invite') {
+      const challenge = challenges.find((item) => item.id === notification.targetId);
+      setTab('challenges');
+      if (challenge) setSelectedChallenge(challenge);
+      return;
+    }
+    if (notification.type === 'comment' || notification.type === 'cheer') {
+      const activity = activityEvents.find((item) => item.id === notification.targetId);
+      setTab('activity');
+      if (activity) setSelectedActivity(activity);
+    }
   };
 
   const markAllNotificationsRead = async () => {
@@ -331,7 +348,7 @@ export function SocialHubPanel({ user, username, xp, streak, friends, onShowToas
     </section>}
     {tab==='notifications' && <section className={card}>
       <div className="flex items-center justify-between gap-2"><h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Bell className="h-5 w-5 text-macaw-blue"/>{t.notifications}</h2><button type="button" disabled={saving || notifications.every((item) => item.read)} onClick={() => void markAllNotificationsRead()} className="text-xs font-extrabold text-feather-green-text disabled:opacity-40">{t.markAllRead}</button></div>
-      {notificationsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : notificationsError ? <div className="mt-3"><SocialState variant="error" title={t.error}/></div> : notifications.length===0 ? <div className="mt-4"><SocialState variant="empty" title={t.notificationEmpty}/></div> : <div className="mt-3 space-y-2">{notifications.map((item)=>{const labels:Record<string,[string,string,string]>={friend_request:['Friend request','Demande d’ami','طلب صداقة'],friend_accepted:['Friend request accepted','Demande acceptée','تم قبول طلب الصداقة'],cheer:['Someone cheered you','Un ami vous encourage','أرسل لك صديق تشجيعاً'],comment:['New comment','Nouveau commentaire','تعليق جديد'],challenge_invite:['Challenge invitation','Invitation à un défi','دعوة إلى تحدٍ'],streak_nudge:['Streak reminder','Rappel de série','تذكير بسلسلة الإنجاز']};const label=labels[item.type]?.[lang==='en'?0:lang==='fr'?1:2]||item.type.replaceAll('_',' ');return <button key={item.id} type="button" onClick={()=>void markNotificationRead(item)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-start ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint/40'}`}><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" /><span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-on-surface">{label}</span>{item.fromUid&&<span className="mt-1 block text-xs font-semibold text-on-surface-muted">{lang==='ar'?'من أحد أصدقائك':lang==='fr'?'De la part d’un ami':'From a friend'}</span>}<span className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{item.read?'':t.unread}</span></span></button>})}</div>}
+      {notificationsLoading ? <div className="mt-3"><SocialState variant="loading" title={t.socialLoading}/></div> : notificationsError ? <div className="mt-3"><SocialState variant="error" title={t.error}/></div> : notifications.length===0 ? <div className="mt-4"><SocialState variant="empty" title={t.notificationEmpty}/></div> : <div className="mt-3 space-y-2">{notifications.map((item)=>{const labels:Record<string,[string,string,string]>={friend_request:['Friend request','Demande d’ami','طلب صداقة'],friend_accepted:['Friend request accepted','Demande acceptée','تم قبول طلب الصداقة'],cheer:['Someone cheered you','Un ami vous encourage','أرسل لك صديق تشجيعاً'],comment:['New comment','Nouveau commentaire','تعليق جديد'],challenge_invite:['Challenge invitation','Invitation à un défi','دعوة إلى تحدٍ'],streak_nudge:['Streak reminder','Rappel de série','تذكير بسلسلة الإنجاز']};const label=labels[item.type]?.[lang==='en'?0:lang==='fr'?1:2]||item.type.replaceAll('_',' ');return <button key={item.id} type="button" onClick={()=>void openNotification(item)} className={`flex w-full items-start gap-3 rounded-2xl p-3 text-start ${item.read?'bg-surface-subtle':'border border-macaw-blue/30 bg-macaw-blue-tint/40'}`}><span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full" /><span className="min-w-0 flex-1"><span className="block text-sm font-extrabold text-on-surface">{label}</span>{item.fromUid&&<span className="mt-1 block text-xs font-semibold text-on-surface-muted">{lang==='ar'?'من أحد أصدقائك':lang==='fr'?'De la part d’un ami':'From a friend'}</span>}<span className="mt-1 block text-[10px] font-semibold text-on-surface-muted">{item.read?'':t.unread}</span></span></button>})}</div>}
     </section>}
 
     {tab==='challenges' && <>
