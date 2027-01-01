@@ -1059,7 +1059,7 @@ export function useLifeOS() {
     setShowMergePrompt(false);
     setState(DEFAULT_STATE);
     setReminders([]);
-    showToast(safeT.logout || 'Signed out', 'blue');
+    // No confirmation toast here: the landing screen after a logout stays quiet.
   }, [showToast, safeT.logout, user?.uid]);
 
   const continueAsGuest = enterGuestSession;

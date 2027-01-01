@@ -49,6 +49,8 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
   const [commentDraft, setCommentDraft] = useState('');
   const [commentsLoading, setCommentsLoading] = useState(false);
   const [activityEvents, setActivityEvents] = useState<ActivityItem[]>([]);
+  // The feed is capped so the challenges below it stay reachable without scrolling.
+  const [activityExpanded, setActivityExpanded] = useState(false);
   const [selectedActivity, setSelectedActivity] = useState<ActivityItem | null>(null);
   const [activityComments, setActivityComments] = useState<ActivityComment[]>([]);
   const [activityCommentCounts, setActivityCommentCounts] = useState<Record<string, number>>({});
@@ -236,7 +238,7 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
     {tab==='activity' && <section className={card}>
       <h2 className="flex items-center gap-2 text-base font-extrabold text-on-surface"><Activity className="h-5 w-5 text-feather-green"/>{t.recent}</h2>
       {activityEvents.length===0 ? <p className="mt-4 rounded-2xl bg-surface-subtle p-4 text-center text-sm font-semibold text-on-surface-muted">{t.emptyActivity}</p> : <div className="mt-3 space-y-2">
-        {activityEvents.map((item) => {
+        {(activityExpanded ? activityEvents : activityEvents.slice(0, 3)).map((item) => {
           const labels: Record<string,string> = {
             transaction_added: lang==='ar'?'حدّث نشاطه المالي':lang==='fr'?'a mis à jour son activité financière':'updated finance activity',
             goal_created: lang==='ar'?'أنشأ هدف ادخار':lang==='fr'?'a créé un objectif d’épargne':'created a savings goal',
@@ -259,6 +261,11 @@ export function SocialHubPanel({ user, username, xp, streak, weeklyXp, friends, 
             </div>
           </article>;
         })}
+        {activityEvents.length > 3 && !activityExpanded && (
+          <button type="button" onClick={() => setActivityExpanded(true)} className="w-full rounded-2xl border-2 border-border-subtle bg-white py-2.5 text-[12px] font-extrabold text-feather-green-text dark:bg-slate-800">
+            {lang === 'ar' ? 'عرض المزيد' : lang === 'fr' ? 'Voir plus' : 'See more'}
+          </button>
+        )}
       </div>}
     </section>}
 
