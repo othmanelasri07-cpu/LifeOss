@@ -506,6 +506,9 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid))
           && get(/databases/$(database)/documents/publicProfiles/$(request.auth.uid)).data.username == request.resource.data.fromUsername
           && get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.username == request.resource.data.toUsername
+          && (!('allowRequests' in get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data) || get(/databases/$(database)/documents/publicProfiles/$(request.resource.data.toUid)).data.allowRequests == true)
+          && !exists(/databases/$(database)/documents/socialBlocks/$(request.auth.uid + '_' + request.resource.data.toUid))
+          && !exists(/databases/$(database)/documents/socialBlocks/$(request.resource.data.toUid + '_' + request.auth.uid))
         )
       );
       allow delete: if false;
