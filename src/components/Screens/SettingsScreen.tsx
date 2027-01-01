@@ -12,7 +12,7 @@ import {
   Vibrate,
   Wallet,
 } from 'lucide-react';
-import type { AppState, AuthUserInfo, Currency, Language, Screen, UserSettings, PermissionManagement, ReminderItem, CookieConsentState, PermissionState } from '../../types';
+import type { AppState, AuthUserInfo, Currency, Language, Screen, UserSettings, ReminderItem, CookieConsentState } from '../../types';
 import type { Translations } from '../../i18n/translations';
 import { BrandLogo, ToggleSwitch } from '../TactileUI';
 
