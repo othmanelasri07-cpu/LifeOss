@@ -22,6 +22,7 @@ export function createEmptyState(): AppState {
       dailyXp: 0,
       streak: 0,
       bestStreak: 0,
+      streakFreezes: 1,
       monthlyBudget: 0,
       weeklyXp: [0, 0, 0, 0, 0, 0, 0],
       guestBannerDismissed: false,
