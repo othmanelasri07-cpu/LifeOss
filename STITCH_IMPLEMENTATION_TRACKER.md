@@ -50,7 +50,11 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 - [x] Connect Social Notifications to the user's Firestore notifications subcollection, with unread styling and mark-read / mark-all-read actions.
 - [x] Fix activity-feed owner IDs so updates from multiple friends remain correctly keyed and replace stale owner snapshots.
 - [x] Fix activity actor handles to avoid rendering duplicated `@@username`.
+- [x] Add a Social streak nudge card to the Today dashboard.
+- [x] Add live Firestore username availability checking and a mandatory new-account avatar + public username step before the rest of onboarding.
+- [x] Persist the selected public avatar and unique username through the existing Firestore username-claim transaction and Firebase Auth profile.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
+- [ ] Verify the new mandatory identity flow end-to-end with Email/Password and first-time Google sign-in in the Auth Emulator.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
 - [ ] Verify responsive layouts, localization, theme persistence, and Firestore behavior.
