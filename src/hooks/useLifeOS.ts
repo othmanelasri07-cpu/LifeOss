@@ -279,7 +279,7 @@ export function useLifeOS() {
               pushNotifications: false,
               streakFreezeAlerts: true,
               soundHaptics: true,
-              xp: 0, dailyXp: 0, streak: 0, bestStreak: 0, streakFreezes: 1, streakFreezes: 1,
+              xp: 0, dailyXp: 0, streak: 0, bestStreak: 0, streakFreezes: 1,
               monthlyBudget: DEFAULT_STATE.stats.monthlyBudget,
               weeklyXp: DEFAULT_STATE.stats.weeklyXp,
               updatedAt: new Date().toISOString(),
