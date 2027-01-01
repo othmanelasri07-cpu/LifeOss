@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Calendar, CalendarDays, Flame, Wallet, X } from 'lucide-react';
+import { Calendar, CalendarDays, Flame, Target, Wallet, X } from 'lucide-react';
 import type {
   Currency,
   HabitColor,
   HabitIcon,
+  GoalColor,
+  GoalIcon,
   HabitItem,
   QuickAddTab,
   TaskItem,
@@ -12,6 +14,7 @@ import type {
   Transaction,
   TransactionCategory,
   TransactionType,
+  SavingsGoal,
 } from '../types';
 import type { Translations } from '../i18n/translations';
 import { fromDisplayAmount, getTodayIso } from '../utils/format';
@@ -26,6 +29,7 @@ interface QuickAddModalProps {
   onAddTransaction: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void;
   onAddTask: (task: Omit<TaskItem, 'id' | 'createdAt' | 'completed'>) => void;
   onAddHabit: (habit: Omit<HabitItem, 'id' | 'streak' | 'completedDates' | 'createdAt'>) => void;
+  onAddGoal: (goal: Omit<SavingsGoal, 'id' | 'updatedAt'>) => void;
 }
 
 const EXPENSE_CATEGORIES: TransactionCategory[] = ['food', 'transport', 'bills', 'shopping', 'health', 'other'];
@@ -41,6 +45,7 @@ export function QuickAddModal({
   onAddTransaction,
   onAddTask,
   onAddHabit,
+  onAddGoal,
 }: QuickAddModalProps) {
   const [tab, setTab] = useState<QuickAddTab>(initialTab);
 
@@ -63,6 +68,10 @@ export function QuickAddModal({
   const [habitTitle, setHabitTitle] = useState('');
   const [habitIcon, setHabitIcon] = useState<HabitIcon>('walk');
   const [habitColor, setHabitColor] = useState<HabitColor>('purple');
+
+  // Savings goal state
+  const [goalTitle, setGoalTitle] = useState('');
+  const [goalTarget, setGoalTarget] = useState('');
 
   useEffect(() => {
     if (open) {
@@ -158,6 +167,22 @@ export function QuickAddModal({
     onClose();
   };
 
+  const handleSaveGoal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = Number(goalTarget);
+    if (!goalTitle.trim() || !Number.isFinite(target) || target <= 0) return;
+    onAddGoal({
+      title: goalTitle.trim(),
+      target: fromDisplayAmount(target, currency),
+      saved: 0,
+      icon: 'target' as GoalIcon,
+      color: 'green' as GoalColor,
+    });
+    setGoalTitle('');
+    setGoalTarget('');
+    onClose();
+  };
+
   return (
     <div
       className="lifeos-quick-add-backdrop fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 animate-fade-in md:items-center md:p-6"
@@ -166,7 +191,7 @@ export function QuickAddModal({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={tab === "transaction" ? t.qaTransactionTab : tab === "task" ? t.qaTaskTab : t.qaHabitTab}
+        aria-label={tab === 'transaction' ? t.qaTransactionTab : tab === 'task' ? t.qaTaskTab : tab === 'habit' ? t.qaHabitTab : t.addGoal}
         className="lifeos-quick-add-dialog relative z-10 w-full max-w-2xl max-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom))] md:max-h-[calc(100dvh-48px)] overflow-y-auto overscroll-contain [scrollbar-gutter:stable] bg-white dark:bg-slate-900 rounded-t-[20px] md:rounded-[20px] border-2 border-border-subtle dark:border-slate-700 px-5 pt-3 pb-[calc(28px+env(safe-area-inset-bottom))] animate-sheet-enter"
         onClick={(e) => e.stopPropagation()}
       >
@@ -199,18 +224,18 @@ export function QuickAddModal({
         </div>
 
         {/* Mode selector tiles */}
-        <div className="lifeos-quick-add-tabs grid grid-cols-3 gap-2.5 mb-4">
+        <div className="lifeos-quick-add-tabs grid grid-cols-4 gap-1.5 mb-4">
           <button
             type="button"
             onClick={() => setTab('transaction')}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-b-[4px] p-3 min-h-[86px] transition-colors ${
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-b-[4px] p-2 min-h-[78px] transition-colors ${
               tab === 'transaction'
                 ? 'border-feather-green bg-feather-green-tint/40'
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${tab === 'transaction' ? 'bg-feather-green text-white' : 'bg-feather-green-tint text-feather-green'}`}>
-              <Wallet className="w-5 h-5" />
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'transaction' ? 'bg-feather-green text-white' : 'bg-feather-green-tint text-feather-green'}`}>
+              <Wallet className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaTransactionTab}</span>
           </button>
@@ -218,14 +243,14 @@ export function QuickAddModal({
           <button
             type="button"
             onClick={() => setTab('task')}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-b-[4px] p-3 min-h-[86px] transition-colors ${
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-b-[4px] p-2 min-h-[78px] transition-colors ${
               tab === 'task'
                 ? 'border-macaw-blue bg-macaw-blue-tint/40'
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${tab === 'task' ? 'bg-macaw-blue text-white' : 'bg-macaw-blue-tint text-macaw-blue'}`}>
-              <CalendarDays className="w-5 h-5" />
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'task' ? 'bg-macaw-blue text-white' : 'bg-macaw-blue-tint text-macaw-blue'}`}>
+              <CalendarDays className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaTaskTab}</span>
           </button>
@@ -233,16 +258,31 @@ export function QuickAddModal({
           <button
             type="button"
             onClick={() => setTab('habit')}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-[18px] border-2 border-b-[4px] p-3 min-h-[86px] transition-colors ${
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-b-[4px] p-2 min-h-[78px] transition-colors ${
               tab === 'habit'
                 ? 'border-beetle-purple bg-beetle-purple-tint/40'
                 : 'border-border-subtle bg-white hover:bg-surface-subtle'
             }`}
           >
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center ${tab === 'habit' ? 'bg-beetle-purple text-white' : 'bg-beetle-purple-tint text-beetle-purple'}`}>
-              <Flame className="w-5 h-5" />
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'habit' ? 'bg-beetle-purple text-white' : 'bg-beetle-purple-tint text-beetle-purple'}`}>
+              <Flame className="w-4 h-4" />
             </div>
             <span className="text-[11px] font-extrabold text-on-surface text-center leading-tight">{t.qaHabitTab}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTab('goal')}
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-[16px] border-2 border-b-[4px] p-2 min-h-[78px] transition-colors ${
+              tab === 'goal'
+                ? 'border-feather-green bg-feather-green-tint/40'
+                : 'border-border-subtle bg-white hover:bg-surface-subtle'
+            }`}
+          >
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center ${tab === 'goal' ? 'bg-feather-green text-white' : 'bg-feather-green-tint text-feather-green'}`}>
+              <Target className="w-4 h-4" />
+            </div>
+            <span className="text-[10px] font-extrabold text-on-surface text-center leading-tight">{t.addGoal}</span>
           </button>
         </div>
 
@@ -312,21 +352,21 @@ export function QuickAddModal({
               </div>
             )}
 
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-[minmax(0,1fr)_auto] gap-2">
               <input
                 type="text"
                 value={txNote}
                 onChange={(e) => setTxNote(e.target.value)}
                 placeholder={t.qaNotePlaceholder}
-                className="flex-1 rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-3 text-[14px] font-semibold outline-none focus:border-feather-green"
+                className="w-full min-w-0 rounded-[14px] border-2 border-border-subtle bg-surface-subtle px-3.5 py-3 text-[14px] font-semibold outline-none focus:border-feather-green"
               />
-              <label className="relative flex items-center gap-1.5 rounded-[14px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-bold text-on-surface shrink-0 cursor-pointer">
+              <label className="relative flex min-w-0 max-w-full items-center gap-1.5 rounded-[14px] border-2 border-border-subtle bg-white px-3 py-2 text-[12px] font-bold text-on-surface shrink-0 cursor-pointer">
                 <Calendar className="w-4 h-4 text-macaw-blue shrink-0" />
                 <input
                   type="date"
                   value={txDate}
                   onChange={(e) => setTxDate(e.target.value)}
-                  className="bg-transparent outline-none text-[12px] font-bold w-[104px]"
+                  className="bg-transparent outline-none text-[12px] font-bold w-full min-w-0 min-[400px]:w-[104px]"
                 />
               </label>
             </div>
@@ -426,6 +466,18 @@ export function QuickAddModal({
             >
               {t.qaSaveTask}
             </button>
+          </form>
+        )}
+
+        {/* Savings Goal Form */}
+        {tab === 'goal' && (
+          <form onSubmit={handleSaveGoal} className="space-y-4">
+            <input type="text" required maxLength={60} value={goalTitle} onChange={(e) => setGoalTitle(e.target.value)} placeholder={t.goalName} className="w-full min-w-0 rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3.5 text-[15px] font-bold text-on-surface outline-none focus:border-feather-green" />
+            <div>
+              <label className="mb-2 block text-[11px] font-extrabold tracking-wider text-on-surface-muted">{t.targetAmount} ({currency})</label>
+              <input type="number" required min="1" step="any" value={goalTarget} onChange={(e) => setGoalTarget(e.target.value)} placeholder="5000" className="w-full min-w-0 rounded-[16px] border-2 border-border-subtle bg-surface-subtle px-4 py-3.5 text-[15px] font-bold text-on-surface outline-none focus:border-feather-green tabular-nums" />
+            </div>
+            <button type="submit" className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3.5 text-[15px] font-extrabold text-white min-h-[52px]">{t.addGoal}</button>
           </form>
         )}
 
