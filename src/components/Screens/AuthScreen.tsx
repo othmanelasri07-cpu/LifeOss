@@ -112,7 +112,7 @@ export function AuthScreen({
           {(
             <button
               type="button"
-              onClick={onBack}
+              onClick={mode !== 'landing' ? () => { setMode('landing'); onClearError(); } : onBack}
               aria-label={t.close}
               data-can-go-back={canGoBack}
               className="tactile-btn w-11 h-11 rounded-full border-2 border-b-[3px] border-border-subtle bg-white flex items-center justify-center text-on-surface"
@@ -203,7 +203,6 @@ export function AuthScreen({
         )}
 
         {mode !== 'landing' && (<>
-        <button type="button" onClick={() => { setMode('landing'); onClearError(); }} className="mb-2 self-start text-[13px] font-extrabold text-macaw-blue-text">← Back</button>
         <form onSubmit={handleSubmit} noValidate className="space-y-2.5 text-start">
           {mode === 'signup' && (
             <label className="block space-y-1">

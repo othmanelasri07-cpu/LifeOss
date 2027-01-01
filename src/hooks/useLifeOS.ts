@@ -552,12 +552,16 @@ export function useLifeOS() {
   }, [lang]);
 
   useEffect(() => {
+    // The guest slot holds guest data only. A signed-in account's data belongs to
+    // the account (Firestore), so writing it here would hand it to the guest the
+    // moment the account signs out.
+    if (user) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {
       // Ignore storage quota errors
     }
-  }, [state]);
+  }, [state, user]);
 
   useEffect(() => {
     try { localStorage.setItem(REMINDERS_KEY, JSON.stringify(reminders)); } catch { /* storage is optional */ }
@@ -1043,10 +1047,18 @@ export function useLifeOS() {
   const signOutUser = useCallback(async () => {
     try { if (auth) await firebaseSignOut(auth); } catch (error) { setAuthError(error instanceof Error ? error.message : 'Sign out failed.'); }
     guestSessionRef.current = false;
+    cloudSyncEnabledRef.current = false;
     try { localStorage.removeItem(GUEST_SESSION_KEY); } catch { /* storage is optional */ }
+    // Signing out must not leave the account's data sitting in the guest slot.
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('lifeos_state_v4');
+    } catch { /* storage is optional */ }
     setUser(null);
     setGuestActive(false);
     setShowMergePrompt(false);
+    setState(DEFAULT_STATE);
+    setReminders([]);
     showToast(safeT.logout || 'Signed out', 'blue');
   }, [showToast, safeT.logout, user?.uid]);
 
