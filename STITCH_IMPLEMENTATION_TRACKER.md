@@ -4,10 +4,10 @@ This tracker is the source-of-truth checklist for translating the canonical Stit
 
 ## Verified repository inventory
 
-- Canonical export set: **24 unique screens × 6 variants = 144 HTML design files**.
+- Canonical export set: **24 unique screens × 6 variants = 144 HTML design files** (verified from the 144 canonical screen folders).
 - Canonical variant folders use: `*_1` (English light), `*_dark_1` (English dark), `*_2` (Arabic RTL light), `*_dark_2` (Arabic RTL dark), `*_fran_ais` (French light), `*_fran_ais_dark` (French dark).
 - There are also **24 additional HTML exports** inside `stitch/stitch_lifeos_gamified_life_organizer/` for the original 8 core screens (3 variants each). They are retained as extra references, not silently discarded.
-- Git tree at audit: 168 HTML files, 444 image assets, 874 tracked entries under `stitch/` (including directories and 3 Markdown reference files).
+- Git tree at audit: **609 tracked files** under `stitch/`: 168 HTML exports (144 canonical + 24 legacy references), 438 image assets (434 PNG + 4 JPEG), and 3 Markdown files. The actual design-system file is `stitch/lifeos_design_system.md`; Tailwind tokens are in the root `tailwind.config.js`.
 - All 144 canonical design folders are present. No Stitch source files were deleted by this implementation work.
 
 ## Screen-by-screen implementation status
@@ -46,6 +46,10 @@ For every screen above, verify all six variants (EN light/dark, FR light/dark, A
 ## Current work
 
 - [x] Add Stitch-inspired Social Home structure with identity summary, friend strip, request counts, and working shortcuts into existing social panels.
+- [x] Split the Social Home, Friends, Friend Requests, and Add Friends into separate in-app views instead of rendering all of them as one long screen.
+- [x] Connect Social Notifications to the user's Firestore notifications subcollection, with unread styling and mark-read / mark-all-read actions.
+- [x] Fix activity-feed owner IDs so updates from multiple friends remain correctly keyed and replace stale owner snapshots.
+- [x] Fix activity actor handles to avoid rendering duplicated `@@username`.
 - [ ] Complete detailed visual comparison against all six canonical HTML variants.
 - [ ] Implement missing dedicated social routes and screen-specific states.
 - [ ] Audit all eight core screens against the exact Stitch layouts and copy.
