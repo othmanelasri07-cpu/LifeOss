@@ -108,7 +108,7 @@ export function AuthScreen({
     <div className="lifeos-auth-screen min-h-[100dvh] bg-white dark:bg-[#131F24] md:bg-transparent px-4 sm:px-5 py-3 md:py-10 flex flex-col justify-start md:justify-center pt-safe pb-safe">
       <div className="md:w-full md:bg-white md:dark:bg-slate-900 md:rounded-[24px] md:border-2 md:border-b-[4px] md:border-border-subtle md:dark:border-slate-700 md:p-4 md:max-w-md mx-auto flex-1 flex flex-col">
         {/* Top bar */}
-        <div className="flex items-center justify-between mb-3 min-h-[40px]">
+        <div className="auth-topbar flex items-center justify-between mb-3 min-h-[40px]">
           {(
             <button
               type="button"
@@ -132,7 +132,7 @@ export function AuthScreen({
 
 
         {/* Brand Logo + Polish #5 clean "Welcome back!" heading */}
-        <div className="text-center space-y-1.5 mb-4">
+        <div className="auth-hero text-center space-y-1.5 mb-4">
           <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-full border-[3px] border-feather-green bg-white flex items-center justify-center p-1.5">
             <BrandLogo size={34} />
           </div>
@@ -203,7 +203,7 @@ export function AuthScreen({
         )}
 
         {mode !== 'landing' && (<>
-        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 text-start">
+        <form onSubmit={handleSubmit} noValidate className="auth-form space-y-2.5 text-start">
           {mode === 'signup' && (
             <label className="block space-y-1">
               <span className="text-[13px] font-extrabold text-on-surface">{t.fullNameLabel}</span>
@@ -282,7 +282,7 @@ export function AuthScreen({
         </form>
 
         {/* OR divider */}
-        <div className="flex items-center gap-3 my-3">
+        <div className="auth-or flex items-center gap-3 my-3">
           <div className="h-[2px] flex-1 bg-border-subtle" />
           <span className="text-[12px] font-extrabold text-on-surface-muted">{t.orDivider}</span>
           <div className="h-[2px] flex-1 bg-border-subtle" />
@@ -292,14 +292,14 @@ export function AuthScreen({
           type="button"
           onClick={handleGoogle}
           disabled={authLoading}
-          className="tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
+          className="auth-google tactile-btn w-full rounded-[16px] border-2 border-b-4 border-border-subtle bg-white py-3.5 text-[14px] font-extrabold text-on-surface flex items-center justify-center gap-2.5 min-h-[52px] disabled:opacity-60"
         >
           {authLoading ? <LoaderCircle className="w-5 h-5 animate-spin" aria-hidden="true" /> : <><GoogleGlyph /><span>{t.continueWithGoogle}</span></>}
         </button>
         </>)}
       </div>
 
-      <p className="pt-3 text-center text-[13px] font-semibold text-on-surface-muted">
+      <p className="auth-footer pt-3 text-center text-[13px] font-semibold text-on-surface-muted">
         {t.continueAsGuestFooter}
       </p>
     </div>
