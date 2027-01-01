@@ -128,8 +128,8 @@ export default function App() {
   // Render immediately; screen transitions are handled by the useLifeOS state and hash routing
 
   return (
-    <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-slate-950 flex w-full">
-      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-slate-900 md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
+    <div className="min-h-[100dvh] bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full">
+      <div className="relative w-full min-h-[100dvh] bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
         {/* XP / Feedback Toast */}
         {app.toast && (
           <div
