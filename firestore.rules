@@ -216,8 +216,8 @@ service cloud.firestore {
 
     function isValidUser(data) {
       return hasOnlyAllowedFields([
-          'displayName', 'username', 'birthday', 'onboardingCompleted',
-          'email', 'currency', 'language', 'timeFormat',
+          'displayName', 'username', 'birthday', 'onboardingCompleted', 'tutorialCompleted',
+          'photoURL', 'streakFreezes', 'email', 'currency', 'language', 'timeFormat',
           'dailyReminderTime', 'pushNotifications', 'streakFreezeAlerts',
           'soundHaptics', 'theme', 'xp', 'dailyXp', 'streak', 'bestStreak', 'monthlyBudget',
           'weeklyXp', 'updatedAt', 'createdAt', 'migratedFromGuest',
@@ -227,6 +227,9 @@ service cloud.firestore {
         (!('username' in data) || (data.username is string && data.username.size() <= 50)) &&
         (!('birthday' in data) || (data.birthday is string && data.birthday.size() <= 20 && (data.birthday.size() == 0 || isValidDateString(data.birthday)))) &&
         (!('onboardingCompleted' in data) || data.onboardingCompleted is bool) &&
+        (!('tutorialCompleted' in data) || data.tutorialCompleted is bool) &&
+        (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 2048)) &&
+        (!('streakFreezes' in data) || isValidStreak(data.streakFreezes)) &&
         (!('email' in data) || (data.email is string && data.email.size() <= 200 && (data.email.size() == 0 || isValidEmail(data.email)))) &&
         (!('currency' in data) || (data.currency is string && data.currency in ['MAD', 'EUR', 'USD'])) &&
         (!('language' in data) || (data.language is string && data.language in ['en', 'fr', 'ar'])) &&
