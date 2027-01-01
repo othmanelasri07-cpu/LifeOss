@@ -29,7 +29,7 @@ interface SocialScreenProps {
 }
 
 export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated, onShowToast, t }: SocialScreenProps) {
-  const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
+  const initialUsername = /^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : '';
   const [handle, setHandle] = useState(initialUsername);
   const [search, setSearch] = useState('');
   const [results, setResults] = useState<SocialProfile[]>([]);
@@ -45,7 +45,7 @@ export function SocialScreen({ user, onNavigate, username, xp, onUsernameUpdated
   const friendsTabRef = useRef<HTMLButtonElement | null>(null);
   const requestsTabRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) && normalizeUsername(username) !== normalizeUsername(user?.displayName || '') && !['guest', 'user'].includes(normalizeUsername(username)) ? username : ''), [username, user?.displayName]);
+  useEffect(() => setHandle(/^[a-z0-9_]{3,20}$/i.test(username) && !['guest', 'user'].includes(normalizeUsername(username)) ? username : ''), [username, user?.displayName]);
 
   const refresh = useCallback(async (showLoading = false) => {
     if (!user) { setLoading(false); return; }
