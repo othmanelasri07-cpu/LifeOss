@@ -11,6 +11,30 @@ const testServer = spawn('npm', ['run', 'dev', '--', '--host', '127.0.0.1', '--p
   shell: process.platform === 'win32',
 });
 
+async function captureComparison(context, name, designPath, appHash, openQuickAdd = false) {
+  const comparison = await context.newPage();
+  await comparison.setViewportSize({ width: 820, height: 900 });
+  await comparison.setContent(`<!doctype html>
+    <html><head><style>
+      *{box-sizing:border-box}body{margin:0;padding:8px;background:#eef0ee;font:700 12px Arial,sans-serif}
+      main{display:grid;grid-template-columns:390px 390px;gap:12px;width:792px}
+      section{min-width:0}h2{height:24px;margin:0 0 4px;color:#334155;font-size:11px;letter-spacing:.08em}
+      iframe{display:block;width:390px;height:844px;border:1px solid #cbd5e1;border-radius:12px;background:white}
+    </style></head><body><main>
+      <section><h2>STITCH REFERENCE · ${name.toUpperCase()}</h2><iframe class="design" src="http://127.0.0.1:5174/${designPath}"></iframe></section>
+      <section><h2>LIFEOS APP · ${name.toUpperCase()}</h2><iframe class="app" src="http://127.0.0.1:4173/#${appHash}"></iframe></section>
+    </main></body></html>`);
+  await comparison.frameLocator('iframe.design').locator('body').waitFor({ timeout: 20000 });
+  await comparison.frameLocator('iframe.app').locator('#root > *').first().waitFor({ timeout: 20000 });
+  if (openQuickAdd) {
+    await comparison.frameLocator('iframe.app').getByRole('button', { name: 'Quick Add' }).click();
+    await comparison.frameLocator('iframe.app').getByRole('dialog').waitFor({ timeout: 10000 });
+  }
+  await comparison.waitForTimeout(1200);
+  await comparison.screenshot({ path: `artifacts/compare-${name}.png`, fullPage: true });
+  await comparison.close();
+}
+
 async function waitForServer(url, timeoutMs = 30000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
@@ -49,6 +73,7 @@ async function waitForServer(url, timeoutMs = 30000) {
 
     // Verify the signed-out visitor is actually shown the auth screen.
     await page.getByRole('heading', { name: /welcome back/i }).waitFor({ timeout: 10000 });
+    await captureComparison(page.context(), 'auth', 'stitch/sign_in_sign_up_1/code.html', 'today');
 
     // Forgot-password with an empty email must explain the required email format.
     await page.getByRole('button', { name: /forgot password/i }).click();
@@ -160,6 +185,11 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => { window.location.hash = 'today'; });
       await page.getByRole('heading', { name: /good morning!/i }).waitFor({ timeout: 10000 });
+      await captureComparison(page.context(), 'today', 'stitch/today_dashboard_1/code.html', 'today');
+      await captureComparison(page.context(), 'finance', 'stitch/finance_1/code.html', 'finance');
+      await captureComparison(page.context(), 'plans', 'stitch/plans_reminders_1/code.html', 'plans');
+      await captureComparison(page.context(), 'habits', 'stitch/habits_1/code.html', 'habits');
+      await captureComparison(page.context(), 'quick-add', 'stitch/quick_add_modal_1/code.html', 'today', true);
     }
 
     // Mobile Quick Add remains a bottom sheet, reachable, and does not overflow horizontally.
