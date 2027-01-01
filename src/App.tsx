@@ -192,6 +192,7 @@ export default function App() {
               lang={app.lang}
               onChangeCurrency={(currency) => app.updateSettings({ currency })}
               onOpenAddTransaction={() => openQuickAdd('transaction')}
+              onOpenAddGoal={() => openQuickAdd('goal')}
               onTopUpGoal={app.topUpGoal}
               onDeleteTransaction={app.deleteTransaction}
             />
@@ -342,6 +343,7 @@ export default function App() {
             onAddTransaction={app.addTransaction}
             onAddTask={app.addTask}
             onAddHabit={app.addHabit}
+            onAddGoal={app.addGoal}
           />
         </Suspense>
 
