@@ -224,6 +224,7 @@ export function SettingsScreen({
             {t.notificationsHabitsSection}
           </h2>
           <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
+            {/* Remote push remains informational on Spark; the in-app notification center stays available. */}
             <div className="p-3.5">
               <p className="text-[13px] font-extrabold text-on-surface">{t.pushNotifications}</p>
               <p className="mt-1 text-[11px] font-semibold text-on-surface-muted">
