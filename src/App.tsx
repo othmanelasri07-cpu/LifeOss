@@ -341,6 +341,7 @@ export default function App() {
               isFirebaseConfigured={app.isFirebaseConfigured}
               authLoading={app.authLoading}
               authError={app.authError}
+              authErrorCode={app.authErrorCode}
               canGoBack={hasSession}
               onClearError={() => app.setAuthError(null)}
               onBack={() => navigate(prevScreen)}

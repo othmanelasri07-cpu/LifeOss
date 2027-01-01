@@ -163,6 +163,7 @@ export function useLifeOS() {
   const [profileReady, setProfileReady] = useState<boolean>(false);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authErrorCode, setAuthErrorCode] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const guestSessionRef = useRef(loadGuestSession());
   const cloudSyncEnabledRef = useRef(false);
@@ -847,7 +848,25 @@ export function useLifeOS() {
       return true;
     } catch (error) {
       const code = (error as { code?: string })?.code || '';
-      setAuthError(code === 'auth/network-request-failed' ? t.authNetworkError : t.authErrorGeneric);
+      // Closing the sign-in window is not a failure: say nothing, leave the form as it was.
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request' || code === 'auth/user-cancelled') {
+        setAuthErrorCode(null);
+        setAuthError(null);
+        return false;
+      }
+      // The same code also fires when a popup is closed mid-request, so only blame the
+      // network when the device is actually offline.
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      setAuthErrorCode(code || null);
+      setAuthError(
+        code === 'auth/popup-blocked'
+          ? t.authPopupBlocked
+          : code === 'auth/network-request-failed' && offline
+            ? t.authNetworkError
+            : code === 'auth/network-request-failed'
+              ? t.authSignInIncomplete
+              : t.authErrorGeneric,
+      );
       return false;
     } finally {
       setAuthLoading(false);
@@ -871,6 +890,7 @@ export function useLifeOS() {
           : code === 'auth/network-request-failed'
             ? t.authNetworkError
             : t.authErrorGeneric;
+      setAuthErrorCode(code || null);
       setAuthError(message);
       return false;
     } finally {
@@ -930,6 +950,7 @@ export function useLifeOS() {
             : code === 'auth/network-request-failed'
               ? t.authNetworkError
               : t.authErrorGeneric;
+      setAuthErrorCode(code || null);
       setAuthError(message);
       return false;
     } finally {
@@ -951,6 +972,7 @@ export function useLifeOS() {
         : code === 'auth/network-request-failed'
           ? t.authNetworkError
           : t.authErrorGeneric;
+      setAuthErrorCode(code || null);
       setAuthError(message);
       return false;
     }
@@ -1075,6 +1097,7 @@ export function useLifeOS() {
     lang,
     authLoading,
     authError,
+    authErrorCode,
     setAuthError,
     syncError,
     permissions,

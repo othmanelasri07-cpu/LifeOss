@@ -301,7 +301,8 @@
   tagWork: string; tasksCompletedSuffix: string; timeFormatLabel: string;
   totalXp: string; upToDate: string; upToDateToast: string; versionLatest: string;
   updateAvailable: string; updateAvailableBody: string; updateChecking: string; updateCheckFailed: string;
-  updateCheckNoBuild: string; updateCheckOffline: string; updateCheckFailedReason: (reason: string) => string;
+  updateCheckNoBuild: string;
+  pwWeak: string; pwMedium: string; pwStrong: string; pwRuleLength: string; pwRuleUpper: string; pwRuleNumber: string; pwRuleSymbol: string; pwNeeds: string; authSignInIncomplete: string; authPopupBlocked: string; updateCheckOffline: string; updateCheckFailedReason: (reason: string) => string;
   blocked: string; noBlocked: string; unblock: string; socialLoadError: string;
   appSettingsSection: string; socialSettingsSection: string; socialSettingsLockedTitle: string; socialSettingsLockedBody: string;
   weeklyXpMomentum: string; welcomeBack: string;
@@ -695,6 +696,10 @@ export const TRANSLATIONS: Translations = {
   updateAvailableBody: 'A newer build is live. Check to load it.',
   updateChecking: 'Checking for updates…',
   updateCheckNoBuild: 'the page did not name its build',
+  pwWeak: 'Faible', pwMedium: 'Moyen', pwStrong: 'Fort',
+  pwRuleLength: '8 caractères ou plus', pwRuleUpper: 'une majuscule', pwRuleNumber: 'un chiffre', pwRuleSymbol: 'un symbole',
+  pwNeeds: 'Ajoutez : ',
+  authSignInIncomplete: 'La connexion n’a pas abouti. Réessayez.', authPopupBlocked: 'La fenêtre de connexion a été bloquée. Autorisez les pop-ups puis réessayez.',
   updateCheckOffline: 'the request failed',
   updateCheckFailedReason: (reason) => `Could not check for updates (${reason}).`,
   updateCheckFailed: 'Could not check for updates.',

@@ -10,6 +10,7 @@ interface AuthScreenProps {
   isFirebaseConfigured: boolean;
   authLoading: boolean;
   authError: string | null;
+  authErrorCode?: string | null;
   canGoBack?: boolean;
   onClearError: () => void;
   onBack: () => void;
@@ -26,6 +27,7 @@ export function AuthScreen({
   isFirebaseConfigured,
   authLoading,
   authError,
+  authErrorCode = null,
   canGoBack = false,
   onClearError,
   onBack,
@@ -56,23 +58,46 @@ export function AuthScreen({
   const [localAuthMessage, setLocalAuthMessage] = useState<string | null>(null);
   const [localAuthIsSuccess, setLocalAuthIsSuccess] = useState(false);
 
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  // What the password still needs, so the field tells him instead of just refusing.
+  const pwRules = [
+    { ok: password.length >= 8, label: t.pwRuleLength },
+    { ok: /[A-Z]/.test(password), label: t.pwRuleUpper },
+    { ok: /[0-9]/.test(password), label: t.pwRuleNumber },
+    { ok: /[^A-Za-z0-9]/.test(password), label: t.pwRuleSymbol },
+  ];
+  const pwScore = pwRules.filter((rule) => rule.ok).length;
+  const pwStrength = pwScore >= 4 ? t.pwStrong : pwScore >= 3 ? t.pwMedium : t.pwWeak;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalAuthMessage(null);
     setLocalAuthIsSuccess(false);
+    setNameError(null);
+    setEmailError(null);
+    setPasswordError(null);
     onClearError();
     const normalizedEmail = email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (mode === 'signup' && !fullName.trim()) {
-      setLocalAuthMessage(t.authNameRequired);
+      setNameError(t.authNameRequired);
       return;
     }
     if (!emailRegex.test(normalizedEmail)) {
-      setLocalAuthMessage(t.authInvalidEmail);
+      setEmailError(t.authInvalidEmail);
       return;
     }
-    if (password.length < 6) {
-      setLocalAuthMessage(t.authPasswordTooShort);
+    if (mode === 'signup') {
+      const missing = pwRules.filter((rule) => !rule.ok);
+      if (missing.length > 0) {
+        setPasswordError(t.pwNeeds + missing.map((rule) => rule.label).join(', '));
+        return;
+      }
+    } else if (password.length < 6) {
+      setPasswordError(t.authPasswordTooShort);
       return;
     }
     const ok =
@@ -188,7 +213,7 @@ export function AuthScreen({
           </div>
         )}
 
-        {(localAuthMessage || authError) && (
+        {(localAuthMessage || (authError && authErrorCode !== 'auth/email-already-in-use')) && (
           <div
             role={localAuthIsSuccess ? 'status' : 'alert'}
             aria-live="polite"
@@ -215,6 +240,7 @@ export function AuthScreen({
                 placeholder={t.fullNamePlaceholder}
                 className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
               />
+              {nameError && <span className="block text-[11px] font-bold text-cardinal-red-text">{nameError}</span>}
             </label>
           )}
 
@@ -228,6 +254,10 @@ export function AuthScreen({
               placeholder={t.emailPlaceholder}
               className="w-full rounded-[16px] border-2 border-border-subtle bg-surface-subtle dark:bg-[#1B2B32] text-on-surface px-4 py-3 text-[15px] font-semibold outline-none focus:border-feather-green focus:bg-white dark:focus:bg-[#1B2B32] min-h-[48px]"
             />
+            {emailError && <span className="block text-[11px] font-bold text-cardinal-red-text">{emailError}</span>}
+            {!emailError && authErrorCode === 'auth/email-already-in-use' && (
+              <span className="block text-[11px] font-bold text-cardinal-red-text">{t.authEmailInUse}</span>
+            )}
           </label>
 
           <div className="space-y-1">
@@ -265,6 +295,22 @@ export function AuthScreen({
             </div>
           </div>
 
+          {mode === 'signup' && password.length > 0 && (
+            <div className="space-y-1.5 pt-0.5">
+              <div className="flex items-center gap-1.5">
+                {[0, 1, 2, 3].map((index) => (
+                  <span key={index} className={`h-1.5 flex-1 rounded-full ${index < pwScore ? (pwScore >= 4 ? 'bg-feather-green' : pwScore >= 3 ? 'bg-bee-gold' : 'bg-cardinal-red') : 'bg-border-subtle'}`} />
+                ))}
+                <span className={`shrink-0 text-[11px] font-extrabold ${pwScore >= 4 ? 'text-feather-green-text' : pwScore >= 3 ? 'text-bee-gold-text' : 'text-cardinal-red-text'}`}>{pwStrength}</span>
+              </div>
+              <p className="text-start text-[11px] font-semibold text-on-surface-muted">
+                {pwRules.filter((rule) => !rule.ok).length > 0
+                  ? t.pwNeeds + pwRules.filter((rule) => !rule.ok).map((rule) => rule.label).join(', ')
+                  : t.pwStrong}
+              </p>
+            </div>
+          )}
+          {passwordError && <p className="text-start text-[11px] font-bold text-cardinal-red-text">{passwordError}</p>}
           <button
             type="submit"
             disabled={authLoading}
