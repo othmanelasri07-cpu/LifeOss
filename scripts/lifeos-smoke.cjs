@@ -82,7 +82,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await desktopSidebar.waitFor({ state: 'visible', timeout: 5000 });
       await page.evaluate(() => document.documentElement.classList.add('dark'));
       const sidebarDarkBackground = await desktopSidebar.evaluate((element) => getComputedStyle(element).backgroundColor);
-      if (sidebarDarkBackground !== 'rgb(15, 23, 42)') {
+      if (sidebarDarkBackground !== 'rgb(15, 25, 30)') {
         throw new Error('Desktop sidebar did not adopt the dark app-shell surface: ' + sidebarDarkBackground);
       }
       await page.evaluate(() => document.documentElement.classList.remove('dark'));
@@ -133,7 +133,7 @@ async function waitForServer(url, timeoutMs = 30000) {
       await page.getByRole('button', { name: /^dark$/i }).click();
       await page.waitForFunction(() => document.documentElement.classList.contains('dark'));
       const darkTextColor = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--life-on-surface').trim());
-      if (darkTextColor !== '#f1f5f9') throw new Error('Dark theme text token did not switch to a readable color.');
+      if (darkTextColor !== '#f5f8f9') throw new Error('Dark theme text token did not switch to a readable color.');
       await page.getByRole('button', { name: /^light$/i }).click();
       await page.waitForFunction(() => !document.documentElement.classList.contains('dark'));
     }
