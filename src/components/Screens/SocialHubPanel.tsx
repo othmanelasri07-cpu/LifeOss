@@ -5,7 +5,6 @@ import type { AuthUserInfo } from '../../types';
 import type { FriendRequest, SocialProfile } from '../../lib/social';
 import { db } from '../../lib/firebase';
 
-type HubTab = 'activity' | 'notifications' | 'challenges' | 'leaderboard' | 'profile' | 'privacy';
 type Challenge = { id: string; title: string; description: string; target: number; unit: string; createdBy: string; createdByName: string; members: string[]; progress: Record<string, number>; createdAt?: unknown; endDate: string };
 type BlockedUser = { id: string; blockedUid: string; username: string; displayName: string };
 type ChallengeComment = { id: string; authorUid: string; authorName: string; body: string; createdAt?: unknown };
