@@ -336,6 +336,7 @@ service cloud.firestore {
     // Public social identity: only these explicitly public fields are readable by signed-in users.
     match /publicProfiles/{uid} {
       allow read: if isAuthenticated() && (
+        resource == null ||
         uid == request.auth.uid ||
         !('visibility' in resource.data) ||
         resource.data.visibility == 'public' ||
