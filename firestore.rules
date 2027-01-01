@@ -335,7 +335,18 @@ service cloud.firestore {
 
     // Public social identity: only these explicitly public fields are readable by signed-in users.
     match /publicProfiles/{uid} {
-      allow read: if isAuthenticated();
+      allow read: if isAuthenticated() && (
+        uid == request.auth.uid ||
+        !('visibility' in resource.data) ||
+        resource.data.visibility == 'public' ||
+        (
+          resource.data.visibility == 'friends' &&
+          (
+            exists(/databases/$(database)/documents/friendships/$(request.auth.uid + '_' + uid)) ||
+            exists(/databases/$(database)/documents/friendships/$(uid + '_' + request.auth.uid))
+          )
+        )
+      );
       allow create, update: if isOwner(uid)
         && request.resource.data.keys().hasAll(['uid', 'username', 'displayName', 'photoURL', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['uid', 'username', 'displayName', 'photoURL', 'updatedAt', 'visibility', 'allowRequests', 'xp'])
