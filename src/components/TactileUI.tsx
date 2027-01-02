@@ -23,13 +23,15 @@ import {
   Star,
   Target,
   User,
+  UserPlus,
   Utensils,
   Wallet,
   Droplets,
   Banknote,
 } from 'lucide-react';
-import type { GoalIcon, HabitColor, HabitIcon, Screen, TransactionCategory } from '../types';
+import type { GoalIcon, HabitColor, HabitIcon, Language, Screen, TransactionCategory } from '../types';
 import type { Translations } from '../i18n/translations';
+import { useAnimatedNumber } from '../hooks/useAnimatedNumber';
 
 export function BrandLogo({ size = 24 }: { size?: number }) {
   return (
@@ -38,7 +40,7 @@ export function BrandLogo({ size = 24 }: { size?: number }) {
       alt="LifeOS"
       width={size}
       height={size}
-      className="rounded-[7px] object-cover shrink-0 select-none"
+      className="rounded-[12px] object-cover shrink-0 select-none"
       draggable={false}
     />
   );
@@ -55,24 +57,25 @@ interface TopBarProps {
 }
 
 export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick, onProfileClick }: TopBarProps) {
+  const animatedXp = useAnimatedNumber(dailyXp);
   return (
-    <header className="sticky top-0 z-30 bg-white/72 dark:bg-slate-950/80 backdrop-blur-xl backdrop-blur-[120%] border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
+    <header className="lifeos-mobile-topbar sticky top-0 z-30 bg-white/65 dark:bg-[#131F24]/65 backdrop-blur-[20px] backdrop-saturate-150 border-b border-white/85 dark:border-slate-700/60 shadow-[0_4px_20px_rgba(15,23,42,0.06)] px-4 py-3 flex items-center gap-2 transition-colors duration-300 group">
       <button
         type="button"
         onClick={onBrandClick}
-        className="liquid-glass-interactive inline-flex items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
+        className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 ps-1.5 pe-3 py-1 rounded-full bg-feather-green-tint/50 border-2 border-feather-green/40 hover:border-feather-green text-feather-green-text hover:bg-feather-green-tint/80 active:bg-feather-green-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-feather-green focus-visible:ring-offset-2"
         aria-label="LifeOS"
       >
         <BrandLogo size={22} />
-        <span className="text-[14px] font-extrabold tracking-tight">{t.brand}</span>
+        <span className="hidden min-[360px]:inline whitespace-nowrap text-[14px] font-extrabold tracking-tight">{t.brand}</span>
       </button>
 
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
-          aria-label="Streak"
+          className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-fox-orange-tint/50 border-2 border-fox-orange/40 hover:border-fox-orange text-fox-orange-text hover:bg-fox-orange-tint/80 active:bg-fox-orange-tint/60 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fox-orange focus-visible:ring-offset-2"
+          aria-label={t.a11yStreak}
         >
           <Flame className="w-4 h-4 text-fox-orange fill-fox-orange" />
           <span>{streak}</span>
@@ -81,26 +84,28 @@ export function TopBar({ streak, dailyXp, isSynced, t, onBrandClick, onSyncClick
         <button
           type="button"
           onClick={onProfileClick}
-          className="liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 min-h-[36px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
-          aria-label="XP"
+          className="liquid-glass-interactive inline-flex shrink-0 whitespace-nowrap items-center gap-1 px-2.5 py-1 rounded-full bg-bee-gold-tint/50 border-2 border-bee-gold/40 hover:border-bee-gold text-bee-gold-text hover:bg-bee-gold-tint/80 active:bg-bee-gold-tint/60 dark:bg-slate-800 dark:border-yellow-700 dark:text-yellow-200 dark:hover:bg-slate-700 min-h-[44px] transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bee-gold focus-visible:ring-offset-2"
+          aria-label={t.a11yXp}
         >
           <Star className="w-4 h-4 text-bee-gold-edge fill-bee-gold" />
-          <span>
-            {dailyXp} {t.xpUnit}
+          <span className="whitespace-nowrap">
+            {Math.round(animatedXp)} {t.xpUnit}
           </span>
         </button>
 
         <button
           type="button"
           onClick={onSyncClick}
-          className={`liquid-glass-interactive inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 text-[12px] font-extrabold min-h-[36px] ${
+          aria-label={isSynced ? t.synced : t.sync}
+          className={`inline-flex shrink-0 liquid-glass-interactive items-center gap-1 px-1.5 py-1 rounded-full border-2 text-[10px] font-extrabold min-h-[44px] ${
             isSynced
               ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text hover:bg-feather-green-tint/80'
               : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text hover:bg-macaw-blue-tint/80'
           }`}
         >
           {isSynced ? <CloudCheck className="w-4 h-4 shrink-0" /> : <CloudUpload className="w-4 h-4 shrink-0" />}
-          <span className="hidden min-[380px]:inline">{isSynced ? t.synced : t.sync}</span>
+          <span className="hidden min-[360px]:inline whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
+          <span className="inline min-[360px]:hidden whitespace-nowrap">{isSynced ? t.synced : t.sync}</span>
         </button>
       </div>
     </header>
@@ -113,14 +118,18 @@ interface BottomNavProps {
   showOrb: boolean;
   onNavigate: (s: Screen) => void;
   onQuickAdd: () => void;
+  lang: Language;
+  swipeOffset?: number;
+  socialBadge?: boolean;
 }
 
-export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: BottomNavProps) {
+export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, swipeOffset = 0, socialBadge = false }: BottomNavProps) {
   const isRtl = lang === 'ar';
-  const items: { id: Screen; label: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
+  const items: { id: Screen; label: string; shortLabel: string; icon: ReactNode; activeClass: string; iconColor: string }[] = [
     {
       id: 'today',
       label: t.navToday,
+      shortLabel: lang === 'fr' ? 'Jour' : lang === 'ar' ? 'اليوم' : 'Today',
       icon: <Home className="w-5 h-5" />,
       activeClass: 'bg-feather-green-tint/90 text-feather-green-text',
       iconColor: 'text-feather-green',
@@ -128,6 +137,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'finance',
       label: t.navFinance,
+      shortLabel: lang === 'fr' ? 'Fin.' : lang === 'ar' ? 'مال' : 'Money',
       icon: <Wallet className="w-5 h-5" />,
       activeClass: 'bg-feather-green-tint/90 text-feather-green-text',
       iconColor: 'text-feather-green',
@@ -135,6 +145,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'plans',
       label: t.navPlans,
+      shortLabel: lang === 'fr' ? 'Plans' : lang === 'ar' ? 'مهام' : 'Plans',
       icon: <CalendarDays className="w-5 h-5" />,
       activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
       iconColor: 'text-macaw-blue',
@@ -142,19 +153,41 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
     {
       id: 'habits',
       label: t.navHabits,
+      shortLabel: lang === 'fr' ? 'Hab.' : lang === 'ar' ? 'عادات' : 'Habits',
       icon: <Flame className="w-5 h-5" />,
       activeClass: 'bg-beetle-purple-tint/90 text-beetle-purple-text',
       iconColor: 'text-beetle-purple',
+    },
+    {
+      id: 'social',
+      label: t.navFriends,
+      shortLabel: lang === 'fr' ? 'Amis' : lang === 'ar' ? 'أصدقاء' : 'Friends',
+      icon: <UserPlus className="w-5 h-5" />,
+      activeClass: 'bg-macaw-blue-tint/90 text-macaw-blue-text',
+      iconColor: 'text-macaw-blue',
     },
   ];
 
   return (
     <nav
-      aria-label="Primary navigation"
-      className="md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 pb-safe"
+      aria-label={t.a11yPrimaryNav}
+      className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 max-[359px]:gap-1 pb-safe"
       style={{ direction: isRtl ? 'rtl' : 'ltr' }}
     >
-      <div className="liquid-glass-bar flex-1 grid grid-cols-4 items-center p-1.5 rounded-full text-center">
+      <div className="liquid-glass-bar relative flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
+        {/* One pill that slides between tabs instead of a background per tab. */}
+        <span
+          aria-hidden="true"
+          className="lifeos-nav-pill pointer-events-none absolute top-1 bottom-1 rounded-full"
+          style={{
+            width: 'calc((100% - 8px) / 5)',
+            insetInlineStart: '4px',
+            transform: `translateX(calc(${(isRtl ? -1 : 1) * items.findIndex((i) => i.id === active) * 100}% + ${swipeOffset}px))`,
+            // While a swipe is in progress the pill tracks the finger with no easing.
+            transition: swipeOffset === 0 ? undefined : 'none',
+          }}
+        />
+
         {items.map((item) => {
           const isActive = active === item.id;
           return (
@@ -162,16 +195,20 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`liquid-glass-interactive flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-full min-h-[48px] ${
-                isActive ? `${item.activeClass} scale-[1.03]` : 'text-on-surface-muted dark:text-slate-400 hover:bg-surface-subtle/60'
+              className={`liquid-glass-interactive relative z-10 min-w-0 flex flex-col items-center justify-center gap-0.5 py-1.5 px-0 rounded-full min-h-[48px] transition-transform duration-150 ease-out active:scale-95 ${
+                isActive ? 'text-on-surface' : 'text-on-surface-muted dark:text-slate-400 hover:bg-surface-subtle/60'
               }`}
             >
-              <span className={isActive ? item.iconColor : 'text-on-surface-muted dark:text-slate-400'}>
+              <span className={`lifeos-nav-icon inline-flex transition-transform duration-200 ease-out ${isActive ? `${item.iconColor} -translate-y-0.5 scale-110` : 'text-on-surface-muted dark:text-slate-400'}`}>
                 {item.icon}
               </span>
-              <span className={`text-[11px] leading-none whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-bold'}`}>
+              {/* One name per tab at every width: no short/long swap. */}
+              <span className={`text-[9px] leading-[10px] max-[359px]:text-[8px] text-center max-w-full whitespace-nowrap px-0.5 ${isActive ? 'font-extrabold' : 'font-bold'}`}>
                 {item.label}
               </span>
+              {item.id === 'social' && socialBadge && (
+                <span aria-hidden="true" className="absolute end-2 top-1 h-2 w-2 rounded-full bg-feather-green ring-2 ring-white dark:ring-[#131F24]" />
+              )}
             </button>
           );
         })}
@@ -181,8 +218,8 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang }: 
         <button
           type="button"
           onClick={onQuickAdd}
-          aria-label="Quick Add"
-          className="liquid-glass-interactive w-14 h-14 rounded-full bg-feather-green/95 backdrop-blur-xl border-2 border-white/50 border-b-4 border-b-feather-green-edge text-white flex items-center justify-center shrink-0 shadow-[0_10px_24px_rgba(88,204,2,0.35),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:shadow-[0_10px_30px_rgba(88,204,2,0.45)] transition-shadow duration-200"
+          aria-label={t.a11yQuickAdd}
+          className="liquid-glass-interactive w-14 h-14 max-[359px]:w-12 max-[359px]:h-12 rounded-full bg-feather-green-fill/95 backdrop-blur-xl border-2 border-white/50 border-b-4 border-b-feather-green-edge text-white flex items-center justify-center shrink-0 shadow-[0_10px_24px_rgba(88,204,2,0.35),inset_0_2px_2px_rgba(255,255,255,0.5)] hover:shadow-[0_10px_30px_rgba(88,204,2,0.45)] transition-shadow duration-200"
         >
           <span className="text-[28px] font-extrabold leading-none">+</span>
         </button>
@@ -218,7 +255,7 @@ export function DesktopSidebar({
   ];
 
   return (
-    <aside className="hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white dark:bg-slate-900 border-e-2 border-border-subtle dark:border-slate-800 p-4 justify-between">
+    <aside className="lifeos-desktop-sidebar hidden md:flex md:flex-col md:w-64 lg:w-72 md:shrink-0 md:sticky md:top-0 md:h-dvh bg-white dark:bg-slate-900 border-e-2 border-border-subtle dark:border-slate-800 p-4 justify-between">
       <div className="space-y-5">
         {/* Brand */}
         <button
@@ -236,14 +273,14 @@ export function DesktopSidebar({
         <button
           type="button"
           onClick={onQuickAdd}
-          className="tactile-btn w-full rounded-[16px] bg-feather-green border-b-4 border-feather-green-edge py-3 px-4 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[48px]"
+          className="tactile-btn w-full rounded-[16px] bg-feather-green-fill border-b-4 border-feather-green-fill-edge py-3 px-4 text-[15px] font-extrabold text-white flex items-center justify-center gap-2 min-h-[48px]"
         >
           <Plus className="w-5 h-5 stroke-[3]" />
           <span>{t.qaExpense === 'Expense' ? 'Quick Add' : t.qaSaveTransaction}</span>
         </button>
 
         {/* Nav Links */}
-        <nav className="space-y-1.5" aria-label="Sidebar navigation">
+        <nav className="space-y-1.5" aria-label={t.a11ySidebarNav}>
           {navItems.map((item) => {
             const isActive = active === item.id;
             return (
@@ -269,7 +306,7 @@ export function DesktopSidebar({
       <button
         type="button"
         onClick={() => onNavigate(isSynced ? 'profile' : 'auth')}
-        className={`tactile-btn w-full rounded-[18px] border-2 border-b-[3px] p-3 flex items-center gap-3 text-start ${
+        className={`tactile-btn w-full rounded-[20px] border-2 border-b-[3px] p-3 flex items-center gap-3 text-start ${
           isSynced
             ? 'border-feather-green bg-feather-green-tint/50 text-feather-green-text'
             : 'border-macaw-blue bg-macaw-blue-tint/50 text-macaw-blue-text'

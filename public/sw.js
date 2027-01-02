@@ -1,4 +1,7 @@
-const CACHE_NAME = 'lifeos-shell-v1';
+// LifeOS service worker: offline shell caching only. Push messaging is intentionally
+// not registered because the free Firebase Spark plan does not deploy a sender backend.
+
+const CACHE_NAME = 'lifeos-shell-v3';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
@@ -25,6 +28,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+    for (const client of clients) {
+      if ('focus' in client) return client.focus();
+    }
+    return self.clients.openWindow('/');
+  }));
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -47,17 +60,14 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const fetchPromise = fetch(req)
-        .then((res) => {
-          if (res.ok) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const clone = res.clone();
+          void caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(async () => (await caches.match(req)) || Response.error())
   );
 });

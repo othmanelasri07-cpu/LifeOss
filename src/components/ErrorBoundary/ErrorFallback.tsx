@@ -1,23 +1,41 @@
-// Simple fallback component that displays the error
+import { useState } from 'react';
+
+// Deliberately independent of the translation system and application providers.
 export function ErrorFallback({ error }: { error: Error }) {
+  const [showDetails, setShowDetails] = useState(false);
   return (
-    <div className="min-h-[100dvh] bg-[#F2F4F2] dark:bg-slate-950 flex w-full items-center justify-center text-center p-8">
-      <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-lg max-w-md mx-auto">
-        <h2 className="text-2xl font-bold text-cardinal-red-text mb-4">Something went wrong</h2>
-        <p className="text-on-surface-muted mb-6">
-          An unexpected error occurred. Please try again or refresh the page.
+    <main
+      role="alert"
+      className="min-h-[100dvh] w-full bg-[#F2F4F2] dark:bg-slate-950 flex items-center justify-center p-6 text-center"
+    >
+      <section className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-800 p-6 shadow-lg">
+        <h1 className="mb-3 text-2xl font-bold text-red-700 dark:text-red-300">LifeOS needs to restart</h1>
+        <p className="mb-6 text-sm text-slate-700 dark:text-slate-200">
+          Something unexpected happened. Your saved data has not been intentionally changed.
         </p>
-        <details className="text-[12px]">
-          <summary>Error details</summary>
-          <pre className="text-[10px] overflow-x-auto whitespace-pre-wrap text-cardinal-red-text">{error.message}</pre>
-        </details>
-        <button
-          onClick={() => window.location.reload()}
-          className="tactile-btn rounded-full bg-feather-green border-b-4 border-feather-green-edge py-2 px-6 text-[14px] font-extrabold text-white mt-4"
-        >
-          Refresh Page
-        </button>
-      </div>
-    </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-full bg-emerald-600 px-6 py-3 font-bold text-white"
+          >
+            Reload LifeOS
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowDetails((visible) => !visible)}
+            className="rounded-full border border-slate-300 px-5 py-3 font-semibold text-slate-800 dark:text-slate-100"
+            aria-expanded={showDetails}
+          >
+            {showDetails ? 'Hide details' : 'Show details'}
+          </button>
+        </div>
+        {showDetails && (
+          <pre className="mt-5 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-slate-100 p-3 text-left text-xs text-slate-800 dark:bg-slate-900 dark:text-slate-200">
+            {error.message}
+          </pre>
+        )}
+      </section>
+    </main>
   );
 }

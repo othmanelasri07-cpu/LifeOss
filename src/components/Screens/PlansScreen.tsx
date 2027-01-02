@@ -28,7 +28,6 @@ interface PlansScreenProps {
 export function PlansScreen({
   state,
   t,
-  lang,
   onToggleTask,
   onAddQuickTask,
   onDeleteTask,
@@ -90,9 +89,9 @@ export function PlansScreen({
   };
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-4">
+    <div className="lifeos-plans-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-5">
       {/* Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="lifeos-plans-header flex items-center justify-between gap-2">
         <h1 className="text-[28px] leading-[34px] font-extrabold text-on-surface tracking-tight">
           {t.plansTitle}
         </h1>
@@ -124,12 +123,12 @@ export function PlansScreen({
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder={t.searchPlaceholder}
-          className="w-full rounded-[14px] border-2 border-macaw-blue bg-surface-subtle px-4 py-2.5 text-[14px] font-semibold outline-none"
+          className="w-full rounded-[16px] border-2 border-macaw-blue bg-surface-subtle px-4 py-2.5 text-[14px] font-semibold outline-none"
         />
       )}
 
       {/* 7-Day Horizontal Strip */}
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="lifeos-plans-week grid grid-cols-7 gap-1.5">
         {weekDates.map((iso, idx) => {
           const dayNum = Number(iso.slice(8, 10));
           const active = selectedDay === iso && filter === 'all';
@@ -146,11 +145,11 @@ export function PlansScreen({
               }}
               className={`tactile-btn flex flex-col items-center justify-center rounded-[16px] border-2 border-b-[3px] py-2 min-h-[68px] ${
                 active
-                  ? 'bg-macaw-blue border-macaw-blue-edge text-white'
+                  ? 'bg-macaw-blue-fill border-macaw-blue-fill-edge text-white'
                   : 'bg-white border-border-subtle text-on-surface'
               }`}
             >
-              <span className={`text-[11px] font-bold ${active ? 'text-white/90' : 'text-on-surface-muted'}`}>
+              <span className={`text-[11px] font-bold ${active ? 'text-white' : 'text-on-surface-muted'}`}>
                 {t.weekdaysShort[idx]}
               </span>
               <span className="text-[16px] font-extrabold tabular-nums mt-0.5">{dayNum}</span>
@@ -171,8 +170,8 @@ export function PlansScreen({
       </div>
 
       {/* Filter Chips Row — Polish #2: clean horizontal scroll + right padding + subtle fade edge */}
-      <div className="relative -mx-4">
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar ps-4 pe-10 py-0.5">
+      <div className="lifeos-plans-filters relative -mx-4">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-0.5">
           {filterChips.map((chip) => {
             const active = filter === chip.id;
             return (
@@ -182,7 +181,7 @@ export function PlansScreen({
                 onClick={() => setFilter(chip.id)}
                 className={`tactile-btn shrink-0 whitespace-nowrap rounded-full border-2 border-b-[3px] px-4 py-1.5 text-[13px] font-extrabold min-h-[38px] ${
                   active
-                    ? 'bg-macaw-blue border-macaw-blue-edge text-white'
+                    ? 'bg-macaw-blue-fill border-macaw-blue-fill-edge text-white'
                     : 'bg-white border-border-subtle text-on-surface'
                 }`}
               >
@@ -191,23 +190,15 @@ export function PlansScreen({
             );
           })}
         </div>
-        {/* Subtle fade edge so pills never look clipped */}
-        <div
-          className={`pointer-events-none absolute top-0 bottom-0 w-8 ${
-            lang === 'ar'
-              ? 'left-0 bg-gradient-to-r from-white to-transparent'
-              : 'right-0 bg-gradient-to-l from-white to-transparent'
-          }`}
-        />
       </div>
 
       {/* Grouped Task Sections */}
       {sections.length === 0 ? (
         <div className="tactile-card p-6 text-center text-[14px] font-semibold text-on-surface-muted">
-          {t.noTasksMatch}
+          {state.tasks.length === 0 ? t.noTasksYet : (filter !== 'all' || searchQuery.trim() ? t.noTasksMatch : t.noTasksForDay)}
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="lifeos-plans-sections space-y-4">
           {sections.map((section) => (
             <section key={section.key} className="space-y-2">
               <h2 className="text-[11px] font-extrabold tracking-wider text-on-surface-muted text-start px-1">
@@ -226,10 +217,12 @@ export function PlansScreen({
                       <button
                         type="button"
                         onClick={() => onToggleTask(task.id)}
+                        role="checkbox"
+                        aria-checked={task.completed}
                         aria-label={task.title}
-                        className={`w-7 h-7 rounded-[9px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
+                        className={`w-7 h-7 rounded-[12px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
                           task.completed
-                            ? 'bg-feather-green border-feather-green-edge text-white animate-pop-bounce'
+                            ? 'bg-feather-green-fill border-feather-green-fill-edge text-white animate-pop-bounce'
                             : 'bg-white border-border-subtle'
                         }`}
                       >
@@ -294,7 +287,7 @@ export function PlansScreen({
         <button
           type="submit"
           aria-label={t.save}
-          className="tactile-btn w-12 h-12 rounded-full bg-macaw-blue border-b-4 border-macaw-blue-edge text-white flex items-center justify-center shrink-0"
+          className="tactile-btn w-12 h-12 rounded-full bg-macaw-blue-fill border-b-4 border-macaw-blue-fill-edge text-white flex items-center justify-center shrink-0"
         >
           <ArrowUp className="w-5 h-5 stroke-[2.75]" />
         </button>

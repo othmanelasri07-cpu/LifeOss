@@ -7,9 +7,11 @@ import {
   Flame,
   Sprout,
   Wallet,
+  Users,
   X,
 } from 'lucide-react';
 import type { AppState, Language, QuickAddTab, Screen } from '../../types';
+import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 import type { Translations } from '../../i18n/translations';
 import {
   formatMoney,
@@ -56,19 +58,15 @@ export function TodayScreen({
   const currentMonth = getMonthKey(today);
   const { currency, timeFormat } = state.settings;
 
-  const hour = new Date().getHours();
   const displayName = state.profile.username || userName || '';
-  const greetingBase =
-    hour < 12 ? t.greetingMorning : hour < 18 ? t.greetingAfternoon : t.greetingEvening;
-  const greeting = displayName
-    ? `${greetingBase.replace(/[!！]$/, '')}, ${displayName}!`
-    : greetingBase;
+  const greeting = t.greetingMorning;
 
   const todayTasks = state.tasks.filter((task) => task.dueDate === today);
   const completedTodayCount = todayTasks.filter((task) => task.completed).length;
   const dueRemainingCount = todayTasks.filter((task) => !task.completed).length;
   const completionPct =
     todayTasks.length > 0 ? Math.round((completedTodayCount / todayTasks.length) * 100) : 0;
+  const animatedPct = useAnimatedNumber(completionPct);
 
   const monthExpenses = state.transactions
     .filter((tx) => tx.type === 'expense' && getMonthKey(tx.date) === currentMonth)
@@ -91,33 +89,33 @@ export function TodayScreen({
   const ArrowIcon = lang === 'ar' ? ArrowLeft : ArrowRight;
 
   return (
-    <div className="px-4 md:px-8 pt-5 pb-32 md:pb-10 space-y-5">
+    <div className="lifeos-today-screen px-4 md:px-8 pt-5 pb-[160px] md:pb-10 space-y-5">
       {/* Greeting */}
-      <div className="text-start">
+      <div className="lifeos-today-greeting text-start">
         <h1 className="text-[28px] leading-[34px] font-extrabold tracking-tight text-on-surface">
           {greeting}
         </h1>
         <p className="text-[14px] font-semibold text-on-surface-muted mt-0.5">
-          {formatReadableDate(today, lang, true)} • {isSignedIn ? (userName || t.signedInAs) : t.guestMode}
+          {formatReadableDate(today, lang, true)} • {isSignedIn ? (displayName || t.signedInAs) : t.guestModeLabel}
         </p>
       </div>
 
       {/* Dismissable Guest Sync Banner */}
       {!isSignedIn && !state.stats.guestBannerDismissed && (
-        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint p-3.5 flex items-center gap-3">
+        <div className="relative rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint dark:bg-slate-800 dark:border-slate-700 p-3.5 flex items-center gap-3">
           <button
             type="button"
             onClick={() => onNavigate('auth')}
             className="flex items-center gap-3 flex-1 text-start min-w-0"
           >
-            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue bg-white flex items-center justify-center text-macaw-blue shrink-0">
+            <div className="w-10 h-10 rounded-full border-2 border-macaw-blue dark:border-slate-600 bg-white dark:bg-slate-700 flex items-center justify-center text-macaw-blue shrink-0">
               <CloudUpload className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[14px] font-extrabold text-macaw-blue-text truncate">
+              <p className="text-[14px] font-extrabold text-macaw-blue-text whitespace-normal break-words">
                 {t.syncWithGoogle}
               </p>
-              <p className="text-[12px] font-semibold text-on-surface-muted truncate">
+              <p className="text-[12px] font-semibold text-on-surface-muted whitespace-normal break-words">
                 {t.syncBannerSub}
               </p>
             </div>
@@ -126,7 +124,7 @@ export function TodayScreen({
             type="button"
             onClick={onDismissGuestBanner}
             aria-label={t.close}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 shrink-0"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-on-surface-muted hover:bg-white/60 dark:hover:bg-slate-700 shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -136,13 +134,13 @@ export function TodayScreen({
       {/* Top Row: Progress Ring + KPIs (2-col on Desktop) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
         {/* Daily Progress Ring Card */}
-        <div className="tactile-card p-4 flex items-center gap-4">
-          <ProgressRing percent={completionPct} size={76} />
+        <div className="lifeos-today-progress tactile-card p-4 flex items-center gap-4">
+          <ProgressRing percent={animatedPct} size={76} />
           <div className="flex-1 min-w-0 text-start">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="text-[18px] leading-[22px] font-extrabold text-on-surface tabular-nums">
-                  {completionPct}% {t.ofTodayDone}
+                  {Math.round(animatedPct)}% {t.ofTodayDone}
                 </h2>
                 <p className="text-[13px] font-semibold text-on-surface-muted mt-0.5 tabular-nums">
                   {completedTodayCount}/{todayTasks.length} {t.tasksCompletedSuffix} • +{completedTodayCount * 15} {t.xpUnit}
@@ -161,50 +159,70 @@ export function TodayScreen({
           </div>
         </div>
 
-        {/* 3 KPI Tiles */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <button
-            type="button"
-            onClick={() => onNavigate('finance')}
-            className="tactile-btn text-start rounded-[20px] border-2 border-b-[4px] border-feather-green bg-feather-green-tint/45 p-3 min-h-[104px] flex flex-col justify-between"
-          >
-            <Wallet className="w-5 h-5 text-feather-green" />
-            <div>
-              <p className="text-[11px] font-bold text-feather-green-text leading-tight">{t.budgetLeft}</p>
-              <p className="text-[16px] font-extrabold text-on-surface tabular-nums leading-tight mt-0.5">
-                {formatPlainNumber(budgetLeft, currency)}
-              </p>
-              <p className="text-[11px] font-extrabold text-on-surface-muted">{currency}</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('plans')}
-            className="tactile-btn text-start rounded-[20px] border-2 border-b-[4px] border-macaw-blue bg-macaw-blue-tint/45 p-3 min-h-[104px] flex flex-col justify-between"
-          >
-            <CalendarCheck className="w-5 h-5 text-macaw-blue" />
-            <div>
-              <p className="text-[11px] font-bold text-macaw-blue-text leading-tight">{t.dueToday}</p>
-              <p className="text-[16px] font-extrabold text-on-surface tabular-nums leading-tight mt-0.5">
-                {t.tasksCount(dueRemainingCount)}
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('habits')}
-            className="tactile-btn text-start rounded-[20px] border-2 border-b-[4px] border-fox-orange bg-fox-orange-tint/45 p-3 min-h-[104px] flex flex-col justify-between"
-          >
-            <Flame className="w-5 h-5 text-fox-orange fill-fox-orange" />
-            <div>
-              <p className="text-[11px] font-bold text-fox-orange-text leading-tight">{t.streak}</p>
-              <p className="text-[16px] font-extrabold text-on-surface tabular-nums leading-tight mt-0.5">
-                {t.streakDays(state.stats.streak)}
-              </p>
-            </div>
-          </button>
+        {/* 3 KPI Tiles - one component, one rhythm, value is the loudest thing */}
+        <div className="lifeos-today-kpis grid grid-cols-3 gap-2.5">
+          {[
+            {
+              id: 'finance' as Screen,
+              label: t.budgetLeft,
+              value: formatPlainNumber(budgetLeft, currency),
+              unit: currency,
+              icon: <Wallet className="w-4 h-4" />,
+              accent: 'var(--life-feather-green, #58cc02)',
+              accentText: 'text-feather-green-text',
+              accentBg: 'bg-feather-green-tint',
+              accentBorder: 'border-feather-green',
+              accentIcon: 'text-feather-green',
+            },
+            {
+              id: 'plans' as Screen,
+              label: t.dueToday,
+              value: t.tasksCount(dueRemainingCount),
+              unit: '',
+              icon: <CalendarCheck className="w-4 h-4" />,
+              accent: 'var(--life-macaw-blue, #1cb0f6)',
+              accentText: 'text-macaw-blue-text',
+              accentBg: 'bg-macaw-blue-tint',
+              accentBorder: 'border-macaw-blue',
+              accentIcon: 'text-macaw-blue',
+            },
+            {
+              id: 'habits' as Screen,
+              label: t.streak,
+              value: state.stats.streak > 0 ? t.streakDays(state.stats.streak) : 'No streak yet',
+              unit: '',
+              icon: <Flame className="w-4 h-4" />,
+              accent: 'var(--life-fox-orange, #ff9600)',
+              accentText: 'text-fox-orange-text',
+              accentBg: 'bg-fox-orange-tint',
+              accentBorder: 'border-fox-orange',
+              accentIcon: 'text-fox-orange fill-fox-orange',
+            },
+          ].map((tile) => (
+            <button
+              key={tile.id}
+              type="button"
+              onClick={() => onNavigate(tile.id)}
+              style={{
+                backgroundColor: `color-mix(in srgb, ${tile.accent} 5%, var(--life-surface, #ffffff))`,
+              }}
+              className={`lifeos-kpi-tile tactile-btn text-start rounded-[var(--life-radius-card)] border-2 border-b-[4px] ${tile.accentBorder} p-3 h-[116px] flex flex-col items-start overflow-hidden`}
+            >
+              <span className={`w-7 h-7 shrink-0 rounded-full ${tile.accentBg} ${tile.accentIcon} flex items-center justify-center`}>
+                {tile.icon}
+              </span>
+              <span className={`mt-1.5 h-[10px] text-[10px] font-bold uppercase tracking-wide leading-none ${tile.accentText}`}>
+                {tile.label}
+              </span>
+              {/* Fixed value row so all three values share a baseline. */}
+              <span className="mt-auto w-full h-[36px] flex items-end">
+                <span className="w-full text-[15px] leading-[18px] font-extrabold text-on-surface tabular-nums line-clamp-2">
+                  {tile.value}
+                  {tile.unit ? <span className="ms-1 text-[10px] font-bold text-on-surface-muted">{tile.unit}</span> : null}
+                </span>
+              </span>
+            </button>
+          ))}
         </div>
       </div>
 
@@ -212,7 +230,7 @@ export function TodayScreen({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
 
       {/* Up Next Reminders */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-reminders space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.upNextReminders}</h2>
           <button
@@ -226,12 +244,13 @@ export function TodayScreen({
         </div>
 
         {upcomingTasks.length === 0 ? (
-          <div className="tactile-card p-5 text-center">
-            <p className="text-[14px] font-bold text-on-surface-muted">{t.noRemindersToday}</p>
+          <div className="tactile-card flex flex-col items-center gap-3 p-5 text-center" aria-live="polite">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-macaw-blue-tint text-macaw-blue-text"><CalendarCheck className="h-6 w-6" aria-hidden="true" /></span>
+            <p className="text-[15px] font-bold text-on-surface-muted">{t.noRemindersFound}</p>
             <button
               type="button"
               onClick={() => onOpenQuickAdd('task')}
-              className="mt-2 text-[13px] font-extrabold text-macaw-blue-text"
+              className="tactile-btn mt-1 flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[16px] border-b-4 border-macaw-blue-fill-edge bg-macaw-blue-fill px-4 text-[15px] font-extrabold text-white"
             >
               + {t.qaTaskTab}
             </button>
@@ -270,9 +289,9 @@ export function TodayScreen({
                   }`}
                 >
                   <div
-                    className={`w-7 h-7 rounded-[9px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
+                    className={`w-7 h-7 rounded-[12px] border-2 flex items-center justify-center shrink-0 transition-all duration-150 ${
                       task.completed
-                        ? 'bg-feather-green border-feather-green-edge text-white animate-pop-bounce'
+                        ? 'bg-feather-green-fill border-feather-green-fill-edge text-white animate-pop-bounce'
                         : 'bg-white border-border-subtle'
                     }`}
                   >
@@ -309,13 +328,13 @@ export function TodayScreen({
       {/* Right column wrapper on Desktop for Quick Habits + Recent Spending */}
       <div className="space-y-5">
       {/* Quick Habit Check-in */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-habits space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.quickHabitCheckIn}</h2>
           <button
             type="button"
             onClick={() => onNavigate('habits')}
-            className="flex items-center gap-1 text-[13px] font-extrabold text-feather-green-text"
+            className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 px-2 text-[13px] font-extrabold text-feather-green-text"
           >
             <span>{t.allHabitsLink}</span>
             <ArrowIcon className="w-3.5 h-3.5" />
@@ -323,11 +342,13 @@ export function TodayScreen({
         </div>
 
         {quickHabits.length === 0 ? (
-          <div className="tactile-card p-4 text-center">
+          <div className="tactile-card flex flex-col items-center gap-3 p-5 text-center">
+            <span className="flex h-12 w-12 items-center justify-center rounded-[16px] bg-beetle-purple-tint text-beetle-purple-text"><Flame className="h-6 w-6" aria-hidden="true" /></span>
+            <p className="text-[15px] font-bold text-on-surface-muted">{t.noHabits}</p>
             <button
               type="button"
               onClick={() => onOpenQuickAdd('habit')}
-              className="text-[13px] font-extrabold text-beetle-purple-text"
+              className="tactile-btn flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[16px] border-b-4 border-beetle-purple-fill-edge bg-beetle-purple-fill px-4 text-[15px] font-extrabold text-white"
             >
               {t.createNewHabit}
             </button>
@@ -350,7 +371,7 @@ export function TodayScreen({
                 >
                   <div
                     className={`w-11 h-11 rounded-full flex items-center justify-center ${
-                      done ? 'bg-feather-green text-white animate-pop-bounce' : `${cs.tint} ${cs.text}`
+                      done ? 'bg-feather-green-fill text-white animate-pop-bounce' : `${cs.tint} ${cs.text}`
                     }`}
                   >
                     <HabitIconView icon={habit.icon} className="w-5 h-5" />
@@ -360,7 +381,7 @@ export function TodayScreen({
                   </span>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${
-                      done ? 'bg-feather-green text-white' : 'bg-surface-subtle text-on-surface-muted'
+                      done ? 'bg-feather-green-fill text-white' : 'bg-surface-subtle text-on-surface-muted'
                     }`}
                   >
                     {done ? t.done : t.tap}
@@ -373,7 +394,7 @@ export function TodayScreen({
       </section>
 
       {/* Recent Spending */}
-      <section className="space-y-2.5">
+      <section className="lifeos-today-spending space-y-2.5">
         <div className="flex items-center justify-between">
           <h2 className="text-[18px] font-extrabold text-on-surface">{t.recentSpending}</h2>
           <button
@@ -388,7 +409,7 @@ export function TodayScreen({
 
         <div className="tactile-card divide-y-2 divide-border-subtle overflow-hidden">
           {recentTxs.length === 0 ? (
-            <p className="p-4 text-[14px] font-semibold text-on-surface-muted text-center">
+            <p className="px-4 py-6 text-[15px] font-semibold text-on-surface-muted text-center">
               {t.noTransactionsYet}
             </p>
           ) : (
@@ -402,7 +423,7 @@ export function TodayScreen({
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="flex-1 min-w-0 text-start">
-                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.title}</p>
+                    <p className="text-[14px] font-extrabold text-on-surface truncate">{tx.note?.trim() || meta.label}</p>
                     <p className="text-[12px] font-semibold text-on-surface-muted truncate">
                       {meta.label} • {formatShortDateLabel(tx.date, lang, t.today, t.yesterday)}
                       {tx.time ? `, ${formatTime(tx.time, timeFormat)}` : ''}
@@ -422,6 +443,16 @@ export function TodayScreen({
           )}
         </div>
       </section>
+
+      {/* Social streak nudge */}
+      <button type="button" onClick={() => onNavigate('social')} className="lifeos-today-social flex w-full min-w-0 flex-wrap items-center gap-3 rounded-[20px] border-2 border-macaw-blue bg-macaw-blue-tint/55 p-3.5 text-start transition-transform active:translate-y-[2px] dark:bg-slate-800">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-macaw-blue-fill text-white"><Users className="h-5 w-5"/></span>
+        <span className="min-w-0 flex-1 basis-[140px] break-words">
+          <span className="block break-words text-sm font-extrabold text-macaw-blue-text [overflow-wrap:anywhere]">{lang === 'ar' ? 'حافظ على سلسلة إنجازك مع أصدقائك' : lang === 'fr' ? 'Gardez votre série avec vos amis' : 'Keep your streak going with friends'}</span>
+          <span className="mt-1 block break-words text-xs font-semibold text-on-surface-muted [overflow-wrap:anywhere]">{lang === 'ar' ? 'شجّع أصدقاءك وتابعوا تقدمكم معاً.' : lang === 'fr' ? 'Encouragez vos amis et progressez ensemble.' : 'Cheer on your friends and make progress together.'}</span>
+        </span>
+        <span className="ms-auto max-w-full shrink-0 whitespace-normal rounded-xl bg-white/80 px-3 py-2 text-xs font-extrabold text-macaw-blue-text dark:bg-slate-700">{t.socialCommunity} ›</span>
+      </button>
       </div>
       </div>
     </div>
