@@ -609,6 +609,8 @@ export function useLifeOS() {
     } else {
       root.classList.remove('dark');
     }
+    // The glass library themes off data-theme; keep it in step with our class.
+    root.dataset.theme = state.settings.theme === 'dark' ? 'dark' : 'light';
   }, [state.settings.theme]);
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'green') => {

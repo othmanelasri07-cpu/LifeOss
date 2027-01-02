@@ -1,3 +1,4 @@
+import { Glass } from 'glisse';
 import type { ReactNode } from 'react';
 import {
   BookOpen,
@@ -174,7 +175,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, sw
       className="lifeos-mobile-bottom-nav md:hidden fixed bottom-3 left-1/2 -translate-x-1/2 w-[calc(100%-24px)] max-w-[400px] z-40 flex items-center gap-2 max-[359px]:gap-1 pb-safe"
       style={{ direction: isRtl ? 'rtl' : 'ltr' }}
     >
-      <div className="liquid-glass-bar relative flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
+      <Glass className="liquid-glass-bar relative flex-1 grid grid-cols-5 items-center p-1 rounded-full text-center">
         {/* One pill that slides between tabs instead of a background per tab. */}
         <span
           aria-hidden="true"
@@ -212,7 +213,7 @@ export function BottomNav({ active, t, showOrb, onNavigate, onQuickAdd, lang, sw
             </button>
           );
         })}
-      </div>
+      </Glass>
 
       {showOrb && (
         <button

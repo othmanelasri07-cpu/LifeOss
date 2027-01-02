@@ -13,7 +13,8 @@
     "firebase": "^11.10.0",
     "lucide-react": "^0.542.0",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "glisse": "^1.0.4"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",

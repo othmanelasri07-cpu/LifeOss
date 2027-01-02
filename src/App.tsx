@@ -193,8 +193,8 @@ export default function App() {
   }
 
   return (
-    <div className="h-[100dvh] min-h-[100dvh] overflow-hidden bg-white md:bg-[#F2F4F2] dark:bg-[#0F191E] md:dark:bg-[#0F191E] flex w-full md:h-auto md:overflow-visible">
-      <div className="relative w-full h-full min-h-0 bg-white dark:bg-[#131F24] md:dark:bg-[#131F24] md:h-auto md:min-h-[100dvh] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
+    <div className="lifeos-glass-shell h-[100dvh] min-h-[100dvh] overflow-hidden bg-transparent flex w-full md:h-auto md:overflow-visible">
+      <div className="relative w-full h-full min-h-0 bg-transparent md:h-auto md:min-h-[100dvh] md:flex md:border-x-2 md:border-border-subtle dark:md:border-slate-800">
         {/* Desktop Sidebar (Left in LTR, Right in Arabic RTL) */}
         {showChrome && (
           <DesktopSidebar
